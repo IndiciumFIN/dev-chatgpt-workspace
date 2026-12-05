@@ -114,7 +114,14 @@ test("CE no auto-merge or database write is allowed by ledger", () => {
 
 test("retirement extension preserves historical closure and denies higher states", () => {
   const data = freshRetirement();
-  assert.equal(data.technical_retirement.rows.length, 56);
+  assert.equal(data.inventory_history_20261127.branches.length, 56);
+  assert.equal(data.technical_retirement.rows.length, 60);
+  assert.equal(data.counts.ce, 60);
+  assert.equal(data.technical_retirement.counts.pending, 44);
+  assert.deepEqual(data.technical_retirement.rows.map(r => r.branch).sort(), data.branches.map(r => r.name).sort());
+  for (const added of data.inventory_delta.added) {
+    assert.equal(data.technical_retirement.rows.find(r => r.branch === added.name)?.state, "PENDING_EVIDENCE");
+  }
   assert.equal(data.technical_retirement.counts.candidates, 16);
   assert.equal(run(fresh(), false, data).code, 0);
   assert.equal(run(fresh(), true, data).code, 2);

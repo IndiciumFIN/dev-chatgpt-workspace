@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, cpSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
@@ -18,6 +18,9 @@ function run(ledger, requireClosed = false, retirement = freshRetirement(), prep
     const input = join(dir, "ledger.json");
     writeFileSync(input, JSON.stringify(ledger));
     if (prepare) prepare(retirement.technical_retirement, dir);
+    const evidence = join(dir, "audit", "branch-retirement");
+    mkdirSync(evidence, { recursive: true });
+    cpSync(new URL("../audit/branch-retirement/", import.meta.url), evidence, { recursive: true });
     const retirementInput = join(dir, "retirement.json");
     writeFileSync(retirementInput, JSON.stringify(retirement));
     const args = ["scripts/ce-branch-closure.py", "--ledger", input, "--retirement-cohort", retirementInput, "--evidence-root", dir];
@@ -117,24 +120,27 @@ test("retirement extension preserves historical closure and denies higher states
   assert.equal(data.inventory_history_20261127.branches.length, 56);
   assert.equal(data.technical_retirement.rows.length, 60);
   assert.equal(data.counts.ce, 60);
-  assert.equal(data.technical_retirement.counts.pending, 44);
+  assert.equal(data.technical_retirement.counts.pending, 30);
+  assert.equal(data.technical_retirement.counts.retired, 30);
+  assert.equal(data.technical_retirement.counts.candidates, 0);
   assert.deepEqual(data.technical_retirement.rows.map(r => r.branch).sort(), data.branches.map(r => r.name).sort());
+  const retired = new Set(data.technical_retirement.rows.filter(r => r.state === "RETIRED_TECHNICAL").map(r => r.branch));
   for (const added of data.inventory_delta.added) {
-    assert.equal(data.technical_retirement.rows.find(r => r.branch === added.name)?.state, "PENDING_EVIDENCE");
+    const state = data.technical_retirement.rows.find(r => r.branch === added.name)?.state;
+    assert.equal(state, retired.has(added.name) ? "RETIRED_TECHNICAL" : "PENDING_EVIDENCE");
   }
-  assert.equal(data.technical_retirement.counts.candidates, 16);
   assert.equal(run(fresh(), false, data).code, 0);
   assert.equal(run(fresh(), true, data).code, 2);
   for (const state of ["RETIREMENT_ELIGIBLE", "RETIRED_TECHNICAL", "SEALED"]) {
     const bad = freshRetirement();
-    bad.technical_retirement.rows.find(r => r.state === "RETIREMENT_CANDIDATE").state = state;
+    bad.technical_retirement.rows.find(r => r.state === "PENDING_EVIDENCE").state = state;
     assert.equal(run(fresh(), false, bad).code, 2);
   }
 });
 test("retirement extension rejects missing proof, blockers, drift and scope mixing", () => {
   const cases = [
-    o => { o.rows.find(r => r.state === "RETIREMENT_CANDIDATE").structural_evidence.main_sha = "0".repeat(40); },
-    o => { o.rows.find(r => r.state === "RETIREMENT_CANDIDATE").blocking_checks = []; },
+    o => { o.rows.find(r => r.state === "RETIRED_TECHNICAL").structural_evidence.main_sha = "0".repeat(40); },
+    o => { o.rows.find(r => r.state === "RETIRED_TECHNICAL").blocking_checks = ["DEPENDENCIES_FULL"]; },
     o => { o.rows[0].branch = "main"; },
     o => { o.rows[0].branch = "wutrib/test"; },
     o => { o.rows[0].source_sha = "invalid"; },
@@ -142,7 +148,7 @@ test("retirement extension rejects missing proof, blockers, drift and scope mixi
     o => { o.counts.retired = 1; },
     o => { o.live_counts.ce = 55; },
     o => { delete o.authorization_ref; },
-    o => { o.rows.find(r => r.structural_evidence?.kind === "DELTA_BLOB_MODE_PRESERVED").structural_evidence.quarantined_paths = 100; }
+    o => { const row = o.rows.find(r => r.state === "RETIRED_TECHNICAL"); row.structural_evidence.kind = "DELTA_BLOB_MODE_PRESERVED"; row.structural_evidence.delta_paths = 1; row.structural_evidence.quarantined_paths = 100; }
   ];
   for (const mutate of cases) {
     const data = freshRetirement();
@@ -159,11 +165,17 @@ test("retirement extension cannot be silently removed", () => {
 
 function evidenceFixture(o, dir, retired = false) {
   const row = o.rows.find(r => r.structural_evidence?.kind === "ANCESTOR");
+  const previous = row.state;
   o.phase = "EVIDENCE_VERIFIED";
   row.state = retired ? "RETIRED_TECHNICAL" : "RETIREMENT_ELIGIBLE";
   row.blocking_checks = [];
-  o.counts.candidates--;
-  o.counts[retired ? "retired" : "eligible"]++;
+  const from = previous === "RETIREMENT_CANDIDATE" ? "candidates" : previous === "PENDING_EVIDENCE" ? "pending" : previous === "RETIREMENT_ELIGIBLE" ? "eligible" : "retired";
+  const to = retired ? "retired" : "eligible";
+  if (from !== to) {
+    o.counts[from]--;
+    o.counts[to]++;
+  }
+  if (!retired) delete row.retirement_receipt;
   const folder = join(dir, "audit", "branch-retirement");
   mkdirSync(folder, {recursive:true});
   const save = (name, value) => {
@@ -177,8 +189,13 @@ function evidenceFixture(o, dir, retired = false) {
     authorization_ref:o.authorization_ref,
     gates:Object.fromEntries(["DEPENDENCIES_FULL","RETENTION","SECURITY_RIGHTS","MAIN_LEDGER_CI"].map(k=>[k,{state:"PASS",evidence_ref:"synthetic only",reviewer:"fixture"}]))
   });
-  if (retired) {
+  if (retired && previous !== "RETIRED_TECHNICAL") {
     o.live_counts.ce--; o.live_counts.all--;
+  }
+  if (!retired && previous === "RETIRED_TECHNICAL") {
+    o.live_counts.ce++; o.live_counts.all++;
+  }
+  if (retired) {
     row.retirement_receipt = save("synthetic-receipt.json", {
       protocol:"CE.BRANCH.RETIREMENT.RECEIPT.v1", branch:row.branch, expected_sha:row.source_sha,
       eligibility_sha256:row.eligibility_evidence.sha256, method:"GIT_FORCE_WITH_LEASE_DELETE",

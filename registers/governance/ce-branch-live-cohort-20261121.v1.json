@@ -18,7 +18,7 @@
     },
     {
       "name": "audit-hardening-2026-10-24",
-      "sha": "9c9ca4640dedf705fe1c3cccca474af4f8d1a422"
+      "sha": "7576089271feb89be0f4797fd504672454513906"
     },
     {
       "name": "audit/ce-wave1-evidence-20261101",
@@ -70,7 +70,7 @@
     },
     {
       "name": "feat/ce-template-builder-v04-20261128",
-      "sha": "3f81f5be3044346163d229a1bec2b430c9a72768"
+      "sha": "ff31dd8d45525153a574fd5ee201315f1e5a638c"
     },
     {
       "name": "feat/curiosidades-mem-87-20261026",
@@ -106,7 +106,7 @@
     },
     {
       "name": "fix/ce-cohort-coverage-20261204",
-      "sha": "30e500beb692c9180a4032fa6551487cc1664291"
+      "sha": "fe9584b96838ff34a1a9270530c6ebf0d66042ea"
     },
     {
       "name": "fix/ce-first-admin-fail-closed-20261121",
@@ -154,7 +154,7 @@
     },
     {
       "name": "fix/shell-consolidation",
-      "sha": "c68e3009556f140ece43ac23cb1ea0ed49395560"
+      "sha": "0336033b426dcd415ef26e874a8b93c74b96afa8"
     },
     {
       "name": "gate/ce-automated-reconciliation-20261120",
@@ -202,7 +202,7 @@
     },
     {
       "name": "integration/ce-unified-pr-branch-reconciliation-20261123",
-      "sha": "f44b160ea481d68ebf82683ee4a482d4336a6b50"
+      "sha": "353201732eb362acb55419b65f6bd9cfcf98e107"
     },
     {
       "name": "integration/structural-overlay-20261101",
@@ -230,7 +230,7 @@
     },
     {
       "name": "revert-26-plan/pmokernel-finalization-20261031",
-      "sha": "bfcb0333a6b15a9afb0e224bdd156b0c04523f2c"
+      "sha": "56fa2c858894e5416e8c99c59b71e12c160f214e"
     },
     {
       "name": "review/grook-na-main",
@@ -242,7 +242,7 @@
     },
     {
       "name": "staging/bibliotecas-corpus-20261026",
-      "sha": "d81736c77852d8953672d334afc32de279c96878"
+      "sha": "dedc06cc65b49d020b32946a754e951bf52593c1"
     },
     {
       "name": "viladocuidado",
@@ -263,64 +263,102 @@
     "protocol": "CE.BRANCH.RETIREMENT.v1",
     "authorization_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
     "snapshot_date": "2026-11-27",
-    "main_sha": "a6304d437413cb41f9b64f3aa088582f78d7906b",
-    "main_tree_sha": "f6d24cf3bf536ba601e1fd82005035b0823da967",
+    "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+    "main_tree_sha": "e676449808b50f9ab03d210f257f9dfc0a4f3ea8",
     "live_counts": {
-      "all": 75,
-      "ce": 60,
+      "all": 45,
+      "ce": 30,
       "wutrib": 14,
       "main": 1
     },
     "counts": {
-      "candidates": 16,
-      "pending": 44,
+      "candidates": 0,
+      "pending": 30,
       "eligible": 0,
-      "retired": 0
+      "retired": 30
     },
-    "phase": "CANDIDATE_ONLY",
-    "note": "Live retirement snapshot; W2 historical ledger remains byte-identical and SEALED unchanged. Candidate evidence is structural only, not permission to delete. Higher states disabled until independent proof verification is implemented. The active PR ref is a snapshot, not a post-commit census. The original 54-ref inventory baseline is preserved in previous_inventory_snapshot. | 2026-12-04 live scope refreshed; structural evidence baseline unchanged; new refs pending, including temporary correction branch observed before commit; no deletion or promotion.",
+    "phase": "EVIDENCE_VERIFIED",
+    "note": "Live retirement snapshot; W2 historical ledger remains byte-identical and SEALED unchanged. Candidate evidence is structural only, not permission to delete. Higher states disabled until independent proof verification is implemented. The active PR ref is a snapshot, not a post-commit census. The original 54-ref inventory baseline is preserved in previous_inventory_snapshot. | 2026-12-04 live scope refreshed; structural evidence baseline unchanged; new refs pending, including temporary correction branch observed before commit; no deletion or promotion. | 2026-12-05: 30 refs ancestrais de 020e0f8e marcadas RETIRED_TECHNICAL. A exclusão remota usa o tip atual. As 30 divergentes e a privacy permanecem.",
     "rows": [
       {
         "branch": "archivamento",
         "source_sha": "87c537fea1825766b58d3a31d0328a69cbc77007",
-        "state": "RETIREMENT_CANDIDATE",
+        "state": "RETIRED_TECHNICAL",
         "structural_evidence": {
           "kind": "ANCESTOR",
-          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231549933",
-          "main_sha": "a6304d437413cb41f9b64f3aa088582f78d7906b"
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "ANCESTOR"
         },
-        "blocking_checks": [
-          "DEPENDENCIES_FULL",
-          "RETENTION",
-          "SECURITY_RIGHTS",
-          "MAIN_LEDGER_CI"
-        ]
+        "blocking_checks": [],
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/archivamento.eligibility.json",
+          "sha256": "7fe8c290c3af6b12b2674a979dbd0e758ae371f7158301f29c03eec66a713c88"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/archivamento.receipt.json",
+          "sha256": "52b07e031d08967cd60320a44b5bce53d2620fc9048f564ac831e38c5d6ea4fa"
+        }
       },
       {
         "branch": "audit-hardening-2026-10-24",
-        "source_sha": "9c9ca4640dedf705fe1c3cccca474af4f8d1a422",
-        "state": "PENDING_EVIDENCE"
+        "source_sha": "7576089271feb89be0f4797fd504672454513906",
+        "state": "RETIRED_TECHNICAL",
+        "blocking_checks": [],
+        "structural_evidence": {
+          "kind": "ANCESTOR",
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "PENDING_EVIDENCE"
+        },
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/audit-hardening-2026-10-24.eligibility.json",
+          "sha256": "9ce2a267838d1cb5a1593438828bdd83df26dcfb9491afc842b0b53a8175cd73"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/audit-hardening-2026-10-24.receipt.json",
+          "sha256": "c067ec6eed33f06bdfba20ad0d987fc59d071603c4bc02208b401e34c16c3090"
+        }
       },
       {
         "branch": "audit/ce-wave1-evidence-20261101",
         "source_sha": "e6fc8f0178e617845fb55384557cd0dcb1becbf0",
-        "state": "RETIREMENT_CANDIDATE",
+        "state": "RETIRED_TECHNICAL",
         "structural_evidence": {
           "kind": "ANCESTOR",
-          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231549933",
-          "main_sha": "a6304d437413cb41f9b64f3aa088582f78d7906b"
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "ANCESTOR"
         },
-        "blocking_checks": [
-          "DEPENDENCIES_FULL",
-          "RETENTION",
-          "SECURITY_RIGHTS",
-          "MAIN_LEDGER_CI"
-        ]
+        "blocking_checks": [],
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/audit-ce-wave1-evidence-20261101.eligibility.json",
+          "sha256": "a5a6857a1e3d9ff7308540cabfa96d108522a98f12b689af6407cab43ea71785"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/audit-ce-wave1-evidence-20261101.receipt.json",
+          "sha256": "31bf61102de84be5f8f67e52c4f8f8b44e995aff858b6d56443806b2e24284d7"
+        }
       },
       {
         "branch": "audit/cko-atomic-intake-schema-20261114",
         "source_sha": "ee2c2cb5c66f6d7af143f22669aa38b8b17159f2",
-        "state": "PENDING_EVIDENCE"
+        "state": "RETIRED_TECHNICAL",
+        "blocking_checks": [],
+        "structural_evidence": {
+          "kind": "ANCESTOR",
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "PENDING_EVIDENCE"
+        },
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/audit-cko-atomic-intake-schema-20261114.eligibility.json",
+          "sha256": "29e4e5899fcd61457b57ac282a385be94565b3037632458e53e4306bc0bf00e8"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/audit-cko-atomic-intake-schema-20261114.receipt.json",
+          "sha256": "7ae8920b104e765c9cd856a7b736a58d384e8e045a921034d23bdfb89d95146b"
+        }
       },
       {
         "branch": "audit/cko-f01-recovery-20261128",
@@ -350,18 +388,22 @@
       {
         "branch": "ci/ce-gate-main-isolated-20261121",
         "source_sha": "7c42b07259be30e830fe0d6aace0125d8c0bc4e6",
-        "state": "RETIREMENT_CANDIDATE",
+        "state": "RETIRED_TECHNICAL",
         "structural_evidence": {
           "kind": "ANCESTOR",
-          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231549933",
-          "main_sha": "a6304d437413cb41f9b64f3aa088582f78d7906b"
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "ANCESTOR"
         },
-        "blocking_checks": [
-          "DEPENDENCIES_FULL",
-          "RETENTION",
-          "SECURITY_RIGHTS",
-          "MAIN_LEDGER_CI"
-        ]
+        "blocking_checks": [],
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/ci-ce-gate-main-isolated-20261121.eligibility.json",
+          "sha256": "1e59285bc3644bc4a3a7e19673d2462f90a08f41ddd263f1807e838ecd935792"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/ci-ce-gate-main-isolated-20261121.receipt.json",
+          "sha256": "5244822896d88dfa7a0684f022d8398ea3293b5ea0b5597cd3bb9e8e3c36a9df"
+        }
       },
       {
         "branch": "cko/cardiologia-corpus-editorial-20261114",
@@ -371,7 +413,22 @@
       {
         "branch": "cko/evidence-index-rights-20261114",
         "source_sha": "25c7675b2605d14f656a03a6b54f4f8849d1cc01",
-        "state": "PENDING_EVIDENCE"
+        "state": "RETIRED_TECHNICAL",
+        "blocking_checks": [],
+        "structural_evidence": {
+          "kind": "ANCESTOR",
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "PENDING_EVIDENCE"
+        },
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/cko-evidence-index-rights-20261114.eligibility.json",
+          "sha256": "bd348c36fc96b146aa26f35aa8a9e1885d75524db7f2bac96bcc3f803f1ad433"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/cko-evidence-index-rights-20261114.receipt.json",
+          "sha256": "5e063a9280a7d72a5fc435771c739f968c1643c62405faca8f9b3af4a9e5b1af"
+        }
       },
       {
         "branch": "cko/pmo-corpus-canonical-20261114",
@@ -385,8 +442,23 @@
       },
       {
         "branch": "feat/ce-template-builder-v04-20261128",
-        "source_sha": "3f81f5be3044346163d229a1bec2b430c9a72768",
-        "state": "PENDING_EVIDENCE"
+        "source_sha": "ff31dd8d45525153a574fd5ee201315f1e5a638c",
+        "state": "RETIRED_TECHNICAL",
+        "blocking_checks": [],
+        "structural_evidence": {
+          "kind": "ANCESTOR",
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "PENDING_EVIDENCE"
+        },
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/feat-ce-template-builder-v04-20261128.eligibility.json",
+          "sha256": "ee3cc0fee5548eb7e9f91f3d3aa6734ad87372b2efd315d7b0303248dc547079"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/feat-ce-template-builder-v04-20261128.receipt.json",
+          "sha256": "0bfe7746544948bed8c95535d1a49bc1bd0c8794c7d2d3efd1bfe40cf81c1ed9"
+        }
       },
       {
         "branch": "feat/curiosidades-mem-87-20261026",
@@ -406,21 +478,22 @@
       {
         "branch": "feat/research-hub-governed-20261026",
         "source_sha": "01574c5bfbe366a6ede9c0aee6bf2e3a907d92a1",
-        "state": "RETIREMENT_CANDIDATE",
+        "state": "RETIRED_TECHNICAL",
         "structural_evidence": {
-          "kind": "DELTA_BLOB_MODE_PRESERVED",
-          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231985229",
-          "main_sha": "a6304d437413cb41f9b64f3aa088582f78d7906b",
-          "delta_paths": 7,
-          "quarantined_paths": 7
+          "kind": "ANCESTOR",
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "DELTA_BLOB_MODE_PRESERVED"
         },
-        "blocking_checks": [
-          "DEPENDENCIES_FULL",
-          "RETENTION",
-          "SECURITY_RIGHTS",
-          "MAIN_LEDGER_CI",
-          "EXCLUSIVE_HISTORY_RECOVERY"
-        ]
+        "blocking_checks": [],
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/feat-research-hub-governed-20261026.eligibility.json",
+          "sha256": "ebb205775c3f284cf4e3681d251aaed1bfa872be59cecf5413fe8136716e5aa3"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/feat-research-hub-governed-20261026.receipt.json",
+          "sha256": "00c052d910db3e5f0c49b8e47307ebb45876d8abe9bf5ef7c83e21de99c0250e"
+        }
       },
       {
         "branch": "feat/research-participation-layer-20261026",
@@ -435,135 +508,202 @@
       {
         "branch": "fix/ce-admin-e2e-hierarchy-20261101",
         "source_sha": "4bc814577a21fd88eb33774e5bbfcf42fceea2e9",
-        "state": "RETIREMENT_CANDIDATE",
+        "state": "RETIRED_TECHNICAL",
         "structural_evidence": {
           "kind": "ANCESTOR",
-          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231549933",
-          "main_sha": "a6304d437413cb41f9b64f3aa088582f78d7906b"
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "ANCESTOR"
         },
-        "blocking_checks": [
-          "DEPENDENCIES_FULL",
-          "RETENTION",
-          "SECURITY_RIGHTS",
-          "MAIN_LEDGER_CI"
-        ]
+        "blocking_checks": [],
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/fix-ce-admin-e2e-hierarchy-20261101.eligibility.json",
+          "sha256": "6ba16ccbb445ee907b3c1c2732329e1c63df64f21cd085b1f22a8aa2e3dc84a5"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/fix-ce-admin-e2e-hierarchy-20261101.receipt.json",
+          "sha256": "8a48873339ba480c3c546f2ef741b23e1ed9566a02f69397ee21df28976bcc6f"
+        }
       },
       {
         "branch": "fix/ce-chrome-frozen-tokens-source-20261114",
         "source_sha": "288b4ff68481fb9ed2d8e2140d286cb550fc7b85",
-        "state": "PENDING_EVIDENCE"
+        "state": "RETIRED_TECHNICAL",
+        "blocking_checks": [],
+        "structural_evidence": {
+          "kind": "ANCESTOR",
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "PENDING_EVIDENCE"
+        },
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/fix-ce-chrome-frozen-tokens-source-20261114.eligibility.json",
+          "sha256": "487d928574e21799366f4854a3c404f4f666ab161ed8ec943b10ecbc8721a9f7"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/fix-ce-chrome-frozen-tokens-source-20261114.receipt.json",
+          "sha256": "21a8b3821927ee1a27863ff9cb69e5db7af686f7aacc8baecb4b30dc28bcaac9"
+        }
       },
       {
         "branch": "fix/ce-cohort-coverage-20261204",
-        "source_sha": "30e500beb692c9180a4032fa6551487cc1664291",
-        "state": "PENDING_EVIDENCE"
+        "source_sha": "fe9584b96838ff34a1a9270530c6ebf0d66042ea",
+        "state": "RETIRED_TECHNICAL",
+        "blocking_checks": [],
+        "structural_evidence": {
+          "kind": "ANCESTOR",
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "PENDING_EVIDENCE"
+        },
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/fix-ce-cohort-coverage-20261204.eligibility.json",
+          "sha256": "7ecf60c908ec0b020f377affc4c40d5ac0ebb89ee588432997c10a70356996fd"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/fix-ce-cohort-coverage-20261204.receipt.json",
+          "sha256": "be7ab310dfc2b00c824fbfcd9ae2bdcb0a0251e22d4836b6a64acf098417ad1e"
+        }
       },
       {
         "branch": "fix/ce-first-admin-fail-closed-20261121",
         "source_sha": "3ed991e8b4c67fa1516270b695912557f20044e7",
-        "state": "RETIREMENT_CANDIDATE",
+        "state": "RETIRED_TECHNICAL",
         "structural_evidence": {
-          "kind": "DELTA_BLOB_MODE_PRESERVED",
-          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231549933",
-          "main_sha": "a6304d437413cb41f9b64f3aa088582f78d7906b",
-          "delta_paths": 2,
-          "quarantined_paths": 0
+          "kind": "ANCESTOR",
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "DELTA_BLOB_MODE_PRESERVED"
         },
-        "blocking_checks": [
-          "DEPENDENCIES_FULL",
-          "RETENTION",
-          "SECURITY_RIGHTS",
-          "MAIN_LEDGER_CI",
-          "EXCLUSIVE_HISTORY_RECOVERY"
-        ]
+        "blocking_checks": [],
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/fix-ce-first-admin-fail-closed-20261121.eligibility.json",
+          "sha256": "bc2fcb213f41b84e19b02f5a6e122d9269b3e1e6046ffce5698ea966e1b27121"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/fix-ce-first-admin-fail-closed-20261121.receipt.json",
+          "sha256": "f6da0e6a0c600cccb4923adbd358a09605cacce9f00a37e78911929f79552645"
+        }
       },
       {
         "branch": "fix/ce-generated-contract-fresh-20261115",
         "source_sha": "19ced90f3ac51533daed1e441fc253d77e2fbffd",
-        "state": "RETIREMENT_CANDIDATE",
+        "state": "RETIRED_TECHNICAL",
         "structural_evidence": {
-          "kind": "DELTA_BLOB_MODE_PRESERVED",
-          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7232032087",
-          "main_sha": "a6304d437413cb41f9b64f3aa088582f78d7906b",
-          "delta_paths": 7,
-          "quarantined_paths": 5,
-          "merge_base_sha": "dacfaa6bc29fd213ffc4d63998b4dd669d10854b",
-          "delta_tree_rederived": true
+          "kind": "ANCESTOR",
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "DELTA_BLOB_MODE_PRESERVED"
         },
-        "blocking_checks": [
-          "DEPENDENCIES_FULL",
-          "RETENTION",
-          "SECURITY_RIGHTS",
-          "MAIN_LEDGER_CI",
-          "EXCLUSIVE_HISTORY_RECOVERY"
-        ]
+        "blocking_checks": [],
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/fix-ce-generated-contract-fresh-20261115.eligibility.json",
+          "sha256": "ebb1e69fdd688bd0066c842cfefc857f2573225d36caa2d3722bfba7c44b56a9"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/fix-ce-generated-contract-fresh-20261115.receipt.json",
+          "sha256": "332594bc70e8ebe0576dd5c58ec1ed5527890724267ddbb6af56211c96dbb182"
+        }
       },
       {
         "branch": "fix/ce-rights-hold-20261128",
         "source_sha": "a381981dc2422acce8b6a3fd4e851eeb3e41be72",
-        "state": "PENDING_EVIDENCE"
+        "state": "RETIRED_TECHNICAL",
+        "blocking_checks": [],
+        "structural_evidence": {
+          "kind": "ANCESTOR",
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "PENDING_EVIDENCE"
+        },
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/fix-ce-rights-hold-20261128.eligibility.json",
+          "sha256": "dc6dd83759677fa0bb82920c237f4f0f9698aa97f2e9d8ddfbd8c520d9171a5d"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/fix-ce-rights-hold-20261128.receipt.json",
+          "sha256": "9500bb3a6da8d3641370e84ac740c71b7669c3adbfbd98ef4c31ac5a0097ce77"
+        }
       },
       {
         "branch": "fix/ce-route-component-contract-freshness-20261114",
         "source_sha": "5c5cfeca440d32c76e8fdee00eff5befc94da2cb",
-        "state": "RETIREMENT_CANDIDATE",
+        "state": "RETIRED_TECHNICAL",
         "structural_evidence": {
-          "kind": "DELTA_BLOB_MODE_PRESERVED",
-          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231549933",
-          "main_sha": "a6304d437413cb41f9b64f3aa088582f78d7906b",
-          "delta_paths": 5,
-          "quarantined_paths": 3
+          "kind": "ANCESTOR",
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "DELTA_BLOB_MODE_PRESERVED"
         },
-        "blocking_checks": [
-          "DEPENDENCIES_FULL",
-          "RETENTION",
-          "SECURITY_RIGHTS",
-          "MAIN_LEDGER_CI",
-          "EXCLUSIVE_HISTORY_RECOVERY"
-        ]
+        "blocking_checks": [],
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/fix-ce-route-component-contract-freshness-20261114.eligibility.json",
+          "sha256": "90e8f8f2a0b19327050c6183c875b0cab7a645473f1ee425d5e88227248a9290"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/fix-ce-route-component-contract-freshness-20261114.receipt.json",
+          "sha256": "1949fc3c22002c0c87c6e2988deccd0539e2f9ae68477b2c4154b9e65a6a83d6"
+        }
       },
       {
         "branch": "fix/ce-tanstack-vercel-build-no-migrations-20261114",
         "source_sha": "1976da6bf8cbb13a6547e2d7deed6ff3674f1d4d",
-        "state": "PENDING_EVIDENCE"
+        "state": "RETIRED_TECHNICAL",
+        "blocking_checks": [],
+        "structural_evidence": {
+          "kind": "ANCESTOR",
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "PENDING_EVIDENCE"
+        },
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/fix-ce-tanstack-vercel-build-no-migrations-20261114.eligibility.json",
+          "sha256": "d9636ddceea8b07c1f69de023691749d0ebd7ec96217198c362915e632c82f0d"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/fix-ce-tanstack-vercel-build-no-migrations-20261114.receipt.json",
+          "sha256": "c61034b45ec27fcd77eb2887436509d1309502d04394ffcac392a2ac7bb5cc7f"
+        }
       },
       {
         "branch": "fix/ce-vercel-db-fail-closed-20261121",
         "source_sha": "abcb2c65f40d5f27562681cbd43210d4ae714091",
-        "state": "RETIREMENT_CANDIDATE",
+        "state": "RETIRED_TECHNICAL",
         "structural_evidence": {
-          "kind": "DELTA_BLOB_MODE_PRESERVED",
-          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231549933",
-          "main_sha": "a6304d437413cb41f9b64f3aa088582f78d7906b",
-          "delta_paths": 3,
-          "quarantined_paths": 0
+          "kind": "ANCESTOR",
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "DELTA_BLOB_MODE_PRESERVED"
         },
-        "blocking_checks": [
-          "DEPENDENCIES_FULL",
-          "RETENTION",
-          "SECURITY_RIGHTS",
-          "MAIN_LEDGER_CI",
-          "EXCLUSIVE_HISTORY_RECOVERY"
-        ]
+        "blocking_checks": [],
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/fix-ce-vercel-db-fail-closed-20261121.eligibility.json",
+          "sha256": "535e78cd5e18120e8ffc871d4da119ab3f7658e5e05e47cde3bbe1a0e6c5b2ec"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/fix-ce-vercel-db-fail-closed-20261121.receipt.json",
+          "sha256": "83172d3e293fb928618e18399647d57355ade867306314bd92b4014858fa56c3"
+        }
       },
       {
         "branch": "fix/ce-vercel-native-output-20261121",
         "source_sha": "9725d7aac22f639b24bd0392d7a09a05d67656cc",
-        "state": "RETIREMENT_CANDIDATE",
+        "state": "RETIRED_TECHNICAL",
         "structural_evidence": {
-          "kind": "DELTA_BLOB_MODE_PRESERVED",
-          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231549933",
-          "main_sha": "a6304d437413cb41f9b64f3aa088582f78d7906b",
-          "delta_paths": 2,
-          "quarantined_paths": 1
+          "kind": "ANCESTOR",
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "DELTA_BLOB_MODE_PRESERVED"
         },
-        "blocking_checks": [
-          "DEPENDENCIES_FULL",
-          "RETENTION",
-          "SECURITY_RIGHTS",
-          "MAIN_LEDGER_CI",
-          "EXCLUSIVE_HISTORY_RECOVERY"
-        ]
+        "blocking_checks": [],
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/fix-ce-vercel-native-output-20261121.eligibility.json",
+          "sha256": "f21ebf6baa1c472e97df655513364e17351f49dff2630dabe21ca1353c5d802f"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/fix-ce-vercel-native-output-20261121.receipt.json",
+          "sha256": "377205c6ff43ebd69edccd40f5036d30a83f4c72ae5b569a681f2179bed8ad8a"
+        }
       },
       {
         "branch": "fix/governed-activities-cli-20261026",
@@ -587,8 +727,23 @@
       },
       {
         "branch": "fix/shell-consolidation",
-        "source_sha": "c68e3009556f140ece43ac23cb1ea0ed49395560",
-        "state": "PENDING_EVIDENCE"
+        "source_sha": "0336033b426dcd415ef26e874a8b93c74b96afa8",
+        "state": "RETIRED_TECHNICAL",
+        "blocking_checks": [],
+        "structural_evidence": {
+          "kind": "ANCESTOR",
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "PENDING_EVIDENCE"
+        },
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/fix-shell-consolidation.eligibility.json",
+          "sha256": "a75f658e1f999b5616635cca05d2fc471f79addc394810cf2416bf81c897382b"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/fix-shell-consolidation.receipt.json",
+          "sha256": "e8ac88bed6ff5b7c6431dd85bb17a56a137de4a461c5eaab1b0f71dd11646236"
+        }
       },
       {
         "branch": "gate/ce-automated-reconciliation-20261120",
@@ -598,24 +753,42 @@
       {
         "branch": "gate/ce-cross-global-hold-20261123",
         "source_sha": "00ec51ed699b8f920bda62101c0658b110cdcc0f",
-        "state": "RETIREMENT_CANDIDATE",
+        "state": "RETIRED_TECHNICAL",
         "structural_evidence": {
-          "kind": "IDENTICAL_TREE",
-          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231549933",
-          "main_sha": "a6304d437413cb41f9b64f3aa088582f78d7906b"
+          "kind": "ANCESTOR",
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "IDENTICAL_TREE"
         },
-        "blocking_checks": [
-          "DEPENDENCIES_FULL",
-          "RETENTION",
-          "SECURITY_RIGHTS",
-          "MAIN_LEDGER_CI",
-          "EXCLUSIVE_HISTORY_RECOVERY"
-        ]
+        "blocking_checks": [],
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/gate-ce-cross-global-hold-20261123.eligibility.json",
+          "sha256": "cf6a43e9b4189092da677d9645bd001175fc6439e791671300e8ba77315a590e"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/gate-ce-cross-global-hold-20261123.receipt.json",
+          "sha256": "a31ad52efb0819e566d4fc3d478de6a7675cb5b0ff82b4859e7e29364837bdd8"
+        }
       },
       {
         "branch": "gate/g02-workspace-pr-policy-20261120",
         "source_sha": "c8a1017972032e246f70d052c3db007f37673064",
-        "state": "PENDING_EVIDENCE"
+        "state": "RETIRED_TECHNICAL",
+        "blocking_checks": [],
+        "structural_evidence": {
+          "kind": "ANCESTOR",
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "PENDING_EVIDENCE"
+        },
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/gate-g02-workspace-pr-policy-20261120.eligibility.json",
+          "sha256": "a1f78d3cc124c8e5679426d6790348e98464e9544612fbbe2cf9c5854db08df5"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/gate-g02-workspace-pr-policy-20261120.receipt.json",
+          "sha256": "92cf1ca57e6201831f27a9e09ac45a7ab03b414fbabc494a395f39b42b8297b2"
+        }
       },
       {
         "branch": "governance/normative-crossdomain-evaluation-20261108",
@@ -625,39 +798,42 @@
       {
         "branch": "governance/quarantine-branches-20261115",
         "source_sha": "b75866adb43c73195091699d624992847f20babc",
-        "state": "RETIREMENT_CANDIDATE",
+        "state": "RETIRED_TECHNICAL",
         "structural_evidence": {
-          "kind": "DELTA_BLOB_MODE_PRESERVED",
-          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7232032087",
-          "main_sha": "a6304d437413cb41f9b64f3aa088582f78d7906b",
-          "delta_paths": 8,
-          "quarantined_paths": 8,
-          "merge_base_sha": "dacfaa6bc29fd213ffc4d63998b4dd669d10854b",
-          "delta_tree_rederived": true
+          "kind": "ANCESTOR",
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "DELTA_BLOB_MODE_PRESERVED"
         },
-        "blocking_checks": [
-          "DEPENDENCIES_FULL",
-          "RETENTION",
-          "SECURITY_RIGHTS",
-          "MAIN_LEDGER_CI",
-          "EXCLUSIVE_HISTORY_RECOVERY"
-        ]
+        "blocking_checks": [],
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/governance-quarantine-branches-20261115.eligibility.json",
+          "sha256": "4f929c31cc54abc1232986eff57fa6d555e746700af819f896a0cd8dcefaf9c2"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/governance-quarantine-branches-20261115.receipt.json",
+          "sha256": "52d2780fafb8b4ad7d0bde43264cc24f971c5d8ed3aba2725756dec262fa4fb7"
+        }
       },
       {
         "branch": "grook_10_26",
         "source_sha": "2eacacafd95c106e58a33372ee96bc6a6442439f",
-        "state": "RETIREMENT_CANDIDATE",
+        "state": "RETIRED_TECHNICAL",
         "structural_evidence": {
           "kind": "ANCESTOR",
-          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231549933",
-          "main_sha": "a6304d437413cb41f9b64f3aa088582f78d7906b"
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "ANCESTOR"
         },
-        "blocking_checks": [
-          "DEPENDENCIES_FULL",
-          "RETENTION",
-          "SECURITY_RIGHTS",
-          "MAIN_LEDGER_CI"
-        ]
+        "blocking_checks": [],
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/grook_10_26.eligibility.json",
+          "sha256": "a1bf67da34cc01518a6cb8239e4ec457430d94d735b3ba2a5bc4c5cc3f0f8b2b"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/grook_10_26.receipt.json",
+          "sha256": "f949dbd4a4e5c0b3efaac0d6a6c8652d062dd876796cb1f2220b292006bbaf7f"
+        }
       },
       {
         "branch": "idioma/consolidado-19",
@@ -677,7 +853,22 @@
       {
         "branch": "implementation-governed-ecosystem",
         "source_sha": "e16f0fb682dbf70adbca9987f2d0ac2adfd71149",
-        "state": "PENDING_EVIDENCE"
+        "state": "RETIRED_TECHNICAL",
+        "blocking_checks": [],
+        "structural_evidence": {
+          "kind": "ANCESTOR",
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "PENDING_EVIDENCE"
+        },
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/implementation-governed-ecosystem.eligibility.json",
+          "sha256": "014b3db252f6107da4e9975f7a32b2cf5487e699bdbe21a8eb7d12d4b4194ebe"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/implementation-governed-ecosystem.receipt.json",
+          "sha256": "90979de7591b14801be18d762c98dd1c909dad17468a2de38c6fad1ca07d139d"
+        }
       },
       {
         "branch": "import/drive-cko-nurseos-20261026",
@@ -686,25 +877,44 @@
       },
       {
         "branch": "integration/ce-unified-pr-branch-reconciliation-20261123",
-        "source_sha": "f44b160ea481d68ebf82683ee4a482d4336a6b50",
-        "state": "PENDING_EVIDENCE",
-        "previous_source_sha": "6b89e70d890903e8124331c9912f99b918e599cc"
+        "source_sha": "353201732eb362acb55419b65f6bd9cfcf98e107",
+        "state": "RETIRED_TECHNICAL",
+        "previous_source_sha": "6b89e70d890903e8124331c9912f99b918e599cc",
+        "blocking_checks": [],
+        "structural_evidence": {
+          "kind": "ANCESTOR",
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "PENDING_EVIDENCE"
+        },
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/integration-ce-unified-pr-branch-reconciliation-20261123.eligibility.json",
+          "sha256": "4b19aab5bfeca6b3dcb031897e51ee04128bda6f4f07eccc148dd8b134a252e5"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/integration-ce-unified-pr-branch-reconciliation-20261123.receipt.json",
+          "sha256": "92e6354140e335ccaf9bd638b380668a1ad27813257e183acc814e13c32d8980"
+        }
       },
       {
         "branch": "integration/structural-overlay-20261101",
         "source_sha": "621f73b5abde2dbb65818645c00d4821cbd3d061",
-        "state": "RETIREMENT_CANDIDATE",
+        "state": "RETIRED_TECHNICAL",
         "structural_evidence": {
           "kind": "ANCESTOR",
-          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231549933",
-          "main_sha": "a6304d437413cb41f9b64f3aa088582f78d7906b"
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "ANCESTOR"
         },
-        "blocking_checks": [
-          "DEPENDENCIES_FULL",
-          "RETENTION",
-          "SECURITY_RIGHTS",
-          "MAIN_LEDGER_CI"
-        ]
+        "blocking_checks": [],
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/integration-structural-overlay-20261101.eligibility.json",
+          "sha256": "440829e6d538256b8947097e501126a7786fd7728eb43f28c0d7347236b1e054"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/integration-structural-overlay-20261101.receipt.json",
+          "sha256": "66f8ba838809bb72ab7075355f5a6a7570d663a514f2bc5d0d07aa54c82d74f2"
+        }
       },
       {
         "branch": "plan/ce-best-excellence-supabase-readonly-20261101",
@@ -724,18 +934,22 @@
       {
         "branch": "planning",
         "source_sha": "87c537fea1825766b58d3a31d0328a69cbc77007",
-        "state": "RETIREMENT_CANDIDATE",
+        "state": "RETIRED_TECHNICAL",
         "structural_evidence": {
           "kind": "ANCESTOR",
-          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231549933",
-          "main_sha": "a6304d437413cb41f9b64f3aa088582f78d7906b"
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "ANCESTOR"
         },
-        "blocking_checks": [
-          "DEPENDENCIES_FULL",
-          "RETENTION",
-          "SECURITY_RIGHTS",
-          "MAIN_LEDGER_CI"
-        ]
+        "blocking_checks": [],
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/planning.eligibility.json",
+          "sha256": "8f30ab73416ba33dffc80c8fa607c21bbea413b14bffa44cbd77c2fc8dc10e76"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/planning.receipt.json",
+          "sha256": "df3301a85d561ceb6ad95e550fb2300ae79338af8f7594210533db1458ed7918"
+        }
       },
       {
         "branch": "preview/central-comando-20261026",
@@ -744,24 +958,43 @@
       },
       {
         "branch": "revert-26-plan/pmokernel-finalization-20261031",
-        "source_sha": "bfcb0333a6b15a9afb0e224bdd156b0c04523f2c",
-        "state": "PENDING_EVIDENCE"
+        "source_sha": "56fa2c858894e5416e8c99c59b71e12c160f214e",
+        "state": "RETIRED_TECHNICAL",
+        "blocking_checks": [],
+        "structural_evidence": {
+          "kind": "ANCESTOR",
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "PENDING_EVIDENCE"
+        },
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/revert-26-plan-pmokernel-finalization-20261031.eligibility.json",
+          "sha256": "ae9b4a8f07b63a823f0b68bd100c26f5aa23638162acedd642873a76e4d75f00"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/revert-26-plan-pmokernel-finalization-20261031.receipt.json",
+          "sha256": "3bb1717b3e1c4ee7381a21dfdb73e6c5e3f22b1ab7e0feacebf2bf06583354b4"
+        }
       },
       {
         "branch": "review/grook-na-main",
         "source_sha": "c4a6ee1f6f85d4c4f1b5438c906c2a627d744a8f",
-        "state": "RETIREMENT_CANDIDATE",
+        "state": "RETIRED_TECHNICAL",
         "structural_evidence": {
           "kind": "ANCESTOR",
-          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231549933",
-          "main_sha": "a6304d437413cb41f9b64f3aa088582f78d7906b"
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "ANCESTOR"
         },
-        "blocking_checks": [
-          "DEPENDENCIES_FULL",
-          "RETENTION",
-          "SECURITY_RIGHTS",
-          "MAIN_LEDGER_CI"
-        ]
+        "blocking_checks": [],
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/review-grook-na-main.eligibility.json",
+          "sha256": "06ed2b009e186a065640b55871a6e579ddd23977eb3c496ea18b48f4f330ee64"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/review-grook-na-main.receipt.json",
+          "sha256": "e81f2bfeacd377657e0d8fbd94f7dedfc317cbe87bf2450216e12347a1430558"
+        }
       },
       {
         "branch": "simulados-enfermagem-db-canonico",
@@ -770,8 +1003,23 @@
       },
       {
         "branch": "staging/bibliotecas-corpus-20261026",
-        "source_sha": "d81736c77852d8953672d334afc32de279c96878",
-        "state": "PENDING_EVIDENCE"
+        "source_sha": "dedc06cc65b49d020b32946a754e951bf52593c1",
+        "state": "RETIRED_TECHNICAL",
+        "blocking_checks": [],
+        "structural_evidence": {
+          "kind": "ANCESTOR",
+          "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
+          "evidence_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/33#issuecomment-7231593810",
+          "previous_kind": "PENDING_EVIDENCE"
+        },
+        "eligibility_evidence": {
+          "path": "audit/branch-retirement/staging-bibliotecas-corpus-20261026.eligibility.json",
+          "sha256": "4cf4c4cf78c9aacf1ea5ebd0efe73a3a3c624981ed2c77545303b8018868888a"
+        },
+        "retirement_receipt": {
+          "path": "audit/branch-retirement/staging-bibliotecas-corpus-20261026.receipt.json",
+          "sha256": "5e4bda879d612f0b2383339fbf32d3d65fe16324098d466fd942995b2d58c49c"
+        }
       },
       {
         "branch": "viladocuidado",

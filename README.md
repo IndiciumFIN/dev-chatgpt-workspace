@@ -15,7 +15,7 @@ O objetivo deste projeto é manter uma base pública, auditável e governada par
 
 Este workspace opera com política explícita:
 - autenticação desligada por padrão (`VITE_AUTH_ENABLED=false`)
-- banco desligado por política do backup público (`DB_ENABLED = false`)
+- banco em PGLite quando `DATABASE_URL` está vazio, e Neon quando a variável está preenchida. `src/lib/db.ts` não tem mais `DB_ENABLED`
 - conteúdo clínico fora do índice até ter fonte e validação humanas
 - `md_gate` fechado para publicação/"release" formal
 

@@ -67,7 +67,7 @@ Refs: UTC-024, UTC-028, UTC-053, UTC-056
 ## Regras que não se negociam
 
 - **Login e assinatura continuam desligados.** `VITE_AUTH_ENABLED=false`. Não religar sem autorização explícita.
-- **O banco está desligado.** `DB_ENABLED` é `false as const` e `getSql()`/`getPglite()` rejeitam de propósito.
+- **O banco segue `src/lib/db.ts`.** Sem `DATABASE_URL`, `getSql()` usa PGLite. Com `DATABASE_URL`, usa Neon. `DB_ENABLED` não existe mais nesse arquivo.
 - **Conteúdo clínico não se inventa.** Se não tem fonte declarada, fica como candidata fora do índice.
 - **A Aldrete é candidata.** Sete HOLDs, fora do sitemap, com `noindex`.
 - **`md_gate` está fechado.** Nada vai a `RELEASED` até ele abrir.

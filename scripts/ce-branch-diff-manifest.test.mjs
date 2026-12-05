@@ -179,3 +179,50 @@ test("retired ancestor is read by pinned SHA only with valid receipt; reappearan
   const tampered=invoke();assert.equal(tampered.status,2);assert.match(tampered.stderr,/hash mismatch/);
  }finally{rmSync(out,{recursive:true,force:true});rmSync(f.root,{recursive:true,force:true})}
 });
+
+test("absent sha pin is inventoried without a remote ref; only the named outside ref is ignored",()=>{
+ const f=mkfixture();
+ const out=mkdtempSync(join(tmpdir(),"ce-ref-exception-"));
+ try{
+  git(f.root,"update-ref","refs/remotes/origin/main",f.main);
+  git(f.root,"update-ref","refs/remotes/origin/legacy",f.source);
+  git(f.root,"update-ref","refs/remotes/origin/privacy",f.source);
+  const cohort=join(f.root,"scope.json");
+  const scope={protocol:"CE.BRANCH.COHORT.v1",counts:{ce:2},main_sha:f.main,
+   branches:[{name:"legacy",sha:f.source},{name:"vila",sha:f.source}],
+   ref_exceptions:{protocol:"CE.BRANCH.REF_EXCEPTION.v1",
+    absent_sha_pinned:[{branch:"vila",source_sha:f.source,remote_ref_absent:true,retirement:false}],
+    live_outside_cohort:[{branch:"privacy",sha:f.source}]}};
+  const invoke=()=>{
+   rmSync(out,{recursive:true,force:true});
+   mkdirSync(out,{recursive:true,mode:0o700});
+   writeFileSync(cohort,JSON.stringify(scope));
+   return spawnSync("python3",[script,"--repo",f.root,"--main","refs/remotes/origin/main","--cohort",cohort,"--out",out,"--strict-heads"],{encoding:"utf8",timeout:30000});
+  };
+  const ok=invoke();
+  assert.equal(ok.status,0,ok.stderr);
+  const idx=JSON.parse(readFileSync(join(out,"index.json"),"utf8"));
+  assert.equal(idx.generated,2);
+  assert.deepEqual(idx.cohort_missing_remote_refs,[]);
+  assert.deepEqual(idx.cohort_new_remote_refs,[]);
+  assert.deepEqual(idx.cohort_absent_sha_pinned,["vila"]);
+  assert.deepEqual(idx.cohort_live_outside_cohort,["privacy"]);
+  assert.deepEqual(idx.cohort_outside_sha_drift,[]);
+  assert.equal(idx.branches.find(x=>x.branch==="vila").source_sha,f.source);
+  git(f.root,"update-ref","refs/remotes/origin/unlisted",f.source);
+  const extra=invoke();
+  assert.equal(extra.status,2);
+  const drifted=JSON.parse(readFileSync(join(out,"index.json"),"utf8"));
+  assert.deepEqual(drifted.cohort_new_remote_refs,["unlisted"]);
+  git(f.root,"update-ref","-d","refs/remotes/origin/unlisted");
+  git(f.root,"update-ref","refs/remotes/origin/privacy",f.main);
+  const moved=invoke();
+  assert.equal(moved.status,2);
+  assert.deepEqual(JSON.parse(readFileSync(join(out,"index.json"),"utf8")).cohort_outside_sha_drift,["privacy"]);
+  git(f.root,"update-ref","refs/remotes/origin/privacy",f.source);
+  git(f.root,"update-ref","refs/remotes/origin/vila",f.source);
+  const back=invoke();
+  assert.equal(back.status,2);
+  assert.match(back.stderr,/absent-sha ref reappeared/);
+ }finally{rmSync(out,{recursive:true,force:true});rmSync(f.root,{recursive:true,force:true})}
+});

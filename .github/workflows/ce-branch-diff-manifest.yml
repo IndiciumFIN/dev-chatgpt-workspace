@@ -31,6 +31,21 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --no-tags --prune origin '+refs/heads/*:refs/remotes/origin/*'
+      - name: Buscar commits retidos cuja ref remota já não existe
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, subprocess
+          cohort = json.load(open("registers/governance/ce-branch-live-cohort-20261121.v1.json"))
+          pins = (cohort.get("ref_exceptions") or {}).get("absent_sha_pinned") or []
+          for row in pins:
+              sha = row["source_sha"]
+              subprocess.check_call(["git", "fetch", "--no-tags", "origin", sha])
+              got = subprocess.check_output(["git", "rev-parse", "--verify", sha + "^{commit}"], text=True).strip()
+              if got != sha or row.get("retirement") is not False:
+                  raise SystemExit("absent pin is not a retained unretired commit: " + row["branch"])
+          PY
       - name: Gerar manifestos do escopo CE declarado de todos os paths Git, sem diff textual sensível
         shell: bash
         run: |
@@ -63,6 +78,11 @@ jobs:
           assert idx['local_remote_ref_coverage_checked'] is True
           retired=sorted(r['branch'] for r in cohort.get('technical_retirement',{}).get('rows',[]) if r.get('state')=='RETIRED_TECHNICAL')
           assert idx['retired_sources_by_sha']==retired, 'retired source evidence mismatch'
+          pins=sorted(x['branch'] for x in (cohort.get('ref_exceptions') or {}).get('absent_sha_pinned') or [])
+          outside=sorted(x['branch'] for x in (cohort.get('ref_exceptions') or {}).get('live_outside_cohort') or [])
+          assert idx['cohort_absent_sha_pinned']==pins, 'absent sha pins drifted'
+          assert idx['cohort_live_outside_cohort']==outside, 'outside cohort refs drifted'
+          assert idx['cohort_outside_sha_drift']==[], 'named outside ref moved without a new pin'
           assert idx['cohort_missing_remote_refs']==[], 'active cohort branch absent locally'
           assert idx['cohort_new_remote_refs']==[], 'new CE refs need explicit scope update'
           total=0

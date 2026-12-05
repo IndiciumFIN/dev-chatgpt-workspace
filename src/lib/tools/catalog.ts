@@ -309,5 +309,5 @@ export function toolRecord(slug: string) {
 /** Consulta pública. Braden e Morse permanecem no registro e não saem por este caminho. */
 export function getTool(slug: string) {
   if (isClinicalRightsHeld(slug)) return undefined;
-  return toolRecord(slug);
+  return tools.find((tool) => tool.slug === slug);
 }

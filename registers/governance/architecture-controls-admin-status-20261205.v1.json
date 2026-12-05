@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "recordId": "CE-ARCHITECTURE-CONTROLS-ADMIN-STATUS-20261205",
+  "date": "2026-12-05",
+  "mainSha": "1ec0177b8beb8e820961f1ce20de180eb3ad747e",
+  "layers": {
+    "architecture_and_infrastructure": {
+      "previous": "80%",
+      "evidence": [
+        "migrations/0026_control_plane.sql (ai_principle, policy_package, policy_rule, kernel_atom, agent)",
+        "migrations/0027_kernel_admission.sql + 0028 (kernel_order, fail-closed admission)",
+        "src/lib/metamodel.ts aligned after PR #219",
+        "dictionary.test.ts covering schema_entity"
+      ],
+      "gaps": [
+        "OPA operational service not integrated",
+        "Remote DB homologation pending",
+        "No formal backup/restore normative in repo"
+      ],
+      "status": "CANDIDATE_CONSOLIDATED"
+    },
+    "cross_cutting_controls": {
+      "previous": "76%",
+      "evidence": [
+        "policy_rule with allow/deny and subject_role",
+        "ai_control with human_required",
+        "agent.may_write = false, may_publish = false",
+        "business_rule table (still draft)"
+      ],
+      "gaps": [
+        "business_rule status remains rascunho",
+        "No formal RACI matrix",
+        "LGPD privacy_classification still candidate only"
+      ],
+      "status": "CANDIDATE_CONSOLIDATED"
+    },
+    "administration_and_template_builder": {
+      "previous": "75%",
+      "evidence": [
+        "src/components/admin/admin-console.tsx (local workbench + publication register)",
+        "src/components/admin/template-builder-panel.tsx (local preview, publication blocked)",
+        "templateCatalog + templateContracts",
+        "localStorage only; no remote write"
+      ],
+      "gaps": [
+        "No remote persistence for drafts",
+        "Clinical content still HOLD",
+        "Publication remains local-only"
+      ],
+      "status": "CANDIDATE_CONSOLIDATED"
+    }
+  },
+  "notes": "Status register only. Does not change percentages formally. Does not authorize production release."
+}

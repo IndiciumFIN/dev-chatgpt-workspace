@@ -30,7 +30,7 @@ export type AdmitInput = {
   policyCodes: string[];
   rules: PolicyFact[];
   validators: boolean[];
-  /** Observed validator IDs, supplied by the database adapter, not the caller. */
+  /** Observed validator IDs. Omission is not evidence and cannot admit. */
   validatorIds?: string[];
   approverId: string | null;
   /** HMAC-SHA256 hex of the canonical allow decision. Never a caller boolean. */
@@ -74,19 +74,17 @@ export function admit(input: AdmitInput): AdmitDecision {
   // Reject coerced truthy strings such as "false"; only boolean true is valid.
   if (input.validators.some((ok) => ok !== true)) return { outcome: "reject", reason: "validator-failed" };
 
-  if (input.validatorIds !== undefined) {
-    if (
-      !Array.isArray(input.validatorIds) ||
-      input.validatorIds.length !== input.validators.length ||
-      input.validatorIds.some((id) => typeof id !== "string" || !id.trim())
-    ) {
-      return { outcome: "reject", reason: "validator-evidence-invalid" };
-    }
-    const legacy = input.validatorIds
-      .map((id) => id.trim().toLowerCase())
-      .find((id) => legacyUntrustedValidatorIds.has(id));
-    if (legacy) return { outcome: "reject", reason: `legacy-validator-untrusted:${legacy}` };
+  if (
+    !Array.isArray(input.validatorIds) ||
+    input.validatorIds.length !== input.validators.length ||
+    input.validatorIds.some((id) => typeof id !== "string" || !id.trim())
+  ) {
+    return { outcome: "reject", reason: "validator-evidence-invalid" };
   }
+  const legacy = input.validatorIds
+    .map((id) => id.trim().toLowerCase())
+    .find((id) => legacyUntrustedValidatorIds.has(id));
+  if (legacy) return { outcome: "reject", reason: `legacy-validator-untrusted:${legacy}` };
 
   if (input.executionRequested) return { outcome: "reject", reason: "execution-not-authorized" };
 

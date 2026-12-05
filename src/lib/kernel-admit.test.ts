@@ -42,6 +42,7 @@ test("validador vazio não admite e o kernel não se aprova", () => {
       validators: [true],
       approverId: "kernel",
       ownerId: "autor-1",
+      validatorIds: ["forma"],
       bundle_signature_verified: true,
     }),
   );
@@ -62,12 +63,26 @@ test("validador vazio não admite e o kernel não se aprova", () => {
   );
   assert.equal(denied.reason, "policy-denied:publicar");
 
+  const missingIds = admit(
+    signed({
+      workOrderId: "wo-1",
+      policyCodes: ["publicar"],
+      rules: [allow],
+      validators: [true],
+      approverId: "admin-1",
+      ownerId: "autor-1",
+    }),
+  );
+  assert.equal(missingIds.outcome, "reject");
+  assert.equal(missingIds.reason, "validator-evidence-invalid");
+
   const admitted = admit(
     signed({
       workOrderId: "wo-1",
       policyCodes: ["publicar"],
       rules: [allow],
       validators: [true],
+      validatorIds: ["forma"],
       approverId: "admin-1",
       ownerId: "autor-1",
       bundle_signature_verified: false,
@@ -161,6 +176,7 @@ test("assinatura válida admite só com política, validador e pessoa", () => {
         { code: "arquivo", active: true, effect: "allow" },
       ],
       validators: [true, true],
+      validatorIds: ["forma", "arquivo"],
       approverId: "admin-9",
       ownerId: "autor-9",
     }),
@@ -177,6 +193,7 @@ test("assinatura válida admite só com política, validador e pessoa", () => {
         { code: "arquivo", active: true, effect: "allow" },
       ],
       validators: [true, true],
+      validatorIds: ["forma", "arquivo"],
       approverId: "kernel",
       ownerId: "autor-9",
     }),
@@ -190,6 +207,7 @@ test("assinatura válida admite só com política, validador e pessoa", () => {
       policyCodes: ["publicar"],
       rules: [allow],
       validators: [true],
+      validatorIds: ["forma"],
       approverId: "admin-9",
       ownerId: "admin-9",
     }),
@@ -203,6 +221,7 @@ test("assinatura válida admite só com política, validador e pessoa", () => {
       policyCodes: ["publicar"],
       rules: [allow],
       validators: [true],
+      validatorIds: ["forma"],
       approverId: "admin-9",
       ownerId: "autor-9",
       executionRequested: true,

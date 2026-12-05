@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "1.0.0",
+  "source": "c68e3009556f140ece43ac23cb1ea0ed49395560",
+  "baseline": "f9fb5ff007ed27fb98dfc2bc88954be338766703",
+  "pr": 27,
+  "scope": "HISTORY_ONLY",
+  "decision": "retain canonical files; historical CSS and deployment delta not applied",
+  "files": [
+    {
+      "path": ".github/workflows/ce-header-entry-candidate.yml",
+      "decision": "identical"
+    },
+    {
+      "path": "scripts/header-entry.test.mjs",
+      "decision": "retain current role-aware fail-closed assertions"
+    },
+    {
+      "path": "src/components/site/shell.tsx",
+      "decision": "retain AccountSlot"
+    },
+    {
+      "path": "src/routes/login.tsx",
+      "decision": "retain AuthOffPanel and explicit auth opt-in"
+    },
+    {
+      "path": "src/styles.css",
+      "decision": "retain canonical; historical PR removes 2097 lines; detailed semantic review outstanding"
+    },
+    {
+      "path": "vercel.json",
+      "decision": "retain TanStack Start configuration"
+    }
+  ],
+  "clinicalApproval": false,
+  "rights": "HOLD",
+  "retirement": "HOLD",
+  "deployment": "NOT_AUTHORIZED",
+  "limitations": [
+    "CSS semantic equivalence not certified",
+    "historical ancestry retention only; no functional acceptance inferred"
+  ]
+}

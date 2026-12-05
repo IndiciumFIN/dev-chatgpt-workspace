@@ -1,5 +1,6 @@
-/** Interface candidata de consulta terminológica.
- *  Por padrão retorna fail-closed. Substituição por lookup real exige revisão independente. */
+/** Consulta terminológica candidata.
+ *  Fail-closed até que um snapshot oficial seja carregado e revisado.
+ *  Não duplica terminology-sources.v1.json; este módulo é apenas a interface de consulta. */
 export interface TerminologyQueryInput {
   sourceId: string;
   code: string;
@@ -17,7 +18,8 @@ export interface TerminologyQueryResult {
 }
 
 export async function queryTerminology(input: TerminologyQueryInput): Promise<TerminologyQueryResult> {
-  // Fail-closed: no real source is loaded yet.
+  // Real lookup requires a loaded snapshot with verified SHA-256 and independent review.
+  // Until then the function fails closed.
   return {
     passed: false,
     evidence: {

@@ -12,6 +12,7 @@ Solicitação do proprietário (2026-10-23): **a área administrativa deve ser o
 - **Fontes de verdade estruturais existentes:** `src/lib/tools/catalog.ts`, `src/lib/template-catalog.ts`, `src/lib/template-contract.ts`, `src/lib/tools/contracts.ts`, design tokens globais. O painel deriva deles sem duplicar dados mestre.
 - **Alvo arquitetural aprovado para desenho, NÃO implementado:** registro de autoridade persistente e multiusuário, contratos por domínio, segregação de papéis, ingestão e lineage, revisão clínica, emissão de versão assinada, publicação do content-pack e projeções públicas. Nenhum `localStorage` será chamado de fonte de verdade global.
 - **Bloqueios mantidos:** `DB_ENABLED=false`, nenhuma chamada de gravação Supabase, sem mutação administrativa remota, sem captura de PHI, publicação local não é RELEASED e não supera `md_gate=CLOSED`.
+- **Estado do código em 2026-12-05:** `DB_ENABLED` não está em `src/lib/db.ts`. O item acima registra a decisão deste incremento, não o runtime atual. Sem `DATABASE_URL` o runtime usa PGLite; com a variável, Neon. Isso não abre `RELEASED`, não autoriza gravação Supabase e não captura PHI.
 
 ## Jornada concreta do administrador
 

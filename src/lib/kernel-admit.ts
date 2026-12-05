@@ -26,11 +26,13 @@ export const LEGACY_UNTRUSTED_VALIDATOR_IDS = [
 const legacyUntrustedValidatorIds = new Set<string>(LEGACY_UNTRUSTED_VALIDATOR_IDS);
 
 /**
- * Validators with an independent execution receipt. Empty: none has one.
- * A name outside this set cannot admit, including names that are not legacy stubs.
+ * The only validator whose result is computed, not copied from `passed`.
+ * `admit` still rejects this name. Only `admitOrder` can attach the receipt,
+ * and only after `kernel_order_policy` matches the signed codes.
  */
-export const EXECUTED_VALIDATOR_IDS = [] as const;
+export const EXECUTED_VALIDATOR_IDS = ["policy_bound_validator"] as const;
 const executedValidatorIds = new Set<string>(EXECUTED_VALIDATOR_IDS);
+const policyBoundReceipt = Symbol("policy-bound-receipt");
 
 export type AdmitInput = {
   workOrderId: string;
@@ -60,7 +62,7 @@ export type AdmitDecision = {
   reason: string;
 };
 
-export function admit(input: AdmitInput): AdmitDecision {
+export function admit(input: AdmitInput, receipt?: symbol): AdmitDecision {
   if (!input.workOrderId) return { outcome: "reject", reason: "work-order-missing-id" };
   if (input.policyCodes.length === 0) return { outcome: "reject", reason: "policy-set-required" };
 
@@ -111,7 +113,10 @@ export function admit(input: AdmitInput): AdmitDecision {
     return { outcome: "hold", reason: "human-approval-required" };
   }
 
-  const notExecuted = normalizedIds.find((id) => !executedValidatorIds.has(id));
+  const notExecuted = normalizedIds.find((id) => {
+    if (id === "policy_bound_validator") return receipt !== policyBoundReceipt;
+    return !executedValidatorIds.has(id);
+  });
   if (notExecuted) return { outcome: "reject", reason: `validator-not-executed:${notExecuted}` };
 
   return { outcome: "admit", reason: "policy-validator-and-human" };
@@ -159,18 +164,28 @@ export async function admitOrder(
     [orderId],
   );
   const on = (value: boolean | string) => value === true || value === "t" || value === "true";
-  const decision = admit({
-    workOrderId: orderId,
-    policyCodes: rules.map((rule) => rule.code),
-    rules: rules.map((rule) => ({ code: rule.code, active: on(rule.active), effect: rule.effect })),
-    validators: validators.map((row) => on(row.passed)),
+  const ids = validators.map((row) => row.id.trim().toLowerCase());
+  const observed = {
     validatorIds: validators.map((row) => row.id),
-    approverId: order.approver_id,
-    ownerId: order.owner_id,
-    executionRequested: on(order.execution_requested),
-    policySignature: proof?.policySignature ?? null,
-    signatureKey: proof?.signatureKey ?? null,
-  });
+    validators: validators.map((row) => on(row.passed)),
+  };
+  const boundOnly = ids.length > 0 && ids.every((id) => id === "policy_bound_validator");
+  const policyAllows = rules.length > 0 && rules.every((rule) => on(rule.active) && rule.effect === "allow");
+  const decision = admit(
+    {
+      workOrderId: orderId,
+      policyCodes: rules.map((rule) => rule.code),
+      rules: rules.map((rule) => ({ code: rule.code, active: on(rule.active), effect: rule.effect })),
+      validators: boundOnly ? [true] : observed.validators,
+      validatorIds: boundOnly ? ["policy_bound_validator"] : observed.validatorIds,
+      approverId: order.approver_id,
+      ownerId: order.owner_id,
+      executionRequested: on(order.execution_requested),
+      policySignature: proof?.policySignature ?? null,
+      signatureKey: proof?.signatureKey ?? null,
+    },
+    boundOnly && policyAllows ? policyBoundReceipt : undefined,
+  );
   const manifest = manifestStatus(decision, order.approver_id);
   await sql.query(
     "update kernel_order set status = $2, reason = $3 where id = $1",

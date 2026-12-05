@@ -1,0 +1,74 @@
+{
+  "protocol": "CE.PR78.REMAINDER.DISPOSITION.v1",
+  "date": "2026-12-05",
+  "baseline": "1cafdc5623faea1ad917d681257e3c47ff5acf10",
+  "source_pr": 78,
+  "source_commit": "4d5e22f5b144d83da455b108a0293b2c1785210e",
+  "counts": {
+    "source_changed_paths": 45,
+    "exact_blob_mode_matches": 42,
+    "unpreserved": 3,
+    "editorial_rights_hold": 2,
+    "clinical_catalog_review": 1
+  },
+  "rows": [
+    {
+      "path": "src/lib/editorial/fun-facts.public.generated.ts",
+      "disposition": "HOLD_RIGHTS_PRIMARY_EVIDENCE",
+      "historical_records": 9,
+      "original_preserved": false
+    },
+    {
+      "path": "src/lib/editorial/fun-facts.seed.ts",
+      "disposition": "HOLD_RIGHTS_PRIMARY_EVIDENCE",
+      "historical_records": 11,
+      "labels": {
+        "RELEASED": 9,
+        "HOLD_HUMAN": 1,
+        "CANDIDATE": 1
+      },
+      "original_preserved": false
+    },
+    {
+      "path": "src/lib/tools/catalog.ts",
+      "disposition": "HOLD_ORIGINAL_PRESERVATION_AND_CLINICAL_RIGHTS",
+      "original_preserved": false,
+      "tools": [
+        {
+          "slug": "braden",
+          "comparison": "historical definition plus rights hold"
+        },
+        {
+          "slug": "morse",
+          "comparison": "historical definition plus rights hold"
+        },
+        {
+          "slug": "apgar",
+          "comparison": "identical definition"
+        },
+        {
+          "slug": "gotejamento",
+          "comparison": "identical definition"
+        },
+        {
+          "slug": "imc",
+          "comparison": "decimal bounds changed; engine continuous classification; existing 15 boundary scenarios"
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "test_path": "src/lib/tools/clinical-completeness.test.ts",
+    "test_wrapper": "scripts/ce-clinical-tools-completeness.test.mjs",
+    "ci_run": 47486281246,
+    "scope": "Existing suite linked by npm test; no new independent clinical validation performed"
+  },
+  "controls": {
+    "runtime_change": false,
+    "release_eligible": false,
+    "source_pr_closure_eligible": false,
+    "branch_retirement_eligible": false,
+    "rights_clearance": false
+  },
+  "next": "Obtain rights/provenance disposition and authorized retention before source closure. Do not restore old clinical catalog to runtime."
+}

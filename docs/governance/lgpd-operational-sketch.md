@@ -1,22 +1,16 @@
 # Esboço operacional de classificação LGPD (candidato)
 
-Status: CANDIDATE. Baseado na migration 0061 (ainda não aplicada).
+Status: CANDIDATE.
 
-## Classificações propostas
-- publico
-- interno
-- dado_pessoal
-- dado_sensivel
-- nao_aplicavel
+## Referências
+- LGPD Lei 13.709/2018 arts. 5º, 6º, 11 e 18
+- ANPD Guia de Segurança da Informação
 
-## Requisitos
-1. Coluna `privacy_classification` em `schema_column`.
-2. Mapeamento de colunas sensíveis antes de qualquer carga.
-3. Mascaramento em ambientes de teste.
-4. Procedimento de atendimento a direitos do titular documentado.
-5. Revisão independente antes de uso operacional.
+## Critérios de aceitação
+1. Toda coluna com dado pessoal ou sensível possui `privacy_classification` preenchida.
+2. Ambientes de teste usam mascaramento ou dados sintéticos.
+3. Procedimento de atendimento a direitos do titular documentado e testado.
+4. Revisão independente antes de uso operacional.
 
 ## Limitações
-- Não aplica migration.
-- Não classifica dados reais.
-- Não autoriza produção.
+Não aplica migration. Não classifica dados reais.

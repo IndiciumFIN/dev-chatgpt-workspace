@@ -2,19 +2,25 @@
 
 Status: CANDIDATE. Não homologado.
 
-## Objetivo
-Definir requisitos mínimos de backup e restauração para o banco canônico antes de qualquer homologação operacional.
+## Referências
+- ISO/IEC 27001:2022 A.8.13 (Backup)
+- ISO/IEC 27031 (Continuidade de TI)
+- NIST SP 800-34 (Contingency Planning)
 
-## Requisitos propostos
-1. Backup lógico diário com retenção de 30 dias.
-2. Backup físico semanal com retenção de 90 dias.
-3. Teste de restauração trimestral documentado com evidência.
-4. Armazenamento remoto criptografado (em trânsito e em repouso).
-5. Trilha de auditoria das operações de backup/restauração.
+## Critérios objetivos
+| Critério | Alvo | Evidência exigida |
+|------------|------|-------------------|
+| RPO | ≤ 24 h | Log de backup com timestamp |
+| RTO | ≤ 4 h | Registro de teste de restauração |
+| Retenção diária | 30 dias | Inventário de arquivos |
+| Retenção semanal | 90 dias | Inventário de arquivos |
+| Teste de restauração | Trimestral | Ata assinada + hash do dump restaurado |
+| Criptografia | Em trânsito e em repouso | Configuração do armazenamento |
 
-## Limitações desta entrega
-- Não implementa backup.
-- Não altera o banco remoto.
-- Não autoriza produção.
+## Papéis
+- Responsável pela recuperação: Operador
+- Aprovador do teste: Administrador
+- Consulta: Revisor
 
-Este documento serve apenas como base para revisão independente.
+## Limitações
+Não implementa backup. Não autoriza produção.

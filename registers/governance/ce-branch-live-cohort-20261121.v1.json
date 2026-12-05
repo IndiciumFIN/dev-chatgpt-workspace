@@ -10,6 +10,26 @@
     "excluded_wutrib": 14,
     "ce": 60
   },
+  "ref_exceptions": {
+    "protocol": "CE.BRANCH.REF_EXCEPTION.v1",
+    "note": "Nao aposenta e nao apaga. viladocuidado: ref ausente, commit 2a199f39 retido, 37 commits a frente de e96d7910, fora das 30 ancestrais. privacy: ref viva fora das 60; tarefa 5, nao aposentar.",
+    "absent_sha_pinned": [
+      {
+        "branch": "viladocuidado",
+        "source_sha": "2a199f3943efa3e0def4dcd94a286076c16d33ba",
+        "remote_ref_absent": true,
+        "retirement": false,
+        "reason": "REF_ABSENT_COMMIT_RETAINED"
+      }
+    ],
+    "live_outside_cohort": [
+      {
+        "branch": "audit/ncos-pr52-privacy-projections-20261205",
+        "sha": "d9c4466685b83dce72bbc2acc0c1fd7d1aecac6c",
+        "reason": "PRIVACY_HOLD"
+      }
+    ]
+  },
   "selection": "All remote GitHub heads except main and prefix wutrib/ on readback at main SHA; revalidate live refset before certification",
   "branches": [
     {
@@ -278,7 +298,7 @@
       "retired": 30
     },
     "phase": "EVIDENCE_VERIFIED",
-    "note": "Live retirement snapshot; W2 historical ledger remains byte-identical and SEALED unchanged. Candidate evidence is structural only, not permission to delete. Higher states disabled until independent proof verification is implemented. The active PR ref is a snapshot, not a post-commit census. The original 54-ref inventory baseline is preserved in previous_inventory_snapshot. | 2026-12-04 live scope refreshed; structural evidence baseline unchanged; new refs pending, including temporary correction branch observed before commit; no deletion or promotion. | 2026-12-05: 30 refs ancestrais de 020e0f8e marcadas RETIRED_TECHNICAL. A exclusão remota usa o tip atual. As 30 divergentes e a privacy permanecem.",
+    "note": "Live retirement snapshot; W2 historical ledger remains byte-identical and SEALED unchanged. Candidate evidence is structural only, not permission to delete. Higher states disabled until independent proof verification is implemented. The active PR ref is a snapshot, not a post-commit census. The original 54-ref inventory baseline is preserved in previous_inventory_snapshot. | 2026-12-04 live scope refreshed; structural evidence baseline unchanged; new refs pending, including temporary correction branch observed before commit; no deletion or promotion. | 2026-12-05: 30 refs ancestrais de 020e0f8e marcadas RETIRED_TECHNICAL. A exclusão remota usa o tip atual. As 30 divergentes e a privacy permanecem. viladocuidado segue PENDING_EVIDENCE: a ref remota ja estava ausente, o commit 2a199f39 permanece retido e nao e ancestral.",
     "rows": [
       {
         "branch": "archivamento",

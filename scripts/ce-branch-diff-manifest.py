@@ -253,6 +253,35 @@ def write_bundle(repo: Path, out: Path, manifest: dict, private_diff: bool=False
     return summary
 
 
+def load_ref_exceptions(scope: dict, rows: dict, retired: dict) -> tuple[dict, dict]:
+    """Absent pins are retained commits, not retirements. Outside refs stay named."""
+    raw = scope.get("ref_exceptions")
+    if raw is None:
+        return {}, {}
+    if not isinstance(raw, dict) or raw.get("protocol") != "CE.BRANCH.REF_EXCEPTION.v1":
+        raise ValueError("invalid ref exception protocol")
+    absent = {}
+    for row in raw.get("absent_sha_pinned") or []:
+        if not isinstance(row, dict):
+            raise ValueError("invalid absent pin")
+        name, source = row.get("branch"), row.get("source_sha")
+        if name not in rows or rows[name] != source or name in retired or name in absent:
+            raise ValueError("absent pin disagrees with cohort: " + str(name))
+        if row.get("remote_ref_absent") is not True or row.get("retirement") is not False:
+            raise ValueError("absent pin must stay unretired: " + str(name))
+        absent[name] = source
+    outside = {}
+    for row in raw.get("live_outside_cohort") or []:
+        if not isinstance(row, dict):
+            raise ValueError("invalid outside ref")
+        name, source = row.get("branch"), row.get("sha")
+        if (not isinstance(name, str) or not name or name in rows or name in outside or name == "main"
+                or name.startswith("wutrib/") or not SHA.fullmatch(str(source) if source is not None else "")):
+            raise ValueError("outside ref invalid: " + str(name))
+        outside[name] = source
+    return absent, outside
+
+
 def main(argv: list[str] | None=None) -> int:
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--repo",type=Path,default=Path.cwd())
@@ -279,6 +308,8 @@ def main(argv: list[str] | None=None) -> int:
         out.mkdir(parents=True,exist_ok=True,mode=0o700)
         rows={}
         retired={}
+        absent={}
+        outside={}
         expected_main=None
         if a.cohort:
             scope=json.loads(a.cohort.read_text("utf-8"))
@@ -303,6 +334,7 @@ def main(argv: list[str] | None=None) -> int:
                     if name not in rows or rows[name]!=source:
                         raise ValueError("retired SHA differs from historical cohort: "+name)
                     retired[name]=source
+            absent, outside = load_ref_exceptions(scope, rows, retired)
         selected=a.branch if a.branch is not None else list(rows)
         if not selected:
             raise ValueError("give --branch or --cohort: no global branch discovery without scope")
@@ -312,6 +344,7 @@ def main(argv: list[str] | None=None) -> int:
         main_sha=sha_commit(root,main_ref)
         census_missing=[]
         census_extra=[]
+        outside_drift=[]
         if rows:
             live_lines=git(root,"for-each-ref","--format=%(refname:strip=3)","refs/remotes/"+a.remote).decode("utf-8").splitlines()
             live_ce={n for n in live_lines if n and n not in ("main","HEAD") and not n.startswith("wutrib/")}
@@ -322,17 +355,39 @@ def main(argv: list[str] | None=None) -> int:
                 if sha_commit(root,source)!=source:
                     raise ValueError("retired source commit not retained: "+name)
                 git(root,"merge-base","--is-ancestor",source,main_sha)
-            expected_live=set(rows)-set(retired)
+            reappeared_absent=sorted(set(absent)&live_ce)
+            if reappeared_absent:
+                raise ValueError("absent-sha ref reappeared: "+", ".join(reappeared_absent))
+            for name, source in absent.items():
+                try:
+                    retained = sha_commit(root, source) == source
+                except ValueError:
+                    retained = False
+                if not retained:
+                    raise ValueError("absent source commit not retained: "+name)
+            expected_live=set(rows)-set(retired)-set(absent)
             census_missing=sorted(expected_live-live_ce)
-            census_extra=sorted(live_ce-expected_live)
-            if census_missing or census_extra:
-                print("HOLD_COHORT_COVERAGE missing=%d extra=%d"%(len(census_missing),len(census_extra)),file=sys.stderr)
+            census_extra=sorted(live_ce-expected_live-set(outside))
+            for name, source in sorted(outside.items()):
+                if name not in live_ce:
+                    census_missing.append(name)
+                    continue
+                if sha_commit(root, git_ref(name, a.remote)) != source:
+                    outside_drift.append(name)
+            census_missing=sorted(set(census_missing))
+            if census_missing or census_extra or outside_drift:
+                print("HOLD_COHORT_COVERAGE missing=%d extra=%d outside_drift=%d"%(len(census_missing),len(census_extra),len(outside_drift)),file=sys.stderr)
         if a.strict_heads and expected_main and main_sha!=expected_main:
             raise ValueError("main SHA drift from cohort")
         summaries=[]
-        incomplete=bool(census_missing or census_extra)
+        incomplete=bool(census_missing or census_extra or outside_drift)
         def reconcile_one(name):
-            ref=retired[name] if name in retired else git_ref(name,a.remote)
+            if name in retired:
+                ref=retired[name]
+            elif name in absent:
+                ref=absent[name]
+            else:
+                ref=git_ref(name,a.remote)
             review=None
             if a.decisions_dir:
                 decisionfile=a.decisions_dir/(safe_name(name)+".decisions.json")
@@ -360,6 +415,9 @@ def main(argv: list[str] | None=None) -> int:
         index={"protocol":"CE.BRANCH.RUN.INDEX.v1","main_sha":main_sha,"cohort_count":len(rows) if rows else None,
                "local_remote_ref_coverage_checked":bool(rows),
                "cohort_missing_remote_refs":census_missing,"cohort_new_remote_refs":census_extra,
+               "cohort_absent_sha_pinned":sorted(absent),
+               "cohort_live_outside_cohort":sorted(outside),
+               "cohort_outside_sha_drift":outside_drift,
                "retired_sources_by_sha":sorted(retired),
                "requested":len(selected),"generated":len(summaries),"incomplete":incomplete or len(summaries)!=len(selected),
                "total_union_path_instances":sum(x["coverage"]["union_paths"] for x in summaries),

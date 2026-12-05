@@ -3,7 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import type { Sql } from "./db.ts";
-import { admit, admitOrder, manifestStatus, LEGACY_UNTRUSTED_VALIDATOR_IDS, type AdmitInput } from "./kernel-admit.ts";
+import { admit, admitOrder, legacyExecution, manifestStatus, LEGACY_UNTRUSTED_VALIDATOR_IDS, type AdmitInput } from "./kernel-admit.ts";
 import { signAllowDecision, signClosedAdmission } from "./policy-signature.ts";
 
 const allow = { code: "publicar", active: true, effect: "allow" as const };
@@ -125,6 +125,7 @@ test("validadores legados que retornam true não podem admitir um pedido", () =>
 
   assert.equal(LEGACY_UNTRUSTED_VALIDATOR_IDS.length, 9);
   for (const id of LEGACY_UNTRUSTED_VALIDATOR_IDS) {
+    assert.deepEqual(legacyExecution(id, true), { outcome: "reject", reason: `legacy-validator-untrusted:${id}` });
     assert.deepEqual(
       admit(signed({ ...base, validatorIds: [id] })),
       { outcome: "reject", reason: `legacy-validator-untrusted:${id}` },
@@ -403,6 +404,17 @@ test("nas 59 migrations o validador executado ignora passed e a política trocad
   assert.equal((await admitOrder(sql, "wo-bound", proofFor("wo-bound", ["admin-publica-idioma"], ["policy_bound_validator"]))).outcome, "admit");
   assert.equal((await admitOrder(sql, "wo-forma", proofFor("wo-forma", ["admin-publica-idioma"], ["forma"]))).reason, "validator-not-executed:forma");
   assert.equal((await admitOrder(sql, "wo-stub", proofFor("wo-stub", ["admin-publica-idioma"], ["human_review_validator"]))).reason, "legacy-validator-untrusted:human_review_validator");
+  for (const id of LEGACY_UNTRUSTED_VALIDATOR_IDS) {
+    if (id === "human_review_validator") continue;
+    await db.exec(`
+      insert into kernel_order (id, title, approver_id, owner_id) values ('wo-${id}', 'Legado', 'admin-1', 'autor-1');
+      insert into kernel_order_policy (order_id, package_id, rule_id) values ('wo-${id}', 'acesso', 'admin-publica-idioma');
+      insert into kernel_validator (order_id, id, passed, note) values ('wo-${id}', '${id}', true, 'passed ignorado');
+    `);
+    assert.equal((await admitOrder(sql, `wo-${id}`, proofFor(`wo-${id}`, ["admin-publica-idioma"], [id]))).reason, `legacy-validator-untrusted:${id}`);
+    const row = await db.query<{ manifest: string }>("select m.status as manifest from kernel_manifest m where m.order_id = $1", [`wo-${id}`]);
+    assert.equal(row.rows[0].manifest, "rascunho");
+  }
   const rows = await db.query<{ id: string; status: string; manifest: string }>(
     "select o.id, o.status, m.status as manifest from kernel_order o join kernel_manifest m on m.order_id = o.id order by o.id",
   );

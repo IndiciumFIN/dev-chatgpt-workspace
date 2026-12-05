@@ -71,7 +71,7 @@ const terminologyIds = [
 ];
 
 for (const id of terminologyIds) {
-  registerValidator(id, ({ workOrderId }) => ({
+  registerValidator(id, (_input: unknown, { workOrderId }) => ({
     id,
     passed: false,
     evidenceRef: `evidence://terminology/${id}/${workOrderId}/not-wired`,

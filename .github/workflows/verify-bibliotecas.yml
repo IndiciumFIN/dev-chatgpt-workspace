@@ -184,8 +184,16 @@ jobs:
             sleep 2
           done
           curl --fail http://127.0.0.1:4173/exames-laboratoriais -o /dev/null
-          node scripts/ce-lab-public-e2e.mjs
-          node scripts/ce-bib01-route-e2e.mjs
+          # Verify client entry readiness, not just the SSR HTML response.
+          node scripts/ce-browser-module-readiness.mjs
+          if ! node scripts/ce-lab-public-e2e.mjs; then
+            tail -n 100 /tmp/ce-lab-vite.log
+            exit 1
+          fi
+          if ! node scripts/ce-bib01-route-e2e.mjs; then
+            tail -n 100 /tmp/ce-lab-vite.log
+            exit 1
+          fi
       - run: node scripts/audit-execution-gates.mjs
       - name: Simular exclusões do upload Vercel após testes completos
         run: |

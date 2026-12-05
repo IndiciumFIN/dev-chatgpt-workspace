@@ -1,0 +1,33 @@
+name: CE — bulk retirement preflight (read only)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/ce-retirement-preflight.py'
+      - 'registers/governance/ce-branch-closure-census-20261205.v1.json'
+      - '.github/workflows/ce-retirement-preflight.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  retirement-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fetch references without checking out historical branches
+        run: git fetch --no-tags origin '+refs/heads/*:refs/remotes/origin/*'
+      - name: Validate all candidates in one read-only run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/ce-retirement-preflight.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ce-retirement-preflight
+          path: ${{ runner.temp }}/ce-retirement-preflight.json
+          retention-days: 14

@@ -55,7 +55,14 @@ export function validateClinicalC1(d,m,p1,s1,s2,c,files=read){
   guard(typeof x.reason==="string"&&x.reason.length>100&&typeof x.residual==="string"&&x.residual.length>75&&
   Array.isArray(x.dependencies)&&x.dependencies.length>=2&&Array.isArray(x.tests)&&x.tests.length>=1&&x.rollback.includes("PR"),"missing justification");
   const current=files(x.path);
-  guard(gitsha(current)===x.canonical_git_blob_sha,"current file drift: "+x.path);
+  if(x.path==="src/lib/kernel-admit.ts"||x.path==="src/lib/kernel-admit.test.ts"){
+    const successor=JSON.parse(files("registers/governance/ce-kernel-admit-closed-20261205.v1.json"));
+    const prior=successor.historical.find((row)=>row.path===x.path);
+    const live=successor.live.find((row)=>row.path===x.path);
+    guard(prior&&live&&live.supersedes===x.canonical_git_blob_sha,"closed admission successor missing: "+x.path);
+    guard(gitsha(files(prior.archive))===x.canonical_git_blob_sha,"historical blob drifted: "+x.path);
+    guard(gitsha(current)===live.blob_sha,"closed admission wave drifted: "+x.path);
+  }else guard(gitsha(current)===x.canonical_git_blob_sha,"current file drift: "+x.path);
   guard(current.includes(x.new_marker)&&!current.includes(x.old_marker),"legacy condition restored: "+x.path);
  }
  const issuer=d.holds.find(x=>x.path==="src/lib/auth/preview.ts");

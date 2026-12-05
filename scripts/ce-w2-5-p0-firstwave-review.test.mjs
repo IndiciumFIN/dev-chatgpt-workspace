@@ -5,6 +5,8 @@ import {readFileSync} from "node:fs";
 import {loadActionQueue} from "./ce-w2-5-action-queue.mjs";
 const fromRoot=(p)=>readFileSync(new URL("../"+p,import.meta.url));
 const register=JSON.parse(fromRoot("registers/governance/ce-w2-5-p0-firstwave-review-20261121.v1.json"));
+const successor=JSON.parse(fromRoot("registers/governance/ce-kernel-admit-closed-20261205.v1.json"));
+const historicalArchive=new Map(successor.historical.map((row)=>[row.path,row.archive]));
 test("eleven P0 first-wave code pairs are anchored to W2.4 immutable source blobs",()=>{
  const queue=loadActionQueue(100);
  assert.equal(register.protocol,"CE.CROSS.W2.5.P0.FIRST_WAVE_STATIC_REVIEW.v1");
@@ -22,8 +24,14 @@ test("eleven P0 first-wave code pairs are anchored to W2.4 immutable source blob
   assert.ok(match,"missing W2.4 manifest/blob source: "+x.path);
   assert.equal(match.priority,"P0");
   assert.equal(match.baseline_main_blob_sha,x.canonical_blob_sha);
-  assert.ok(matchesPinnedTextBlob(fromRoot(x.path),x.canonical_blob_sha),
+  const pinnedBytes=historicalArchive.has(x.path)?fromRoot(historicalArchive.get(x.path)):fromRoot(x.path);
+  assert.ok(matchesPinnedTextBlob(pinnedBytes,x.canonical_blob_sha),
    "canonical content changed beyond CRLF/LF, re-review: "+x.path);
+  if(historicalArchive.has(x.path)){
+   const live=successor.live.find((row)=>row.path===x.path);
+   assert.equal(live.supersedes,x.canonical_blob_sha);
+   assert.ok(matchesPinnedTextBlob(fromRoot(x.path),live.blob_sha),"closed admission wave drifted: "+x.path);
+  }
   assert.equal(x.approval_status,"HOLD_INDEPENDENT_REVIEW");
   assert.match(x.provisional_decision,/^PRESERVE_/);
   assert.ok(x.required_next_evidence.length>35);

@@ -62,6 +62,16 @@ export type AdmitDecision = {
   reason: string;
 };
 
+/** The archived bodies return true for every input. The boolean is discarded. */
+export function legacyExecution(id: string, passed: boolean): AdmitDecision {
+  void passed;
+  const normalized = id.trim().toLowerCase();
+  if (!legacyUntrustedValidatorIds.has(normalized)) {
+    return { outcome: "reject", reason: `validator-not-executed:${normalized}` };
+  }
+  return { outcome: "reject", reason: `legacy-validator-untrusted:${normalized}` };
+}
+
 export function admit(input: AdmitInput, receipt?: symbol): AdmitDecision {
   if (!input.workOrderId) return { outcome: "reject", reason: "work-order-missing-id" };
   if (input.policyCodes.length === 0) return { outcome: "reject", reason: "policy-set-required" };
@@ -100,7 +110,7 @@ export function admit(input: AdmitInput, receipt?: symbol): AdmitDecision {
   }
   const normalizedIds = input.validatorIds.map((id) => id.trim().toLowerCase());
   const legacy = normalizedIds.find((id) => legacyUntrustedValidatorIds.has(id));
-  if (legacy) return { outcome: "reject", reason: `legacy-validator-untrusted:${legacy}` };
+  if (legacy) return legacyExecution(legacy, input.validators[normalizedIds.indexOf(legacy)] === true);
 
   if (input.executionRequested) return { outcome: "reject", reason: "execution-not-authorized" };
 

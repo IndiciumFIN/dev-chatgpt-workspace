@@ -175,7 +175,7 @@ jobs:
       - name: Public lab library browser regression (synthetic only, no deploy)
         run: |
           npx playwright install --with-deps chromium
-          node scripts/with-app-env.mjs vite dev --host 127.0.0.1 --port 4173 > /tmp/ce-lab-vite.log 2>&1 &
+          node scripts/with-app-env.mjs ./node_modules/.bin/vite dev --host 127.0.0.1 --port 4173 > /tmp/ce-lab-vite.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 50); do

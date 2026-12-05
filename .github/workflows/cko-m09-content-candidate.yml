@@ -1,0 +1,22 @@
+name: CKO M09 canonical content metadata gate
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'cko/canonical-content/2026-11-14/m09/**'
+      - '.github/workflows/cko-m09-content-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: M09 ID/link and release HOLD checks
+        run: node cko/canonical-content/2026-11-14/m09/validate-m09.mjs

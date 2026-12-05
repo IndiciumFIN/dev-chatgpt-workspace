@@ -185,6 +185,7 @@ jobs:
           done
           curl --fail http://127.0.0.1:4173/exames-laboratoriais -o /dev/null
           node scripts/ce-lab-public-e2e.mjs
+          node scripts/ce-bib01-route-e2e.mjs
       - run: node scripts/audit-execution-gates.mjs
       - name: Simular exclusões do upload Vercel após testes completos
         run: |

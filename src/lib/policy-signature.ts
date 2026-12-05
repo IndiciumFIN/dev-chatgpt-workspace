@@ -72,3 +72,42 @@ export function verifyAllowDecision(
     secret,
   );
 }
+
+/** Facts bound to a closed admission. Effect stays allow and is not caller-chosen. */
+export type ClosedAdmission = {
+  workOrderId: string;
+  policyCodes: readonly string[];
+  validatorIds: readonly string[];
+  ownerId: string;
+  approverId: string;
+  executionRequested: boolean;
+};
+
+/**
+ * Stable UTF-8 JSON. Keys are fixed. Policy codes and validator ids are sorted.
+ * A signature of only the work order and the policy codes does not verify.
+ */
+export function canonicalClosedAdmission(input: ClosedAdmission): string {
+  return JSON.stringify({
+    approverId: input.approverId,
+    effect: "allow",
+    executionRequested: input.executionRequested === true,
+    ownerId: input.ownerId,
+    policyCodes: [...input.policyCodes].sort(),
+    validatorIds: [...input.validatorIds].sort(),
+    workOrderId: input.workOrderId,
+  });
+}
+
+export function signClosedAdmission(input: ClosedAdmission, secret: string): string {
+  return signPolicyPayload(canonicalClosedAdmission(input), secret);
+}
+
+export function verifyClosedAdmission(
+  input: ClosedAdmission,
+  signature: string | null | undefined,
+  secret: string | null | undefined,
+): boolean {
+  if (!secret) return false;
+  return verifyPolicyPayload(canonicalClosedAdmission(input), signature, secret);
+}

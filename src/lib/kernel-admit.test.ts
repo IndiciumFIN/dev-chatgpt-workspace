@@ -4,7 +4,7 @@ import test from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import type { Sql } from "./db.ts";
 import { admit, admitOrder, manifestStatus, LEGACY_UNTRUSTED_VALIDATOR_IDS, type AdmitInput } from "./kernel-admit.ts";
-import { signAllowDecision } from "./policy-signature.ts";
+import { signAllowDecision, signClosedAdmission } from "./policy-signature.ts";
 
 const allow = { code: "publicar", active: true, effect: "allow" as const };
 const testSecret = "kernel-admit-test-secret";
@@ -13,8 +13,15 @@ function signed(input: AdmitInput): AdmitInput {
   return {
     ...input,
     signatureKey: testSecret,
-    policySignature: signAllowDecision(
-      { workOrderId: input.workOrderId, policyCodes: input.policyCodes },
+    policySignature: signClosedAdmission(
+      {
+        workOrderId: input.workOrderId,
+        policyCodes: input.policyCodes,
+        validatorIds: input.validatorIds ?? [],
+        ownerId: input.ownerId ?? "",
+        approverId: input.approverId ?? "",
+        executionRequested: input.executionRequested === true,
+      },
       testSecret,
     ),
   };
@@ -42,6 +49,7 @@ test("validador vazio não admite e o kernel não se aprova", () => {
       validators: [true],
       approverId: "kernel",
       ownerId: "autor-1",
+      validatorIds: ["forma"],
       bundle_signature_verified: true,
     }),
   );
@@ -62,7 +70,7 @@ test("validador vazio não admite e o kernel não se aprova", () => {
   );
   assert.equal(denied.reason, "policy-denied:publicar");
 
-  const admitted = admit(
+  const missingIds = admit(
     signed({
       workOrderId: "wo-1",
       policyCodes: ["publicar"],
@@ -70,43 +78,70 @@ test("validador vazio não admite e o kernel não se aprova", () => {
       validators: [true],
       approverId: "admin-1",
       ownerId: "autor-1",
+    }),
+  );
+  assert.equal(missingIds.outcome, "reject");
+  assert.equal(missingIds.reason, "validator-evidence-invalid");
+
+  const oldSignature = admit({
+    workOrderId: "wo-1",
+    policyCodes: ["publicar"],
+    rules: [allow],
+    validators: [true],
+    validatorIds: ["forma"],
+    approverId: "admin-1",
+    ownerId: "autor-1",
+    signatureKey: testSecret,
+    policySignature: signAllowDecision({ workOrderId: "wo-1", policyCodes: ["publicar"] }, testSecret),
+  });
+  assert.equal(oldSignature.reason, "policy-signature-failed");
+
+  const admitted = admit(
+    signed({
+      workOrderId: "wo-1",
+      policyCodes: ["publicar"],
+      rules: [allow],
+      validators: [true],
+      validatorIds: ["forma"],
+      approverId: "admin-1",
+      ownerId: "autor-1",
       bundle_signature_verified: false,
     }),
   );
-  assert.equal(admitted.outcome, "admit");
-  assert.equal(admitted.reason, "policy-validator-and-human");
-  assert.deepEqual(manifestStatus(admitted, "admin-1"), { status: "approved", approvedBy: "admin-1" });
+  assert.equal(admitted.outcome, "reject");
+  assert.equal(admitted.reason, "validator-not-executed:forma");
+  assert.deepEqual(manifestStatus(admitted, "admin-1"), { status: "draft", approvedBy: null });
 });
 
 test("validadores legados que retornam true não podem admitir um pedido", () => {
-  const input = signed({
+  const base: AdmitInput = {
     workOrderId: "wo-legacy-gate",
     policyCodes: ["publicar"],
     rules: [allow],
     validators: [true],
     approverId: "admin-1",
     ownerId: "autor-1",
-  });
+  };
 
   assert.equal(LEGACY_UNTRUSTED_VALIDATOR_IDS.length, 9);
   for (const id of LEGACY_UNTRUSTED_VALIDATOR_IDS) {
     assert.deepEqual(
-      admit({ ...input, validatorIds: [id] }),
+      admit(signed({ ...base, validatorIds: [id] })),
       { outcome: "reject", reason: `legacy-validator-untrusted:${id}` },
       id,
     );
   }
   assert.equal(
-    admit({ ...input, validatorIds: ["  HUMAN_REVIEW_VALIDATOR  "] }).reason,
+    admit(signed({ ...base, validatorIds: ["  HUMAN_REVIEW_VALIDATOR  "] })).reason,
     "legacy-validator-untrusted:human_review_validator",
   );
-  assert.equal(admit({ ...input, validatorIds: [""] }).reason, "validator-evidence-invalid");
-  assert.equal(admit({ ...input, validatorIds: [] }).reason, "validator-evidence-invalid");
+  assert.equal(admit(signed({ ...base, validatorIds: [""] })).reason, "validator-evidence-invalid");
+  assert.equal(admit(signed({ ...base, validators: [true], validatorIds: [] })).reason, "validator-evidence-invalid");
   assert.equal(
-    admit({ ...input, validators: ["false" as unknown as boolean], validatorIds: ["forma"] }).reason,
+    admit(signed({ ...base, validators: ["false" as unknown as boolean], validatorIds: ["forma"] })).reason,
     "validator-failed",
   );
-  assert.equal(admit({ ...input, validatorIds: ["forma"] }).outcome, "admit");
+  assert.equal(admit(signed({ ...base, validatorIds: ["forma"] })).reason, "validator-not-executed:forma");
 });
 
 test("booleano do chamador não verifica a assinatura; forja e payload adulterado rejeitam", () => {
@@ -161,12 +196,13 @@ test("assinatura válida admite só com política, validador e pessoa", () => {
         { code: "arquivo", active: true, effect: "allow" },
       ],
       validators: [true, true],
+      validatorIds: ["forma", "arquivo"],
       approverId: "admin-9",
       ownerId: "autor-9",
     }),
   );
-  assert.equal(valid.outcome, "admit");
-  assert.equal(valid.reason, "policy-validator-and-human");
+  assert.equal(valid.outcome, "reject");
+  assert.equal(valid.reason, "validator-not-executed:forma");
 
   const held = admit(
     signed({
@@ -177,6 +213,7 @@ test("assinatura válida admite só com política, validador e pessoa", () => {
         { code: "arquivo", active: true, effect: "allow" },
       ],
       validators: [true, true],
+      validatorIds: ["forma", "arquivo"],
       approverId: "kernel",
       ownerId: "autor-9",
     }),
@@ -190,6 +227,7 @@ test("assinatura válida admite só com política, validador e pessoa", () => {
       policyCodes: ["publicar"],
       rules: [allow],
       validators: [true],
+      validatorIds: ["forma"],
       approverId: "admin-9",
       ownerId: "admin-9",
     }),
@@ -203,6 +241,7 @@ test("assinatura válida admite só com política, validador e pessoa", () => {
       policyCodes: ["publicar"],
       rules: [allow],
       validators: [true],
+      validatorIds: ["forma"],
       approverId: "admin-9",
       ownerId: "autor-9",
       executionRequested: true,
@@ -224,12 +263,27 @@ function asSql(db: PGlite): Sql {
   return sql;
 }
 
-function proofFor(workOrderId: string, policyCodes: string[], policySignature?: string) {
+function proofFor(
+  workOrderId: string,
+  policyCodes: string[],
+  validatorIds: string[],
+  policySignature?: string,
+) {
   return {
     signatureKey: testSecret,
     policySignature:
       policySignature ??
-      signAllowDecision({ workOrderId, policyCodes }, testSecret),
+      signClosedAdmission(
+        {
+          workOrderId,
+          policyCodes,
+          validatorIds,
+          ownerId: "autor-1",
+          approverId: "admin-1",
+          executionRequested: false,
+        },
+        testSecret,
+      ),
   };
 }
 
@@ -260,27 +314,27 @@ test("a admissão grava tabela e não aprova sem validador", async () => {
       ('wo-stub', 'human_review_validator', true, 'Legacy true must not admit');
   `);
   assert.equal(
-    (await admitOrder(sql, "wo-vazio", proofFor("wo-vazio", ["admin-publica-idioma"]))).reason,
+    (await admitOrder(sql, "wo-vazio", proofFor("wo-vazio", ["admin-publica-idioma"], []))).reason,
     "validators-required",
   );
   assert.equal(
-    (await admitOrder(sql, "wo-nega", proofFor("wo-nega", ["agente-nao-publica"]))).reason,
+    (await admitOrder(sql, "wo-nega", proofFor("wo-nega", ["agente-nao-publica"], ["forma"]))).reason,
     "policy-denied:agente-nao-publica",
   );
   assert.equal(
     (
       await admitOrder(sql, "wo-forja", {
-        ...proofFor("wo-forja", ["admin-publica-idioma"], "deadbeef"),
+        ...proofFor("wo-forja", ["admin-publica-idioma"], ["forma"], "deadbeef"),
         bundle_signature_verified: true,
       })
     ).reason,
     "policy-signature-failed",
   );
   assert.equal(
-    (await admitOrder(sql, "wo-stub", proofFor("wo-stub", ["admin-publica-idioma"]))).reason,
+    (await admitOrder(sql, "wo-stub", proofFor("wo-stub", ["admin-publica-idioma"], ["human_review_validator"]))).reason,
     "legacy-validator-untrusted:human_review_validator",
   );
-  assert.equal((await admitOrder(sql, "wo-ok", proofFor("wo-ok", ["admin-publica-idioma"]))).outcome, "admit");
+  assert.equal((await admitOrder(sql, "wo-ok", proofFor("wo-ok", ["admin-publica-idioma"], ["forma"]))).reason, "validator-not-executed:forma");
   const rows = await db.query<{ id: string; status: string; manifest: string; approved_by: string | null }>(`
     select o.id, o.status, m.status as manifest, m.approved_by
     from kernel_order o
@@ -290,9 +344,9 @@ test("a admissão grava tabela e não aprova sem validador", async () => {
   const byId = new Map(rows.rows.map((row) => [row.id, row]));
   assert.equal(byId.get("wo-vazio")?.status, "rejeitada");
   assert.equal(byId.get("wo-vazio")?.manifest, "rascunho");
-  assert.equal(byId.get("wo-ok")?.status, "admitida");
-  assert.equal(byId.get("wo-ok")?.manifest, "aprovado");
-  assert.equal(byId.get("wo-ok")?.approved_by, "admin-1");
+  assert.equal(byId.get("wo-ok")?.status, "rejeitada");
+  assert.equal(byId.get("wo-ok")?.manifest, "rascunho");
+  assert.equal(byId.get("wo-ok")?.approved_by, null);
   assert.equal(byId.get("wo-nega")?.approved_by, null);
   assert.equal(byId.get("wo-forja")?.status, "rejeitada");
   assert.equal(byId.get("wo-forja")?.manifest, "rascunho");

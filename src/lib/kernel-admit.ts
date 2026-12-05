@@ -1,4 +1,4 @@
-import { verifyAllowDecision } from "./policy-signature.ts";
+import { verifyClosedAdmission } from "./policy-signature.ts";
 import type { Sql } from "@/lib/db";
 
 export type PolicyFact = {
@@ -25,12 +25,19 @@ export const LEGACY_UNTRUSTED_VALIDATOR_IDS = [
 ] as const;
 const legacyUntrustedValidatorIds = new Set<string>(LEGACY_UNTRUSTED_VALIDATOR_IDS);
 
+/**
+ * Validators with an independent execution receipt. Empty: none has one.
+ * A name outside this set cannot admit, including names that are not legacy stubs.
+ */
+export const EXECUTED_VALIDATOR_IDS = [] as const;
+const executedValidatorIds = new Set<string>(EXECUTED_VALIDATOR_IDS);
+
 export type AdmitInput = {
   workOrderId: string;
   policyCodes: string[];
   rules: PolicyFact[];
   validators: boolean[];
-  /** Observed validator IDs, supplied by the database adapter, not the caller. */
+  /** Observed validator ids. Omission is not evidence and cannot admit. */
   validatorIds?: string[];
   approverId: string | null;
   /** HMAC-SHA256 hex of the canonical allow decision. Never a caller boolean. */
@@ -57,8 +64,15 @@ export function admit(input: AdmitInput): AdmitDecision {
   if (!input.workOrderId) return { outcome: "reject", reason: "work-order-missing-id" };
   if (input.policyCodes.length === 0) return { outcome: "reject", reason: "policy-set-required" };
 
-  const signatureOk = verifyAllowDecision(
-    { workOrderId: input.workOrderId, policyCodes: input.policyCodes },
+  const signatureOk = verifyClosedAdmission(
+    {
+      workOrderId: input.workOrderId,
+      policyCodes: input.policyCodes,
+      validatorIds: input.validatorIds ?? [],
+      ownerId: input.ownerId ?? "",
+      approverId: input.approverId ?? "",
+      executionRequested: input.executionRequested === true,
+    },
     input.policySignature,
     input.signatureKey,
   );
@@ -74,19 +88,17 @@ export function admit(input: AdmitInput): AdmitDecision {
   // Reject coerced truthy strings such as "false"; only boolean true is valid.
   if (input.validators.some((ok) => ok !== true)) return { outcome: "reject", reason: "validator-failed" };
 
-  if (input.validatorIds !== undefined) {
-    if (
-      !Array.isArray(input.validatorIds) ||
-      input.validatorIds.length !== input.validators.length ||
-      input.validatorIds.some((id) => typeof id !== "string" || !id.trim())
-    ) {
-      return { outcome: "reject", reason: "validator-evidence-invalid" };
-    }
-    const legacy = input.validatorIds
-      .map((id) => id.trim().toLowerCase())
-      .find((id) => legacyUntrustedValidatorIds.has(id));
-    if (legacy) return { outcome: "reject", reason: `legacy-validator-untrusted:${legacy}` };
+  if (
+    !Array.isArray(input.validatorIds) ||
+    input.validatorIds.length !== input.validators.length ||
+    input.validatorIds.some((id) => typeof id !== "string" || !id.trim()) ||
+    new Set(input.validatorIds.map((id) => id.trim().toLowerCase())).size !== input.validatorIds.length
+  ) {
+    return { outcome: "reject", reason: "validator-evidence-invalid" };
   }
+  const normalizedIds = input.validatorIds.map((id) => id.trim().toLowerCase());
+  const legacy = normalizedIds.find((id) => legacyUntrustedValidatorIds.has(id));
+  if (legacy) return { outcome: "reject", reason: `legacy-validator-untrusted:${legacy}` };
 
   if (input.executionRequested) return { outcome: "reject", reason: "execution-not-authorized" };
 
@@ -98,6 +110,9 @@ export function admit(input: AdmitInput): AdmitDecision {
   if (!input.approverId || input.approverId === "kernel") {
     return { outcome: "hold", reason: "human-approval-required" };
   }
+
+  const notExecuted = normalizedIds.find((id) => !executedValidatorIds.has(id));
+  if (notExecuted) return { outcome: "reject", reason: `validator-not-executed:${notExecuted}` };
 
   return { outcome: "admit", reason: "policy-validator-and-human" };
 }

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import type { Sql } from "./db.ts";
@@ -142,6 +142,10 @@ test("validadores legados que retornam true não podem admitir um pedido", () =>
     "validator-failed",
   );
   assert.equal(admit(signed({ ...base, validatorIds: ["forma"] })).reason, "validator-not-executed:forma");
+  assert.equal(
+    admit(signed({ ...base, validatorIds: ["policy_bound_validator"] })).reason,
+    "validator-not-executed:policy_bound_validator",
+  );
 });
 
 test("booleano do chamador não verifica a assinatura; forja e payload adulterado rejeitam", () => {
@@ -300,18 +304,24 @@ test("a admissão grava tabela e não aprova sem validador", async () => {
       ('wo-ok', 'Completa', 'admin-1', 'autor-1'),
       ('wo-nega', 'Regra negada', 'admin-1', 'autor-1'),
       ('wo-forja', 'Assinatura forjada', 'admin-1', 'autor-1'),
-      ('wo-stub', 'Validador placeholder legado', 'admin-1', 'autor-1');
+      ('wo-stub', 'Validador placeholder legado', 'admin-1', 'autor-1'),
+      ('wo-bound', 'Política conferida, passed falso', 'admin-1', 'autor-1'),
+      ('wo-trocada', 'Assinatura de outra política', 'admin-1', 'autor-1');
     insert into kernel_order_policy (order_id, package_id, rule_id) values
       ('wo-vazio', 'acesso', 'admin-publica-idioma'),
       ('wo-ok', 'acesso', 'admin-publica-idioma'),
       ('wo-nega', 'acesso', 'agente-nao-publica'),
       ('wo-forja', 'acesso', 'admin-publica-idioma'),
-      ('wo-stub', 'acesso', 'admin-publica-idioma');
+      ('wo-stub', 'acesso', 'admin-publica-idioma'),
+      ('wo-bound', 'acesso', 'admin-publica-idioma'),
+      ('wo-trocada', 'acesso', 'admin-publica-idioma');
     insert into kernel_validator (order_id, id, passed, note) values
       ('wo-ok', 'forma', true, 'Conferido'),
       ('wo-nega', 'forma', true, 'Conferido'),
       ('wo-forja', 'forma', true, 'Conferido'),
-      ('wo-stub', 'human_review_validator', true, 'Legacy true must not admit');
+      ('wo-stub', 'human_review_validator', true, 'Legacy true must not admit'),
+      ('wo-bound', 'policy_bound_validator', false, 'O booleano não é a prova'),
+      ('wo-trocada', 'policy_bound_validator', true, 'Passed verdadeiro não troca a política');
   `);
   assert.equal(
     (await admitOrder(sql, "wo-vazio", proofFor("wo-vazio", ["admin-publica-idioma"], []))).reason,
@@ -335,6 +345,14 @@ test("a admissão grava tabela e não aprova sem validador", async () => {
     "legacy-validator-untrusted:human_review_validator",
   );
   assert.equal((await admitOrder(sql, "wo-ok", proofFor("wo-ok", ["admin-publica-idioma"], ["forma"]))).reason, "validator-not-executed:forma");
+  assert.equal(
+    (await admitOrder(sql, "wo-bound", proofFor("wo-bound", ["admin-publica-idioma"], ["policy_bound_validator"]))).outcome,
+    "admit",
+  );
+  assert.equal(
+    (await admitOrder(sql, "wo-trocada", proofFor("wo-trocada", ["outra-politica"], ["policy_bound_validator"]))).reason,
+    "policy-signature-failed",
+  );
   const rows = await db.query<{ id: string; status: string; manifest: string; approved_by: string | null }>(`
     select o.id, o.status, m.status as manifest, m.approved_by
     from kernel_order o
@@ -347,6 +365,12 @@ test("a admissão grava tabela e não aprova sem validador", async () => {
   assert.equal(byId.get("wo-ok")?.status, "rejeitada");
   assert.equal(byId.get("wo-ok")?.manifest, "rascunho");
   assert.equal(byId.get("wo-ok")?.approved_by, null);
+  assert.equal(byId.get("wo-bound")?.status, "admitida");
+  assert.equal(byId.get("wo-bound")?.manifest, "aprovado");
+  assert.equal(byId.get("wo-bound")?.approved_by, "admin-1");
+  assert.equal(byId.get("wo-trocada")?.status, "rejeitada");
+  assert.equal(byId.get("wo-trocada")?.manifest, "rascunho");
+  assert.equal(byId.get("wo-trocada")?.approved_by, null);
   assert.equal(byId.get("wo-nega")?.approved_by, null);
   assert.equal(byId.get("wo-forja")?.status, "rejeitada");
   assert.equal(byId.get("wo-forja")?.manifest, "rascunho");
@@ -355,3 +379,36 @@ test("a admissão grava tabela e não aprova sem validador", async () => {
   assert.equal(byId.get("wo-stub")?.manifest, "rascunho");
   assert.equal(byId.get("wo-stub")?.approved_by, null);
 });
+
+test("nas 59 migrations o validador executado ignora passed e a política trocada não admite", async () => {
+  const db = new PGlite();
+  const names = (await readdir(new URL("../../migrations/", import.meta.url))).filter((name) => name.endsWith(".sql")).sort();
+  assert.equal(names.length, 59);
+  for (const name of names) await db.exec(await readFile(new URL(`../../migrations/${name}`, import.meta.url), "utf8"));
+  const sql = asSql(db);
+  await db.exec(`
+    insert into kernel_order (id, title, approver_id, owner_id) values
+      ('wo-bound', 'Política', 'admin-1', 'autor-1'),
+      ('wo-forma', 'Forma', 'admin-1', 'autor-1'),
+      ('wo-stub', 'Legado', 'admin-1', 'autor-1');
+    insert into kernel_order_policy (order_id, package_id, rule_id) values
+      ('wo-bound', 'acesso', 'admin-publica-idioma'),
+      ('wo-forma', 'acesso', 'admin-publica-idioma'),
+      ('wo-stub', 'acesso', 'admin-publica-idioma');
+    insert into kernel_validator (order_id, id, passed, note) values
+      ('wo-bound', 'policy_bound_validator', false, 'ignorado'),
+      ('wo-forma', 'forma', true, 'nao'),
+      ('wo-stub', 'human_review_validator', true, 'nao');
+  `);
+  assert.equal((await admitOrder(sql, "wo-bound", proofFor("wo-bound", ["admin-publica-idioma"], ["policy_bound_validator"]))).outcome, "admit");
+  assert.equal((await admitOrder(sql, "wo-forma", proofFor("wo-forma", ["admin-publica-idioma"], ["forma"]))).reason, "validator-not-executed:forma");
+  assert.equal((await admitOrder(sql, "wo-stub", proofFor("wo-stub", ["admin-publica-idioma"], ["human_review_validator"]))).reason, "legacy-validator-untrusted:human_review_validator");
+  const rows = await db.query<{ id: string; status: string; manifest: string }>(
+    "select o.id, o.status, m.status as manifest from kernel_order o join kernel_manifest m on m.order_id = o.id order by o.id",
+  );
+  const byId = new Map(rows.rows.map((row) => [row.id, row]));
+  assert.equal(byId.get("wo-bound")?.manifest, "aprovado");
+  assert.equal(byId.get("wo-forma")?.manifest, "rascunho");
+  assert.equal(byId.get("wo-stub")?.manifest, "rascunho");
+});
+

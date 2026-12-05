@@ -6,8 +6,10 @@
   "clinical_approval": false,
   "remote_db_write": false,
   "branch_sealed": false,
-  "executed_validator_ids": [],
-  "admission_possible": false,
+  "executed_validator_ids": [
+    "policy_bound_validator"
+  ],
+  "admission_possible": true,
   "binds": [
     "workOrderId",
     "policyCodes",
@@ -33,13 +35,14 @@
   "live": [
     {
       "path": "src/lib/kernel-admit.ts",
-      "blob_sha": "51777e67ad6800281955e1811c31c803418dd912",
+      "blob_sha": "efb6468dadd86f81c08247b051b73dbf3a6e84bb",
       "supersedes": "4251544045c70ee90cd2595c23900bf48084eb4a"
     },
     {
       "path": "src/lib/kernel-admit.test.ts",
-      "blob_sha": "71c300929634d41d29aee9753ffcc07c4e2cf48c",
+      "blob_sha": "3691fd35e553050ca79cc4da089fb03303531b57",
       "supersedes": "d551f2869154f686bec06760d5b28d5125e8a538"
     }
-  ]
+  ],
+  "admission_scope": "admitOrder only, when kernel_order_policy matches the signed codes. passed is ignored."
 }

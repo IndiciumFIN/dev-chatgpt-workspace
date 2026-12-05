@@ -12,6 +12,7 @@ import { tools } from '@/lib/tools/catalog';
 import { templateCatalogo } from '@/lib/template-catalog';
 import { templateContracts } from '@/lib/template-contract';
 import { TemplateBuilderPanel } from '@/components/admin/template-builder-panel';
+import { ArchitectureStatusPanel } from '@/components/admin/architecture-status-panel';
 import {
   initialWorkbench, validateWorkbench, exportWorkbench,
   type LocalToolPublication, type LocalWorkbench,
@@ -228,6 +229,7 @@ export function AdminConsole() {
           <ul>{activeModule.submodules.map(item => <li key={item}>{item}</li>)}</ul>
         </Panel>}
         {tab === 'overview' && <>
+          <ArchitectureStatusPanel />
           <div className="ce-admin-stats">
             <Stat label="Instrumentos" value={model.tools.length} note="Catálogo existente" icon={BookOpenCheck} />
             <Stat label="Publicados aqui" value={publishedCount} note="Projeção do navegador" icon={Eye} />

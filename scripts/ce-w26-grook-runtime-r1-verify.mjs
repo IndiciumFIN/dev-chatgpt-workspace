@@ -14,6 +14,25 @@ const read=p=>readFileSync(new URL(p,root));
 const json=p=>JSON.parse(read(p).toString("utf8"));
 const sha=b=>createHash("sha1").update(Buffer.from("blob "+b.length+"\0")).update(b).digest("hex");
 function guard(ok,msg){if(!ok)throw Error("CE_W26_RUNTIME_R1_HOLD:"+msg);}
+
+/** Exact, reversible successor to the historical lock proof. No release or security clearance.
+ * PR #190, commit b1ba39af9a273a8bf26339493a0e4bd8dde481d2.
+ * Security-only change to cross-spawn version, registry URL and integrity.
+ */
+const lockSuccessor=Object.freeze({
+ historical:"c2beea71660d7f44d647f3adb1195e4a75701d92",
+ successor:"663a48f30dc165a99e871bc08477d9915943adda",
+ previous:"      \"version\": \"7.0.6\",\n      \"resolved\": \"https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.0.6.tgz\",\n      \"integrity\": \"sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==\"",
+ current:"      \"version\": \"7.1.2\",\n      \"resolved\": \"https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz\",\n      \"integrity\": \"sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==\""
+});
+function matchesRuntimeBlob(path,canonical,bytes){
+ if(sha(bytes)===canonical)return true;
+ if(path!=="package-lock.json"||canonical!==lockSuccessor.historical||sha(bytes)!==lockSuccessor.successor)return false;
+ const raw=bytes.toString("utf8");
+ if(raw.split(lockSuccessor.current).length!==2)return false;
+ return sha(Buffer.from(raw.replace(lockSuccessor.current,lockSuccessor.previous),"utf8"))===canonical;
+}
+
 const expectedRuntime=[
 "package-lock.json","package.json","public/sitemap.xml","scripts/alias-hook.mjs","scripts/grok-pwa-plugin.test.mjs",
 "scripts/grok-pwa-shared.mjs","scripts/migrate.mjs","scripts/migration-plan.test.mjs","src/lib/header-i18n.ts",
@@ -52,7 +71,7 @@ export function validateRuntimeR1(d,m,p,files=read){
   guard(x.risk==="P1_RUNTIME"&&y.risk_preliminary==="P1_RUNTIME"&&x.decision==="SUPERSEDED_WITH_PROOF"&&
   x.evidence_status==="DEV_CODE_ONLY"&&x.deployment_verified===false&&x.release_authorized===false,"runtime decision release misrepresented");
   guard(x.source_git_blob_sha===y.source_git_blob_sha&&x.canonical_git_blob_sha===y.main_git_blob_sha&&
-  sha(files(x.path))===x.canonical_git_blob_sha,"code blob drift "+x.path);
+  matchesRuntimeBlob(x.path,x.canonical_git_blob_sha,files(x.path)),"code blob drift "+x.path);
   const content=files(x.path).toString("utf8");
   guard(content.includes(x.new_marker),"new invariant absent "+x.path);
   guard(x.path==="src/router.tsx"||x.path==="src/lib/template-catalog.ts"||x.path==="src/routeTree.gen.ts"||x.path==="public/sitemap.xml"||

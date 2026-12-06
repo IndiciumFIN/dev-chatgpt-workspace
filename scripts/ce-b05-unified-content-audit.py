@@ -47,6 +47,44 @@ def json_delta(before,after):
         elif a!=b: counts["values_changed"]+=1
     walk(before,after)
     return dict(counts)
+def i18n_review(path,b,schema,locales,baseline):
+    # Evaluate the pinned canonical contract without resolving external references.
+    import datetime
+    parts=path.split("/")
+    locale=parts[3]
+    obj=strict_json(b)
+    issues=[]
+    if locale not in locales: issues.append("LOCALE_NOT_REGISTERED")
+    if not isinstance(obj,dict): return {"status":"HOLD","issues":["NOT_OBJECT"]}
+    if obj.get("locale")!=locale: issues.append("LOCALE_PATH_MISMATCH")
+    if len(parts)>4 and parts[4]=="contracts":
+        props=schema["properties"]
+        for key in schema["required"]:
+            if key not in obj: issues.append("MISSING:"+key)
+        for key,val in obj.items():
+            rule=props.get(key)
+            if rule is None:
+                issues.append("UNKNOWN:"+key); continue
+            if rule.get("type")=="string":
+                if not isinstance(val,str):
+                    issues.append("TYPE:"+key); continue
+                if len(val)<rule.get("minLength",0): issues.append("EMPTY:"+key)
+                if "const" in rule and val!=rule["const"]: issues.append("CONST:"+key)
+                if "enum" in rule and val not in rule["enum"]: issues.append("ENUM:"+key)
+                if "pattern" in rule and not re.search(rule["pattern"],val): issues.append("PATTERN:"+key)
+                if rule.get("format")=="date":
+                    try:
+                        if datetime.date.fromisoformat(val).isoformat()!=val: raise ValueError()
+                    except ValueError: issues.append("DATE:"+key)
+            elif rule.get("type")=="array":
+                if not isinstance(val,list) or any(not isinstance(x,str) or not x for x in val): issues.append("TYPE:"+key)
+        key=obj.get("key")
+        if not isinstance(key,str) or obj.get("canonical_id")!=f"cko:i18n:{locale}:{key}": issues.append("CANONICAL_ID_MISMATCH")
+        if isinstance(key,str) and parts[-1]!=key.replace(".","__")+".json": issues.append("KEY_PATH_MISMATCH")
+        refs=obj.get("provenance_refs")
+        missing=[x for x in refs if isinstance(x,str) and x not in baseline] if isinstance(refs,list) else []
+        return {"status":"HOLD","contractFields":"PASS" if not issues else "REVIEW","issues":issues,"missingBaselineProvenance":missing,"canonicalId":obj.get("canonical_id"),"translationStatus":obj.get("translation_status"),"clinicalReview":obj.get("clinical_review")}
+    return {"status":"HOLD","contractFields":"NOT_ATOMIC_CONTRACT","issues":issues,"translationStatus":obj.get("status")}
 def check_data(path,b):
     if path.endswith(".json"):
         strict_json(b)
@@ -201,6 +239,8 @@ def main():
     mat=load(head,"registers/governance/l03-l04-l06-materialization-20261206.v1.json")
     manifest=load(head,"_quarantine/ce/manifests/index.v1.json")
     base=q["base"]; ht=tree(head); bt=tree(base)
+    i18n_schema=load(base,"contracts/cko-schemas/i18n.schema.json")
+    i18n_locales={x["id"] for x in load(base,"registers/i18n/locale-register.v1.json")["locales"]}
     sources={}
     for x in mat["coverage"]: sources.setdefault(x["destination"],[]).append(x)
     manifest_index={}
@@ -244,6 +284,9 @@ def main():
                 try: test=check_data(v["path"],b)
                 except (ValueError,UnicodeError,SyntaxError,subprocess.TimeoutExpired): test="FAIL_STATIC_FORMAT"
                 row["paths"].append({"path":v["path"],"baseline":old[2] if old else None,"comparison":comparison,"isolated_check":test,"json_delta":delta})
+                if v["path"].startswith("registers/i18n/incoming/") and v["path"].endswith(".json"):
+                    try: row["paths"][-1]["i18n_review"]=i18n_review(v["path"],b,i18n_schema,i18n_locales,bt)
+                    except (ValueError,KeyError,IndexError,TypeError): row["paths"][-1]["i18n_review"]={"status":"HOLD","issues":["INVALID_REVIEW_INPUT"]}
             row["integrity"]="PASS"
             if all(z["comparison"]=="EXACT_BLOB" for z in row["paths"]): row["disposition"]="EXACT_BASE_COPY_PENDING_GOVERNANCE"
         except (ValueError,KeyError,subprocess.CalledProcessError) as e:
@@ -253,7 +296,9 @@ def main():
         rows.append(row)
     checks=Counter(z["isolated_check"] for r in rows for z in r["paths"])
     comparisons=Counter(z["comparison"] for r in rows for z in r["paths"])
-    report={"checks":dict(checks),"comparisons":dict(comparisons),"schema":"ce.b05.real-content.v1","head":head,"base":base,"total":len(rows),"integrity":dict(Counter(r["integrity"] for r in rows)),"dispositions":dict(Counter(r["disposition"] for r in rows)),"runtimeAdmission":False,"releaseEligible":False,"functionalExecution":"NOT_EXECUTED_UNTRUSTED_CANDIDATES","rows":rows}
+    i18n_results=[z["i18n_review"] for r in rows for z in r["paths"] if "i18n_review" in z]
+    i18n_summary={"total":len(i18n_results),"contractFields":dict(Counter(x.get("contractFields","ERROR") for x in i18n_results)),"issues":dict(Counter(i for x in i18n_results for i in x["issues"])),"missingProvenanceRecords":sum(bool(x.get("missingBaselineProvenance")) for x in i18n_results)}
+    report={"i18n":i18n_summary,"checks":dict(checks),"comparisons":dict(comparisons),"schema":"ce.b05.real-content.v1","head":head,"base":base,"total":len(rows),"integrity":dict(Counter(r["integrity"] for r in rows)),"dispositions":dict(Counter(r["disposition"] for r in rows)),"runtimeAdmission":False,"releaseEligible":False,"functionalExecution":"NOT_EXECUTED_UNTRUSTED_CANDIDATES","rows":rows}
     out=pathlib.Path(args.output)
     if out.exists(): raise FileExistsError(out)
     out.write_text(json.dumps(report,ensure_ascii=True,indent=2)+"\n",encoding="utf-8")

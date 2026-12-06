@@ -61,6 +61,24 @@ def i18n_review(path,b,schema,locales,baseline):
         if required is None: issues.append("UNKNOWN_ADMIN_DOCUMENT")
         else: issues.extend("MISSING:"+k for k in sorted(required-obj.keys()))
         return {"status":"HOLD","contractFields":"ADMIN_DOCUMENT_REVIEW","issues":issues}
+    if locale=="conteudo" and parts[-1]=="index.json":
+        required={"id","fila","status","familias","itens","clinicos","locales","aprovado","runtimeActivation","seoExpansion"}
+        issues.extend("MISSING:"+k for k in sorted(required-obj.keys()))
+        families=obj.get("familias")
+        if not isinstance(families,list) or any(not isinstance(x,dict) for x in families):
+            issues.append("INVALID_FAMILIES")
+        else:
+            names=[x.get("familia") for x in families]
+            if names!=["biblioteca","editorial","norma","instrumento"]: issues.append("FAMILY_COVERAGE_OR_ORDER")
+            for field in ("itens","clinicos"):
+                values=[x.get(field) for x in families]
+                if any(type(v) is not int or v<0 for v in values) or type(obj.get(field)) is not int or sum(values)!=obj[field]:
+                    issues.append("TOTAL_MISMATCH:"+field)
+            if any(x.get("aprovado") is not False or x.get("fila")!="revisao" for x in families): issues.append("FAMILY_ADMISSION_FLAG")
+        if not isinstance(obj.get("locales"),list) or sorted(obj["locales"])!=sorted(locales): issues.append("LOCALE_COVERAGE")
+        if any(obj.get(k) is not False for k in ("aprovado","runtimeActivation","seoExpansion")): issues.append("UNAUTHORIZED_ADMISSION")
+        if obj.get("fila")!="revisao" or obj.get("status")!="REVIEW_REQUIRED": issues.append("INVALID_REVIEW_STATE")
+        return {"status":"HOLD","contractFields":"CONTENT_INDEX_REVIEW","issues":issues}
     if locale=="conteudo":
         required={"familia","fila","status","registros"}
         issues.extend("MISSING:"+k for k in sorted(required-obj.keys()))

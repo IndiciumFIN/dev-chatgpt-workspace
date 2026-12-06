@@ -70,6 +70,32 @@ def check_data(path,b):
             f=pathlib.Path(tmp)/"candidate.sh"; f.write_bytes(b)
             result=subprocess.run(["bash","--noprofile","--norc","-n",str(f)],cwd=tmp,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=15)
             return "PASS_SHELL_SYNTAX_ONLY" if result.returncode==0 else "FAIL_STATIC_FORMAT"
+    if path.endswith(".jsonl"):
+        for line in b.decode("utf-8").splitlines():
+            if line.strip(): strict_json(line)
+        return "PASS_JSONL_SYNTAX_ONLY"
+    if path.endswith(".csv"):
+        import csv, io
+        list(csv.reader(io.StringIO(b.decode("utf-8-sig")),strict=True))
+        return "PASS_CSV_SYNTAX_ONLY"
+    if path.endswith((".gitignore",".vercelignore",".env.example")):
+        b.decode("utf-8")
+        if b"\0" in b: raise ValueError("NUL in text")
+        return "PASS_TEXT_ENCODING_ONLY"
+    if path.endswith(".rego"):
+        import os
+        opa=pathlib.Path(os.environ.get("RUNNER_TEMP",""))/"opa"
+        if not opa.is_absolute() or not opa.is_file():
+            return "HOLD_OPA_UNAVAILABLE"
+        with tempfile.TemporaryDirectory(prefix="ce-b05-") as tmp:
+            f=pathlib.Path(tmp)/"candidate.rego"; f.write_bytes(b)
+            result=subprocess.run([str(opa),"parse","--format=json",str(f)],cwd=tmp,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=15)
+            return "PASS_REGO_SYNTAX_ONLY" if result.returncode==0 else "FAIL_STATIC_FORMAT"
+    if path.endswith((".ts",".tsx",".yml",".yaml",".css",".sql")):
+        # No execution of historical code, SQL or configuration.
+        b.decode("utf-8")
+        if b"\0" in b: raise ValueError("NUL in text")
+        return "HOLD_GRAMMAR_VALIDATOR_REQUIRED"
     return "HOLD_NO_SAFE_FORMAT_TEST"
 def verify_mode(actual, declared):
     if len(declared)!=1 or not declared.issubset({"100644","100755"}):
@@ -89,6 +115,8 @@ def self_test():
     assert check_data("x.mjs",b"const = ;")=="FAIL_STATIC_FORMAT"
     assert check_data("x.sh",b"exit 99")=="PASS_SHELL_SYNTAX_ONLY"
     assert check_data("x.sh",b"if then")=="FAIL_STATIC_FORMAT"
+    assert check_data("x.jsonl",b'{"a":1}\n{"b":2}')=="PASS_JSONL_SYNTAX_ONLY"
+    assert check_data("x.csv",b"a,b\n1,2")=="PASS_CSV_SYNTAX_ONLY"
     for b in [b'{"a":1,"a":2}',b'{"x":NaN}',b'{']:
         try: strict_json(b)
         except ValueError: pass
@@ -149,7 +177,7 @@ def main():
                             if not any(delta.values()): comparison="JSON_VALUE_EQUIVALENT"
                         except (ValueError,UnicodeError): pass
                 try: test=check_data(v["path"],b)
-                except (ValueError,UnicodeError,SyntaxError): test="FAIL_STATIC_FORMAT"
+                except (ValueError,UnicodeError,SyntaxError,subprocess.TimeoutExpired): test="FAIL_STATIC_FORMAT"
                 row["paths"].append({"path":v["path"],"baseline":old[2] if old else None,"comparison":comparison,"isolated_check":test,"json_delta":delta})
             row["integrity"]="PASS"
             if all(z["comparison"]=="EXACT_BLOB" for z in row["paths"]): row["disposition"]="EXACT_BASE_COPY_PENDING_GOVERNANCE"

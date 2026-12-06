@@ -10,9 +10,18 @@ alter table terminology.concepts
 alter table terminology.concepts
   drop constraint if exists concepts_source_id_code_key;
 
-alter table terminology.concepts
-  add constraint concepts_source_id_code_version_key
-  unique (source_id, code, version);
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'concepts_source_id_code_version_key'
+      and conrelid = 'terminology.concepts'::regclass
+  ) then
+    alter table terminology.concepts
+      add constraint concepts_source_id_code_version_key
+      unique (source_id, code, version);
+  end if;
+end $$;
 
 -- SHA-256 obrigatório e formato
 alter table terminology.source_files

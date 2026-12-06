@@ -12,17 +12,14 @@ import {
   type ForumCategory, type AuthorRole, type Visibility, type ForumThread, type ForumReply,
 } from "@/lib/editorial/forum-types";
 
+import { buildStructuredMeta } from "@/lib/seo/meta-candidate";
+
 export const Route = createFileRoute("/forum")({
   component: ForumPage,
-  head: () => ({
-    meta: [
-      { title: "Fórum de Enfermagem · Calculadoras de Enfermagem" },
-      {
-        name: "description",
-        content:
-          "Fórum local de discussão para profissionais de enfermagem. Tópicos e respostas ficam salvos no seu navegador (localStorage) — exporte/importe em JSON.",
-      },
-    ],
+  head: () => buildStructuredMeta({
+    lang: "pt-BR",
+    title: "Fórum de Enfermagem · Calculadoras de Enfermagem",
+    description: "Fórum local de discussão para profissionais de enfermagem. Tópicos e respostas ficam salvos no seu navegador (localStorage) — exporte/importe em JSON.",
   }),
 });
 

@@ -262,6 +262,33 @@ def self_test():
     try: check_data("x.py",b"def :")
     except SyntaxError: pass
     else: raise AssertionError("negative Python syntax test failed")
+def conflict_evidence(path,b,old_bytes,delta,flags):
+    import difflib
+    result={"decision":"KEEP_CANONICAL_PENDING_REVIEW" if old_bytes is not None else "KEEP_INERT_PENDING_REVIEW","runtimeAdmission":False}
+    if old_bytes is None:
+        result["reason"]="NO_BASELINE_OBJECT"
+    else:
+        result["reason"]="NO_PROVEN_SUPERSESSION_OR_ADMISSION"
+        try:
+            before=old_bytes.decode("utf-8").splitlines()
+            after=b.decode("utf-8").splitlines()
+            if max(len(before),len(after))<=10000:
+                ops=difflib.SequenceMatcher(None,before,after,autojunk=True).get_opcodes()
+                result["lineDelta"]={"added":sum(d-c for tag,a,e,c,d in ops if tag in ("insert","replace")),"removed":sum(e-a for tag,a,e,c,d in ops if tag in ("delete","replace"))}
+            else: result["lineDeltaStatus"]="HOLD_RESOURCE_LIMIT"
+        except UnicodeError: result["lineDeltaStatus"]="BINARY"
+    if "SECURITY_BOUNDARY_REVIEW" in flags:
+        result["securityReview"]="REQUIRED_NO_SECURITY_APPROVAL"
+        patterns={"workflow_permissions":r"(?m)^\s*permissions:","pull_request_target":r"pull_request_target","write_permissions":r"(?m)^\s*[\w-]+:\s*write\b","security_definer":r"\bSECURITY\s+DEFINER\b","rls_disable":r"\bDISABLE\s+ROW\s+LEVEL\s+SECURITY\b","auth_bypass_marker":r"AUTH_DISABLED|AUTH_BYPASS|SKIP_AUTH","remote_database_marker":r"DATABASE_URL|SUPABASE_SERVICE_ROLE_KEY|PGHOST"}
+        result["securityMarkers"]={}
+        for name,pattern in patterns.items():
+            prev=len(re.findall(pattern,old_bytes.decode("utf-8",errors="replace"),re.I)) if old_bytes is not None else 0
+            curr=len(re.findall(pattern,b.decode("utf-8",errors="replace"),re.I))
+            if prev or curr: result["securityMarkers"][name]={"baseline":prev,"candidate":curr}
+    if "POTENTIALLY_BREAKING_CHANGE" in flags:
+        result["compatibilityReview"]="REQUIRED_NO_COMPATIBILITY_APPROVAL"
+        result["structuralDelta"]=delta
+    return result
 def main():
     a=argparse.ArgumentParser()
     a.add_argument("--head",default="HEAD")
@@ -354,6 +381,12 @@ def main():
                     else:
                         flags.append("PRESERVE_ORIGINAL_REQUIRE_CORRECTED_DERIVATIVE")
                     row["paths"][-1]["remaining_review"]={"route":route,"flags":flags,"decision":"HOLD","runtimeAdmission":False}
+                    if any(k in flags for k in ("CANONICAL_CONFLICT","SECURITY_BOUNDARY_REVIEW","POTENTIALLY_BREAKING_CHANGE")):
+                        baseline_bytes=cache.get(old[2]) if old and old[1]=="blob" else None
+                        if old and old[1]=="blob" and baseline_bytes is None:
+                            baseline_bytes=blob(old[2]); cache[old[2]]=baseline_bytes
+                        row["paths"][-1]["conflict_evidence"]=conflict_evidence(v["path"],b,baseline_bytes,delta,flags)
+
 
                 if v["path"].startswith("registers/i18n/incoming/") and v["path"].endswith(".json"):
                     try: row["paths"][-1]["i18n_review"]=i18n_review(v["path"],b,i18n_schema,i18n_locales,bt)
@@ -372,7 +405,9 @@ def main():
     remaining=[z["remaining_review"] for r in rows for z in r["paths"] if "remaining_review" in z]
     if len(remaining)!=389: raise ValueError("remaining reference coverage drift")
     remaining_summary={"total":len(remaining),"routes":dict(Counter(x["route"] for x in remaining)),"flags":dict(Counter(f for x in remaining for f in x["flags"])),"admitted":0}
-    report={"remainingReview":remaining_summary,"i18n":i18n_summary,"checks":dict(checks),"comparisons":dict(comparisons),"schema":"ce.b05.real-content.v1","head":head,"base":base,"total":len(rows),"integrity":dict(Counter(r["integrity"] for r in rows)),"dispositions":dict(Counter(r["disposition"] for r in rows)),"runtimeAdmission":False,"releaseEligible":False,"functionalExecution":"NOT_EXECUTED_UNTRUSTED_CANDIDATES","rows":rows}
+    conflict_rows=[z["conflict_evidence"] for r in rows for z in r["paths"] if "conflict_evidence" in z]
+    conflict_summary={"totalUniqueReferences":len(conflict_rows),"decisions":dict(Counter(x["decision"] for x in conflict_rows)),"securityReviewRequired":sum("securityReview" in x for x in conflict_rows),"compatibilityReviewRequired":sum("compatibilityReview" in x for x in conflict_rows),"runtimeAdmitted":0}
+    report={"conflictEvidence":conflict_summary,"remainingReview":remaining_summary,"i18n":i18n_summary,"checks":dict(checks),"comparisons":dict(comparisons),"schema":"ce.b05.real-content.v1","head":head,"base":base,"total":len(rows),"integrity":dict(Counter(r["integrity"] for r in rows)),"dispositions":dict(Counter(r["disposition"] for r in rows)),"runtimeAdmission":False,"releaseEligible":False,"functionalExecution":"NOT_EXECUTED_UNTRUSTED_CANDIDATES","rows":rows}
     out=pathlib.Path(args.output)
     if out.exists(): raise FileExistsError(out)
     out.write_text(json.dumps(report,ensure_ascii=True,indent=2)+"\n",encoding="utf-8")

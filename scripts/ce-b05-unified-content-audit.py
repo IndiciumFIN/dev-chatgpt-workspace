@@ -317,6 +317,12 @@ def main():
         if x.get("runtime_admission") is False and x.get("release_eligible") is False:
             manifest_index.setdefault((x["destination"],x["source_git_blob_sha"]),set()).add(x["source_mode"])
     if len(q["rows"])!=1536 or len(sources)!=1536 or len(mat["coverage"])!=1538 or len({x["destination"] for x in q["rows"]})!=1536: raise ValueError("coverage drift")
+    # Known historical credential: match bytes without ever emitting the value.
+    incident_blob="b8822e87c83be13fb834714f53fb5a09d07588cd"
+    incident_source=blob(incident_blob)
+    secret_match=re.search(rb'PREVIEW_CLIENT_SECRET\s*=\s*["\']([0-9a-fA-F]{64})["\']',incident_source)
+    if not secret_match: raise ValueError("known credential incident source changed")
+    incident_value=secret_match.group(1)
     cache={}; rows=[]
     for x in q["rows"]:
         d=x["destination"]; sha=x["blob"]; row={"destination":d,"blob":sha,"priority":x["priority"],"paths":[],"integrity":"FAIL","disposition":"HOLD"}
@@ -330,6 +336,8 @@ def main():
             row["declared_mode"]=next(iter(declared))
             if sha not in cache: cache[sha]=blob(sha)
             b=cache[sha]
+            if incident_value in b:
+                row["credentialIncident"]={"id":"CE-SEC-HIST-001","status":"HOLD_ROTATION_AND_SANITIZATION","runtimeAdmission":False,"archiveAdmission":False,"valueDisclosed":False}
             origins=sources[d]
             if set(x["paths"])!={v["path"] for v in origins}: raise ValueError("source path coverage")
             for v in origins:
@@ -419,10 +427,14 @@ def main():
     if len(conflict_rows)!=247 or replacement_decisions["REJECT_WHOLESALE_REPLACEMENT"]!=243 or replacement_decisions["DENY_UNREVIEWED_RUNTIME_ADMISSION"]!=4: raise ValueError("replacement decision coverage drift")
     sql_supersessions=[z["sql_disposition"] for r in rows for z in r["paths"] if "sql_disposition" in z]
     if len(sql_supersessions)!=2: raise ValueError("SQL successor coverage drift")
-    report={"replacementDecisions":dict(replacement_decisions),"sqlSupersessions":sql_supersessions,"conflictEvidence":conflict_summary,"remainingReview":remaining_summary,"i18n":i18n_summary,"checks":dict(checks),"comparisons":dict(comparisons),"schema":"ce.b05.real-content.v1","head":head,"base":base,"total":len(rows),"integrity":dict(Counter(r["integrity"] for r in rows)),"dispositions":dict(Counter(r["disposition"] for r in rows)),"runtimeAdmission":False,"releaseEligible":False,"functionalExecution":"NOT_EXECUTED_UNTRUSTED_CANDIDATES","rows":rows}
+    incident_rows=[r for r in rows if "credentialIncident" in r]
+    if not incident_rows: raise ValueError("known credential incident missing from recovered set")
+    report={"credentialIncident":{"id":"CE-SEC-HIST-001","affectedUniqueCandidates":len(incident_rows),"rotationVerified":False,"archiveAdmission":False,"status":"HOLD"},"replacementDecisions":dict(replacement_decisions),"sqlSupersessions":sql_supersessions,"conflictEvidence":conflict_summary,"remainingReview":remaining_summary,"i18n":i18n_summary,"checks":dict(checks),"comparisons":dict(comparisons),"schema":"ce.b05.real-content.v1","head":head,"base":base,"total":len(rows),"integrity":dict(Counter(r["integrity"] for r in rows)),"dispositions":dict(Counter(r["disposition"] for r in rows)),"runtimeAdmission":False,"releaseEligible":False,"functionalExecution":"NOT_EXECUTED_UNTRUSTED_CANDIDATES","rows":rows}
     out=pathlib.Path(args.output)
     if out.exists(): raise FileExistsError(out)
-    out.write_text(json.dumps(report,ensure_ascii=True,indent=2)+"\n",encoding="utf-8")
+    serialized=json.dumps(report,ensure_ascii=True,indent=2)+"\n"
+    if incident_value in serialized.encode("utf-8"): raise ValueError("credential disclosure prevented")
+    out.write_text(serialized,encoding="utf-8")
     print(json.dumps({k:v for k,v in report.items() if k!="rows"}))
     return int(any(r["integrity"]!="PASS" or any(z["isolated_check"]=="FAIL_STATIC_FORMAT" for z in r["paths"]) for r in rows) or args.require_admission)
 if __name__=="__main__": sys.exit(main())

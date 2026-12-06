@@ -101,7 +101,17 @@ jobs:
           PY
           python3 -m venv "${RUNNER_TEMP}/ce-b05-venv"
           "${RUNNER_TEMP}/ce-b05-venv/bin/python" -m pip install --disable-pip-version-check --no-deps --only-binary=:all: "pglast==7.25"
-          "${RUNNER_TEMP}/ce-b05-venv/bin/python" -c 'from pglast import parse_sql; from pglast.parser import ParseError; assert parse_sql("SELECT 1"); exec("try:\\n parse_sql(\\\"SELECT FROM WHERE\\\")\\nexcept ParseError:\\n pass\\nelse:\\n raise AssertionError(\\\"negative SQL test failed\\\")")'
+          "${RUNNER_TEMP}/ce-b05-venv/bin/python" - <<'PY'
+          from pglast import parse_sql
+          from pglast.parser import ParseError
+          assert parse_sql("SELECT 1")
+          try:
+              parse_sql("SELECT FROM WHERE")
+          except ParseError:
+              pass
+          else:
+              raise AssertionError("negative SQL test failed")
+          PY
           "${RUNNER_TEMP}/ce-b05-venv/bin/python" scripts/ce-b05-unified-content-audit.py --head HEAD --output "${RUNNER_TEMP}/ce-b05-evidence.json"
       - name: Retain B05 audit evidence
         if: always() && hashFiles('registers/governance/l03-l04-l06-b05-review-queue-20261206.v1.json') != ''

@@ -321,6 +321,21 @@ def main():
                 try: test=check_data(v["path"],b)
                 except (ValueError,UnicodeError,SyntaxError,subprocess.TimeoutExpired): test="FAIL_STATIC_FORMAT"
                 row["paths"].append({"path":v["path"],"baseline":old[2] if old else None,"comparison":comparison,"isolated_check":test,"json_delta":delta})
+                # Corrected derivatives are ephemeral, never written over historical blobs.
+                if test=="HOLD_SQL_GRAMMAR_REVIEW" and sha in ("eb008e1b1f2e6106cff22b9f609cf3fefd115a55","7fe416914ef699639ccad1b02d8e6220b4ee8a0b"):
+                    from pglast import parse_sql
+                    original=b.decode("utf-8")
+                    corrected=original
+                    edits=[]
+                    if sha=="eb008e1b1f2e6106cff22b9f609cf3fefd115a55":
+                        if corrected.count("\nDO $\n")!=1: raise ValueError("unexpected opening SQL delimiter")
+                        corrected=corrected.replace("\nDO $\n","\nDO $\n")
+                        edits.append("opening dollar delimiter")
+                    if corrected.count("\nEND $;\n")!=1: raise ValueError("unexpected closing SQL delimiter")
+                    corrected=corrected.replace("\nEND $;\n","\nEND $;\n")
+                    edits.append("closing dollar delimiter")
+                    parse_sql(corrected)
+                    row["paths"][-1]["corrected_derivative"]={"sourceBlob":sha,"sha256":hashlib.sha256(corrected.encode("utf-8")).hexdigest(),"edits":edits,"grammar":"PASS","sql":corrected,"executed":False,"runtimeAdmission":False}
                 route=routing[(d,v["path"])]
                 if not route.startswith("I18N"):
                     flags=[]

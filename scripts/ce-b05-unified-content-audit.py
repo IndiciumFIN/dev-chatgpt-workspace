@@ -31,6 +31,22 @@ def strict_json(b):
         return d
     def invalid(x): raise ValueError("nonfinite JSON")
     return json.loads(b,object_pairs_hook=pairs,parse_constant=invalid)
+def json_delta(before,after):
+    counts=Counter()
+    def walk(a,b):
+        if type(a) is not type(b):
+            counts["type_changed"]+=1
+        elif isinstance(a,dict):
+            counts["keys_added"]+=len(b.keys()-a.keys())
+            counts["keys_removed"]+=len(a.keys()-b.keys())
+            for k in sorted(a.keys()&b.keys()): walk(a[k],b[k])
+        elif isinstance(a,list):
+            counts["array_items_added"]+=max(0,len(b)-len(a))
+            counts["array_items_removed"]+=max(0,len(a)-len(b))
+            for x,y in zip(a,b): walk(x,y)
+        elif a!=b: counts["values_changed"]+=1
+    walk(before,after)
+    return dict(counts)
 def check_data(path,b):
     if path.endswith(".json"):
         strict_json(b)
@@ -42,6 +58,18 @@ def check_data(path,b):
     if path.endswith((".md",".txt",".rst")):
         b.decode("utf-8")
         return "PASS_UTF8_ONLY"
+    if path.endswith((".js",".mjs",".cjs")):
+        # Parse only: never execute or import candidate modules.
+        with tempfile.TemporaryDirectory(prefix="ce-b05-") as tmp:
+            f=pathlib.Path(tmp)/("candidate.cjs" if path.endswith(".cjs") else "candidate.mjs")
+            f.write_bytes(b)
+            result=subprocess.run(["node","--check",str(f)],cwd=tmp,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=15)
+            return "PASS_JS_SYNTAX_ONLY" if result.returncode==0 else "FAIL_STATIC_FORMAT"
+    if path.endswith(".sh"):
+        with tempfile.TemporaryDirectory(prefix="ce-b05-") as tmp:
+            f=pathlib.Path(tmp)/"candidate.sh"; f.write_bytes(b)
+            result=subprocess.run(["bash","--noprofile","--norc","-n",str(f)],cwd=tmp,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=15)
+            return "PASS_SHELL_SYNTAX_ONLY" if result.returncode==0 else "FAIL_STATIC_FORMAT"
     return "HOLD_NO_SAFE_FORMAT_TEST"
 def verify_mode(actual, declared):
     if len(declared)!=1 or not declared.issubset({"100644","100755"}):
@@ -56,6 +84,11 @@ def self_test():
         except ValueError: pass
         else: raise AssertionError("negative mode test failed")
     assert strict_json(b'{"a":1}')=={"a":1}
+    assert json_delta({"a":1},{"a":2,"b":3})=={"keys_added":1,"keys_removed":0,"values_changed":1}
+    assert check_data("x.mjs",b"throw new Error('never executed')")=="PASS_JS_SYNTAX_ONLY"
+    assert check_data("x.mjs",b"const = ;")=="FAIL_STATIC_FORMAT"
+    assert check_data("x.sh",b"exit 99")=="PASS_SHELL_SYNTAX_ONLY"
+    assert check_data("x.sh",b"if then")=="FAIL_STATIC_FORMAT"
     for b in [b'{"a":1,"a":2}',b'{"x":NaN}',b'{']:
         try: strict_json(b)
         except ValueError: pass
@@ -106,15 +139,18 @@ def main():
                     if actual!=sha: raise ValueError("source tree mismatch")
                 old=bt.get(v["path"])
                 comparison="ABSENT_IN_BASE" if not old else "EXACT_BLOB" if old[2]==sha else "DIVERGENT"
+                delta=None
                 if old and old[1]=="blob" and old[2]!=sha:
                     if old[2] not in cache: cache[old[2]]=blob(old[2])
                     if v["path"].endswith(".json"):
                         try:
-                            if strict_json(b)==strict_json(cache[old[2]]): comparison="JSON_VALUE_EQUIVALENT"
+                            before,after=strict_json(cache[old[2]]),strict_json(b)
+                            delta=json_delta(before,after)
+                            if not any(delta.values()): comparison="JSON_VALUE_EQUIVALENT"
                         except (ValueError,UnicodeError): pass
                 try: test=check_data(v["path"],b)
                 except (ValueError,UnicodeError,SyntaxError): test="FAIL_STATIC_FORMAT"
-                row["paths"].append({"path":v["path"],"baseline":old[2] if old else None,"comparison":comparison,"isolated_check":test})
+                row["paths"].append({"path":v["path"],"baseline":old[2] if old else None,"comparison":comparison,"isolated_check":test,"json_delta":delta})
             row["integrity"]="PASS"
             if all(z["comparison"]=="EXACT_BLOB" for z in row["paths"]): row["disposition"]="EXACT_BASE_COPY_PENDING_GOVERNANCE"
         except (ValueError,KeyError,subprocess.CalledProcessError) as e:

@@ -260,10 +260,10 @@ export function Shell({ children, editions = [], currentPath }: { children: Reac
         </div>
         <div ref={a11yBar} id="barra-acessibilidade" className={`a11y-tools${a11yOpen ? " is-open" : ""}`} role="toolbar" aria-label={chrome.t("a11y")}>
           <button type="button" disabled={chrome.font === "sm"} aria-label={chrome.t("fontDown")} onClick={() => chrome.setFont(chrome.font === "lg" ? "md" : "sm")}>
-            A−
+            <span aria-hidden="true">A−</span> <span className="a11y-action-label">{chrome.t("fontDown")}</span>
           </button>
           <button type="button" disabled={chrome.font === "lg"} aria-label={chrome.t("fontUp")} onClick={() => chrome.setFont(chrome.font === "sm" ? "md" : "lg")}>
-            A+
+            <span aria-hidden="true">A+</span> <span className="a11y-action-label">{chrome.t("fontUp")}</span>
           </button>
           <button type="button" aria-pressed={chrome.contrast} onClick={() => chrome.setContrast(!chrome.contrast)}>
             {chrome.t("contrast")}

@@ -50,3 +50,55 @@ jobs:
               psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f "$m"
             done
           done
+      - name: Assert release integrity and audit immutability
+        shell: bash
+        run: |
+          psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+          BEGIN;
+          INSERT INTO terminology.sources (id,name,institution,primary_url)
+            VALUES ('ci-source','CI fixture','CI','https://example.invalid');
+          INSERT INTO terminology.releases (source_id,version) VALUES ('ci-source','1');
+          INSERT INTO terminology.concepts (id,source_id,code,version)
+            VALUES ('ci-concept','ci-source','A','1');
+          INSERT INTO terminology.source_files (id,source_id,version,file_name,sha256)
+            VALUES ('ci-file','ci-source','1','fixture.json',repeat('a',64));
+          INSERT INTO terminology.audit_log (id,actor,action,target_table,target_id)
+            VALUES ('ci-audit','ci','insert','concepts','ci-concept');
+          DO $test$
+          BEGIN
+            BEGIN
+              INSERT INTO terminology.concepts (id,source_id,code,version)
+                VALUES ('ci-bad-concept','ci-source','B','missing');
+              RAISE EXCEPTION 'missing concept release accepted';
+            EXCEPTION WHEN foreign_key_violation THEN NULL;
+            END;
+            BEGIN
+              INSERT INTO terminology.source_files (id,source_id,version,file_name,sha256)
+                VALUES ('ci-bad-file','ci-source','missing','bad.json',repeat('a',64));
+              RAISE EXCEPTION 'missing file release accepted';
+            EXCEPTION WHEN foreign_key_violation THEN NULL;
+            END;
+            BEGIN
+              UPDATE terminology.audit_log SET action='tampered' WHERE id='ci-audit';
+              RAISE EXCEPTION 'update accepted';
+            EXCEPTION WHEN raise_exception THEN
+              IF SQLERRM <> 'terminology.audit_log is immutable' THEN RAISE; END IF;
+            END;
+            BEGIN
+              DELETE FROM terminology.audit_log WHERE id='ci-audit';
+              RAISE EXCEPTION 'delete accepted';
+            EXCEPTION WHEN raise_exception THEN
+              IF SQLERRM <> 'terminology.audit_log is immutable' THEN RAISE; END IF;
+            END;
+            BEGIN
+              TRUNCATE terminology.audit_log;
+              RAISE EXCEPTION 'truncate accepted';
+            EXCEPTION WHEN raise_exception THEN
+              IF SQLERRM <> 'terminology.audit_log is immutable' THEN RAISE; END IF;
+            END;
+          END;
+          $test$;
+          ALTER TABLE terminology.concepts VALIDATE CONSTRAINT fk_concept_release;
+          ALTER TABLE terminology.source_files VALIDATE CONSTRAINT fk_source_file_release;
+          ROLLBACK;
+          SQL

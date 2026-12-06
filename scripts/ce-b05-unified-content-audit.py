@@ -54,8 +54,24 @@ def i18n_review(path,b,schema,locales,baseline):
     locale=parts[3]
     obj=strict_json(b)
     issues=[]
-    if locale not in locales: issues.append("LOCALE_NOT_REGISTERED")
     if not isinstance(obj,dict): return {"status":"HOLD","issues":["NOT_OBJECT"]}
+    if len(parts)==4:
+        expected={"index.json":{"records","totalLocales","runtimeActivation"},"nao-aplicavel.json":{"id","fila","aprovado"},"pendencias.json":{"id","itens","status"},"sugestoes.json":{"id","banco","aprovado"}}
+        required=expected.get(parts[-1])
+        if required is None: issues.append("UNKNOWN_ADMIN_DOCUMENT")
+        else: issues.extend("MISSING:"+k for k in sorted(required-obj.keys()))
+        return {"status":"HOLD","contractFields":"ADMIN_DOCUMENT_REVIEW","issues":issues}
+    if locale=="conteudo":
+        required={"familia","fila","status","registros"}
+        issues.extend("MISSING:"+k for k in sorted(required-obj.keys()))
+        return {"status":"HOLD","contractFields":"CONTENT_DOCUMENT_REVIEW","issues":issues}
+    if locale not in locales: issues.append("LOCALE_NOT_REGISTERED")
+    if parts[-1]=="register-entry.json":
+        if obj.get("id")!=locale: issues.append("LOCALE_ID_PATH_MISMATCH")
+        for k in ("label","direction","source","seoEligibility"):
+            if k not in obj: issues.append("MISSING:"+k)
+        if obj.get("direction") not in ("ltr","rtl"): issues.append("INVALID_DIRECTION")
+        return {"status":"HOLD","contractFields":"LOCALE_REGISTER_REVIEW","issues":issues}
     if obj.get("locale")!=locale: issues.append("LOCALE_PATH_MISMATCH")
     if len(parts)>4 and parts[4]=="contracts":
         props=schema["properties"]

@@ -91,7 +91,29 @@ def check_data(path,b):
             f=pathlib.Path(tmp)/"candidate.rego"; f.write_bytes(b)
             result=subprocess.run([str(opa),"parse","--format=json",str(f)],cwd=tmp,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=15)
             return "PASS_REGO_SYNTAX_ONLY" if result.returncode==0 else "FAIL_STATIC_FORMAT"
-    if path.endswith((".ts",".tsx",".yml",".yaml",".css",".sql")):
+    if path.endswith((".ts",".tsx",".yml",".yaml",".css")):
+        import os
+        root=pathlib.Path(__file__).resolve().parent.parent
+        ext=pathlib.Path(path).suffix
+        # Trusted parsers from the lockfile; candidate bytes are stdin data only.
+        parser=r"""
+const fs=require('node:fs');
+const text=new TextDecoder('utf-8',{fatal:true}).decode(fs.readFileSync(0));
+const ext=process.argv[1];
+if(ext==='.ts'||ext==='.tsx'){
+ const ts=require('typescript');
+ const f=ts.createSourceFile('candidate'+ext,text,ts.ScriptTarget.Latest,true,ext==='.tsx'?ts.ScriptKind.TSX:ts.ScriptKind.TS);
+ if(f.parseDiagnostics.length) process.exit(1);
+}else if(ext==='.css'){
+ require('lightningcss').transform({filename:'candidate.css',code:Buffer.from(text),errorRecovery:false});
+}else{
+ const yaml=require('js-yaml');
+ yaml.loadAll(text,undefined,{schema:yaml.JSON_SCHEMA});
+}
+"""
+        result=subprocess.run(["node","-e",parser,ext],input=b,cwd=root,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=20,env={k:v for k,v in os.environ.items() if k not in ("NODE_OPTIONS","NODE_PATH")})
+        return "PASS_GRAMMAR_ONLY" if result.returncode==0 else "FAIL_STATIC_FORMAT"
+    if path.endswith(".sql"):
         # No execution of historical code, SQL or configuration.
         b.decode("utf-8")
         if b"\0" in b: raise ValueError("NUL in text")

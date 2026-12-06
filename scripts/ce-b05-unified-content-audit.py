@@ -74,7 +74,9 @@ def main():
         try:
             if not d.startswith("_quarantine/ce/") or (d,sha) not in manifest_index: raise ValueError("manifest or destination")
             entry=ht.get(d)
-            if not entry or entry[1:]!=("blob",sha) or entry[0]!="100644": raise ValueError("destination tree mismatch")
+            if not entry or entry[1:]!=("blob",sha): raise ValueError("destination blob mismatch")
+            row["destination_mode"]=entry[0]
+            if entry[0]!="100644": raise ValueError("destination mode mismatch")
             if sha not in cache: cache[sha]=blob(sha)
             b=cache[sha]
             origins=sources[d]
@@ -101,6 +103,8 @@ def main():
             if all(z["comparison"]=="EXACT_BLOB" for z in row["paths"]): row["disposition"]="EXACT_BASE_COPY_PENDING_GOVERNANCE"
         except (ValueError,KeyError,subprocess.CalledProcessError) as e:
             row["error_type"]=type(e).__name__
+            if isinstance(e,ValueError): row["error_reason"]=str(e)
+            print(json.dumps({"integrity":"FAIL","destination":d,"mode":row.get("destination_mode"),"reason":row.get("error_reason",row["error_type"])}),file=sys.stderr)
         rows.append(row)
     report={"schema":"ce.b05.real-content.v1","head":head,"base":base,"total":len(rows),"integrity":dict(Counter(r["integrity"] for r in rows)),"dispositions":dict(Counter(r["disposition"] for r in rows)),"runtimeAdmission":False,"releaseEligible":False,"functionalExecution":"NOT_EXECUTED_UNTRUSTED_CANDIDATES","rows":rows}
     out=pathlib.Path(args.output)

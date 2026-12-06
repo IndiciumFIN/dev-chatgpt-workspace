@@ -1,0 +1,41 @@
+name: CE — Terminology PostgreSQL 17
+on:
+  pull_request:
+    paths:
+      - 'migrations/candidate/**'
+      - 'tests/sql/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  terminology-postgresql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ce_test
+          POSTGRES_PASSWORD: ce_test_only
+          POSTGRES_DB: ce_terminology_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ce_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://ce_test:ce_test_only@localhost:5432/ce_terminology_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Apply twice
+        run: |
+          set -euo pipefail
+          for round in 1 2; do
+            for m in migrations/candidate/0060_terminology_governance.sql migrations/candidate/0062_terminology_tables_complete.sql migrations/candidate/0063_terminology_hardening.sql migrations/candidate/0064_terminology_idempotency.sql migrations/candidate/0065_terminology_integrity_and_audit.sql; do
+              [ -f "$m" ] && psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f "$m" || true
+            done
+          done

@@ -8,6 +8,9 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = role_name) THEN
       EXECUTE format('CREATE ROLE %I NOLOGIN NOBYPASSRLS', role_name);
     END IF;
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = role_name AND (rolsuper OR rolbypassrls OR rolcanlogin OR rolcreaterole OR rolcreatedb OR rolreplication)) THEN
+      RAISE EXCEPTION 'Unsafe existing terminology role: %', role_name;
+    END IF;
   END LOOP;
 END;
 $roles$;
@@ -25,4 +28,19 @@ BEGIN
 END;
 $rls$;
 GRANT SELECT ON terminology.sources, terminology.releases, terminology.concepts, terminology.designations TO ce_terminology_reader;
+-- Candidate least-privilege baseline: only the existing reader grant is enabled.
+-- No importer/reviewer writes or auditor access until the approved role matrix
+-- and trusted identity/evidence paths are implemented.
+DROP POLICY IF EXISTS ce_reader_sources ON terminology.sources;
+CREATE POLICY ce_reader_sources ON terminology.sources FOR SELECT TO ce_terminology_reader
+  USING (status = 'loaded');
+DROP POLICY IF EXISTS ce_reader_releases ON terminology.releases;
+CREATE POLICY ce_reader_releases ON terminology.releases FOR SELECT TO ce_terminology_reader
+  USING (EXISTS (SELECT 1 FROM terminology.sources s WHERE s.id = releases.source_id AND s.status = 'loaded'));
+DROP POLICY IF EXISTS ce_reader_concepts ON terminology.concepts;
+CREATE POLICY ce_reader_concepts ON terminology.concepts FOR SELECT TO ce_terminology_reader
+  USING (status = 'active' AND EXISTS (SELECT 1 FROM terminology.releases r WHERE r.source_id = concepts.source_id AND r.version = concepts.version));
+DROP POLICY IF EXISTS ce_reader_designations ON terminology.designations;
+CREATE POLICY ce_reader_designations ON terminology.designations FOR SELECT TO ce_terminology_reader
+  USING (EXISTS (SELECT 1 FROM terminology.concepts c WHERE c.id = designations.concept_id));
 COMMIT;

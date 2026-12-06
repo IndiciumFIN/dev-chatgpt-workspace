@@ -16,4 +16,4 @@ jobs:
         with: {persist-credentials: false}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with: {node-version: '24'}
-      - run: node --test intake/ce-parallel-candidates/candidate.test.mjs
+      - run: node --test intake/ce-parallel-candidates/candidate.test.mjs intake/ce-parallel-candidates/domain-candidate.test.mjs

@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""B05 read-only batch: Git bytes, baseline comparison, isolated data checks.
+Never imports or executes historical code. Run from a full Git checkout.
+Exit 1 on integrity failures; --require-admission also fails unresolved HOLDs.
+"""
+import argparse, hashlib, json, pathlib, re, subprocess, sys, tempfile
+from collections import Counter
+def git(*args):
+    return subprocess.run(["git", *args], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout
+def blob(sha):
+    if not re.fullmatch(r"[0-9a-f]{40}",sha): raise ValueError("invalid blob")
+    b=git("cat-file","blob",sha)
+    if hashlib.sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest()!=sha: raise ValueError("blob hash mismatch")
+    return b
+def tree(ref):
+    out={}
+    for entry in git("ls-tree","-rz",ref).split(b"\0"):
+        if not entry: continue
+        meta,path=entry.split(b"\t",1)
+        mode,kind,sha=meta.decode().split()
+        out[path.decode("utf-8","surrogateescape")]=(mode,kind,sha)
+    return out
+def load(ref,path):
+    return json.loads(git("show",ref+":"+path))
+def strict_json(b):
+    def pairs(xs):
+        d={}
+        for k,v in xs:
+            if k in d: raise ValueError("duplicate JSON key")
+            d[k]=v
+        return d
+    def invalid(x): raise ValueError("nonfinite JSON")
+    return json.loads(b,object_pairs_hook=pairs,parse_constant=invalid)
+def check_data(path,b):
+    if path.endswith(".json"):
+        strict_json(b)
+        return "PASS_JSON_SYNTAX_ONLY"
+    if path.endswith(".py"):
+        import ast
+        ast.parse(b)
+        return "PASS_PYTHON_SYNTAX_ONLY"
+    if path.endswith((".md",".txt",".rst")):
+        b.decode("utf-8")
+        return "PASS_UTF8_ONLY"
+    return "HOLD_NO_SAFE_FORMAT_TEST"
+def self_test():
+    assert strict_json(b'{"a":1}')=={"a":1}
+    for b in [b'{"a":1,"a":2}',b'{"x":NaN}',b'{']:
+        try: strict_json(b)
+        except ValueError: pass
+        else: raise AssertionError("negative JSON test failed")
+    assert check_data("x.py",b"raise RuntimeError('never execute')")=="PASS_PYTHON_SYNTAX_ONLY"
+    try: check_data("x.py",b"def :")
+    except SyntaxError: pass
+    else: raise AssertionError("negative Python syntax test failed")
+def main():
+    a=argparse.ArgumentParser()
+    a.add_argument("--head",default="HEAD")
+    a.add_argument("--output",required=True)
+    a.add_argument("--require-admission",action="store_true")
+    args=a.parse_args(); self_test()
+    head=git("rev-parse",args.head+"^{commit}").decode().strip()
+    q=load(head,"registers/governance/l03-l04-l06-b05-review-queue-20261206.v1.json")
+    mat=load(head,"registers/governance/l03-l04-l06-materialization-20261206.v1.json")
+    manifest=load(head,"_quarantine/ce/manifests/index.v1.json")
+    base=q["base"]; ht=tree(head); bt=tree(base)
+    sources={}
+    for x in mat["coverage"]: sources.setdefault(x["destination"],[]).append(x)
+    manifest_index={(x["destination"],x["source_git_blob_sha"]) for x in manifest["entries"] if x.get("runtime_admission") is False and x.get("release_eligible") is False}
+    if len(q["rows"])!=1536 or len(sources)!=1536 or len(mat["coverage"])!=1538 or len({x["destination"] for x in q["rows"]})!=1536: raise ValueError("coverage drift")
+    cache={}; rows=[]
+    for x in q["rows"]:
+        d=x["destination"]; sha=x["blob"]; row={"destination":d,"blob":sha,"priority":x["priority"],"paths":[],"integrity":"FAIL","disposition":"HOLD"}
+        try:
+            if not d.startswith("_quarantine/ce/") or (d,sha) not in manifest_index: raise ValueError("manifest or destination")
+            entry=ht.get(d)
+            if not entry or entry[1:]!=("blob",sha) or entry[0]!="100644": raise ValueError("destination tree mismatch")
+            if sha not in cache: cache[sha]=blob(sha)
+            b=cache[sha]
+            origins=sources[d]
+            if set(x["paths"])!={v["path"] for v in origins}: raise ValueError("source path coverage")
+            for v in origins:
+                if v["blob"]!=sha or not v["sources"]: raise ValueError("source metadata")
+                for s in v["sources"]:
+                    ref=s["commit"]
+                    if not re.fullmatch(r"[0-9a-f]{40}",ref): raise ValueError("source commit")
+                    actual=git("rev-parse",ref+":"+v["path"]).decode().strip()
+                    if actual!=sha: raise ValueError("source tree mismatch")
+                old=bt.get(v["path"])
+                comparison="ABSENT_IN_BASE" if not old else "EXACT_BLOB" if old[2]==sha else "DIVERGENT"
+                if old and old[1]=="blob" and old[2]!=sha:
+                    if old[2] not in cache: cache[old[2]]=blob(old[2])
+                    if v["path"].endswith(".json"):
+                        try:
+                            if strict_json(b)==strict_json(cache[old[2]]): comparison="JSON_VALUE_EQUIVALENT"
+                        except (ValueError,UnicodeError): pass
+                try: test=check_data(v["path"],b)
+                except (ValueError,UnicodeError,SyntaxError): test="FAIL_STATIC_FORMAT"
+                row["paths"].append({"path":v["path"],"baseline":old[2] if old else None,"comparison":comparison,"isolated_check":test})
+            row["integrity"]="PASS"
+            if all(z["comparison"]=="EXACT_BLOB" for z in row["paths"]): row["disposition"]="EXACT_BASE_COPY_PENDING_GOVERNANCE"
+        except (ValueError,KeyError,subprocess.CalledProcessError) as e:
+            row["error_type"]=type(e).__name__
+        rows.append(row)
+    report={"schema":"ce.b05.real-content.v1","head":head,"base":base,"total":len(rows),"integrity":dict(Counter(r["integrity"] for r in rows)),"dispositions":dict(Counter(r["disposition"] for r in rows)),"runtimeAdmission":False,"releaseEligible":False,"functionalExecution":"NOT_EXECUTED_UNTRUSTED_CANDIDATES","rows":rows}
+    out=pathlib.Path(args.output)
+    if out.exists(): raise FileExistsError(out)
+    out.write_text(json.dumps(report,ensure_ascii=True,indent=2)+"\n",encoding="utf-8")
+    print(json.dumps({k:v for k,v in report.items() if k!="rows"}))
+    return int(any(r["integrity"]!="PASS" or any(z["isolated_check"]=="FAIL_STATIC_FORMAT" for z in r["paths"]) for r in rows) or args.require_admission)
+if __name__=="__main__": sys.exit(main())

@@ -16,11 +16,18 @@ export async function validateHumanReview(
   input: { receiptId: string; workOrderId: string; workOrderVersion: number; contentHash: string; expectedAuthorId: string },
   repository: { findVerifiedReceipt(id: string): Promise<HumanReviewReceipt | null>; hasReviewPermission(reviewerId: string, workOrderId: string): Promise<boolean> },
 ) {
-  if (!input?.receiptId) return { passed: false, reason: "receipt-required" };
+  if (!input?.receiptId || !input.workOrderId || !input.expectedAuthorId ||
+      !Number.isSafeInteger(input.workOrderVersion) || input.workOrderVersion < 1 ||
+      !/^[a-f0-9]{64}$/.test(input.contentHash)) {
+    return { passed: false, reason: "invalid-review-request" };
+  }
+  try {
   const receipt = await repository.findVerifiedReceipt(input.receiptId);
   if (!receipt) return { passed: false, reason: "receipt-not-found" };
   const expiration = Date.parse(receipt.expiresAt);
   const valid =
+    receipt.id === input.receiptId &&
+    Boolean(receipt.reviewerId) &&
     receipt.workOrderId === input.workOrderId &&
     receipt.workOrderVersion === input.workOrderVersion &&
     receipt.contentHash === input.contentHash &&
@@ -33,4 +40,7 @@ export async function validateHumanReview(
   if (!valid) return { passed: false, reason: "invalid-independent-review" };
   const authorized = await repository.hasReviewPermission(receipt.reviewerId, receipt.workOrderId);
   return { passed: authorized, evidenceRef: authorized ? receipt.id : undefined, reason: authorized ? undefined : "reviewer-not-authorized" };
+  } catch {
+    return { passed: false, reason: "review-verification-failed-closed" };
+  }
 }

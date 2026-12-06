@@ -329,11 +329,12 @@ def main():
                     edits=[]
                     if sha=="eb008e1b1f2e6106cff22b9f609cf3fefd115a55":
                         if corrected.count("\nDO $\n")!=1: raise ValueError("unexpected opening SQL delimiter")
-                        corrected=corrected.replace("\nDO $\n","\nDO $\n")
+                        corrected=corrected.replace("\nDO $\n","\nDO "+chr(36)*2+"\n")
                         edits.append("opening dollar delimiter")
                     if corrected.count("\nEND $;\n")!=1: raise ValueError("unexpected closing SQL delimiter")
-                    corrected=corrected.replace("\nEND $;\n","\nEND $;\n")
+                    corrected=corrected.replace("\nEND $;\n","\nEND "+chr(36)*2+";\n")
                     edits.append("closing dollar delimiter")
+                    if corrected==original or "\nDO $\n" in corrected or "\nEND $;\n" in corrected: raise ValueError("SQL derivative unchanged or malformed")
                     parse_sql(corrected)
                     row["paths"][-1]["corrected_derivative"]={"sourceBlob":sha,"sha256":hashlib.sha256(corrected.encode("utf-8")).hexdigest(),"edits":edits,"grammar":"PASS","sql":corrected,"executed":False,"runtimeAdmission":False}
                 route=routing[(d,v["path"])]

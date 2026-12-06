@@ -1,0 +1,176 @@
+# Read-only CI: never push, merge or deploy from this workflow.
+name: Verificar bibliotecas — sem deploy
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      VITE_AUTH_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Executar testes REGO com OPA real fixado por SHA256 (somente leitura)
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="v1.21.4"
+          SHA256="2ab571f367f293bb19523b76f92f1945bbf245003392c7f392903f95c2b9b630"
+          curl --fail --show-error --location --retry 3 --max-time 120 \
+            "https://github.com/open-policy-agent/opa/releases/download/${VERSION}/opa_linux_amd64_static" \
+            -o "${RUNNER_TEMP}/opa"
+          printf '%s  %s\n' "${SHA256}" "${RUNNER_TEMP}/opa" | sha256sum --check --status
+          chmod 0755 "${RUNNER_TEMP}/opa"
+          "${RUNNER_TEMP}/opa" version
+          "${RUNNER_TEMP}/opa" check --strict --v1-compatible contracts/cko-governance/opa
+          "${RUNNER_TEMP}/opa" test --fail-on-empty --verbose contracts/cko-governance/opa
+          echo "OPA REGO VERIFIED — candidato, nao autorizado para publicacao"
+      - name: Testar assinatura de bundle OPA em ambiente isolado (chaves efêmeras)
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUNDLE="${RUNNER_TEMP}/cko-policy-bundle"
+          mkdir -p "${BUNDLE}"
+          cp contracts/cko-governance/opa/import_read.rego "${BUNDLE}/import_read.rego"
+          cp contracts/cko-governance/opa/kernel_admission.rego "${BUNDLE}/kernel_admission.rego"
+          # CI-only trusted grant fixture, signed inside the ephemeral bundle.
+          cat > "${BUNDLE}/data.json" <<'JSON'
+          {"cko_trusted":{"bundle_sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","import_read_grants":{"verified-ci-actor":{"sources":true}}}}
+          JSON
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 \
+            -out "${RUNNER_TEMP}/opa-ci-private.pem" >/dev/null 2>&1
+          openssl pkey -in "${RUNNER_TEMP}/opa-ci-private.pem" -pubout \
+            -out "${RUNNER_TEMP}/opa-ci-public.pem" >/dev/null 2>&1
+          "${RUNNER_TEMP}/opa" build --bundle "${BUNDLE}" \
+            --signing-key "${RUNNER_TEMP}/opa-ci-private.pem" \
+            --output "${RUNNER_TEMP}/cko-signed.tar.gz"
+          "${RUNNER_TEMP}/opa" build --bundle "${RUNNER_TEMP}/cko-signed.tar.gz" \
+            --verification-key "${RUNNER_TEMP}/opa-ci-public.pem" \
+            --output "${RUNNER_TEMP}/cko-verified.tar.gz"
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 \
+            -out "${RUNNER_TEMP}/wrong-opa-key.pem" >/dev/null 2>&1
+          openssl pkey -in "${RUNNER_TEMP}/wrong-opa-key.pem" -pubout \
+            -out "${RUNNER_TEMP}/wrong-opa-public.pem" >/dev/null 2>&1
+          if "${RUNNER_TEMP}/opa" build --bundle "${RUNNER_TEMP}/cko-signed.tar.gz" \
+            --verification-key "${RUNNER_TEMP}/wrong-opa-public.pem" \
+            --output "${RUNNER_TEMP}/invalid.tar.gz"; then
+            echo "::error::OPA aceitou assinatura com chave incorreta"
+            exit 1
+          fi
+          "${RUNNER_TEMP}/opa" build --bundle "${BUNDLE}" \
+            --output "${RUNNER_TEMP}/cko-unsigned.tar.gz"
+          if "${RUNNER_TEMP}/opa" build --bundle "${RUNNER_TEMP}/cko-unsigned.tar.gz" \
+            --verification-key "${RUNNER_TEMP}/opa-ci-public.pem" \
+            --output "${RUNNER_TEMP}/invalid-unsigned.tar.gz"; then
+            echo "::error::OPA aceitou bundle sem assinatura"
+            exit 1
+          fi
+          echo "PASS: assinatura valida, chave indevida negada, bundle nao assinado negado"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+          cache: npm
+      - name: CE quarantine guard — inerte, hash exato e testes adversariais
+        run: |
+          node scripts/ce-quarantine-guard.mjs
+          node --test scripts/ce-quarantine-guard.test.mjs
+      - name: G00 inventariar nove repositórios por SHA sem declarar scan de segredos
+        run: node scripts/ce-g00-ref-census-verify.mjs
+      - name: Validar preset TanStack Start-Nitro na Vercel sem deploy
+        run: node scripts/ce-vercel-nitro-config.mjs
+      - name: Auditar 44 tarefas v6/legado por issue e bloquear falso encerramento
+        run: node scripts/ce-audit-v6-execution-ledger.mjs
+      - name: Validar adendo do censo CE sem selar branches
+        run: node scripts/ce-branch-inventory-delta-verify.mjs
+      - name: Conferir paridade factual de rotas e componentes sem admitir publicacao
+        run: node scripts/ce-route-component-source-parity.mjs
+      - name: Propagar revisoes preliminares P0 por hash Git sem admitir conteudo
+        run: node scripts/ce-w2-5-p0-evidence-reuse.mjs
+      - name: Verificar toda a arvore historica audit-hardening sem selar a branch
+        run: node scripts/ce-w2-5-audit-hardening-closure-readiness.mjs
+      - name: Reconstituir fila W2.5 por hashes e impedir falso encerramento
+        run: node scripts/ce-w2-5-action-queue.mjs --limit=25
+      - name: Validar continuidade da governança (HOLD preservado)
+        run: node scripts/check-governance-continuity.mjs
+      - name: Validar PMO canônico e histórico
+        run: node scripts/check-pmo-queue.mjs
+      - name: Verificar integridade do inventário transversal candidato (não conformidade)
+        run: node scripts/check-transversal-catalog.mjs
+      - name: Auditar 18 instâncias ISO com schemas canônicos, hashes e testes negativos (sem admissão)
+        run: |
+          python3 -m pip install --disable-pip-version-check "jsonschema==4.25.1"
+          python3 scripts/verify-transversal-iso-materialization.py
+      - name: Auditar 25 fontes públicas candidatas contra originais e schemas (sem admissão)
+        run: python3 scripts/verify-transversal-public-materialization.py
+      - name: Verificar índice mecânico de 21 atos públicos por offsets e hashes (sem interpretar)
+        run: python3 scripts/verify-transversal-public-article-index.py
+      - name: Validar lote CKO/COFEN e hashes dos registros
+        run: node scripts/check-candidate-find-register.mjs
+      - name: Verificar inventário integral do ZIP Grok e proveniência de documentos
+        run: |
+          # O ZIP original não entra no deploy nem no repositório.
+          # Falha se um dos 102 registros não tiver classificação,
+          # se um dos sete documentos migrados sofrer alteração, ou
+          # se itens em HOLD forem importados sem novo aceite.
+          python3 scripts/check-grok-workspace-intake.py
+          python3 scripts/check-grok-workspace-intake.test.py
+      # O checkout integral contém evidências que não devem integrar o deploy.
+      # Primeiro executar os gates normativos, depois simular .vercelignore.
+      - name: Conferir 176 entradas históricas CE, hashes Git e testes negativos Python
+        run: |
+          python3 scripts/ce-legacy-reconcile.py verify --target .
+          python3 scripts/ce-legacy-reconcile.test.py
+      - name: Validar entradas obrigatórias antes dos testes (sem excluir fontes)
+        run: |
+          critical_files=(
+            audit/baseline/v0.1.0/file-register.json
+            audit/registers/current.json
+            contracts/cko-tokens/dist/_cko-universal-content-tokens.scss
+            contracts/cko-tokens/dist/cko-universal-content-tokens.css
+            contracts/cko-tokens/dist/cko-universal-content-tokens.ts
+          )
+          ignored="$(git ls-files --cached --ignored --exclude-from=.vercelignore -- "${critical_files[@]}")"
+          if [ -n "$ignored" ]; then
+            echo "::error::.vercelignore descarta entradas obrigatorias dos gates"
+            printf '%s\n' "$ignored"
+            exit 1
+          fi
+          for file in "${critical_files[@]}"; do
+            test -s "$file" || { echo "::error::Falta arquivo de build: $file"; exit 1; }
+          done
+          echo "PASS: entradas críticas verificadas antes dos testes; quarantena histórica continua disponível para checagem de hash"
+      - run: npm ci
+      - name: Observar ESLint completo por contagens sanitizadas (HOLD sem bypass de erro CLI)
+        run: node scripts/ce-eslint-observation.mjs
+      - name: Contrato OPA/HTTP assinado no loopback (sem deploy)
+        run: node --experimental-strip-types scripts/test-opa-real-http.mjs "${RUNNER_TEMP}/opa" "${RUNNER_TEMP}/cko-signed.tar.gz" "${RUNNER_TEMP}/opa-ci-public.pem"
+      - name: Auditoria de dependências bloqueante
+        run: npm audit --audit-level=high
+      - run: node scripts/test-admin-console.mjs
+      - run: npm run typecheck
+      - run: node scripts/check-generated-fresh.mjs
+      - run: node scripts/check-cko-packages.mjs
+      - run: node scripts/check-contract-coverage.mjs
+      - run: npm test
+      - run: node scripts/audit-execution-gates.mjs
+      - name: Simular exclusões do upload Vercel após testes completos
+        run: |
+          # Os testes de hashes já foram executados com toda a fonte.
+          # Agora a simulação do pacote exclui artefatos legados antes do build.
+          git ls-files --cached --ignored --exclude-from=.vercelignore -z | xargs -0 -r rm -f
+          test ! -e intake/legacy-ce/docs/AGENTS.md
+          test ! -e intake/legacy-ce/docs/SETUP_GITHUB_PAT.md
+          test ! -e intake/legacy-ce/contracts/fontes/cofen_dou.json
+          test ! -e .grok/skills/og/SKILL.md
+          echo "PASS: evidências legadas excluídas do pacote; nenhum teste de hash foi contornado"
+      - run: npm run build:spa
+      - name: Verificar arquivos estaticos basicos
+        run: test -s .vercel/output/nitro.json && test -d .vercel/output/functions/__server.func && test -s .vercel/output/static/sitemap.xml && test -s .vercel/output/static/robots.txt

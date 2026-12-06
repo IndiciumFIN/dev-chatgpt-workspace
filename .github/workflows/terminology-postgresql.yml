@@ -4,6 +4,7 @@ on:
     paths:
       - 'migrations/candidate/**'
       - 'tests/sql/**'
+      - '.github/workflows/terminology-postgresql.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,13 +30,23 @@ jobs:
       DATABASE_URL: postgresql://ce_test:ce_test_only@localhost:5432/ce_terminology_test
     steps:
       - uses: actions/checkout@v4
-      - name: Install client
+      - name: Install PostgreSQL client
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
-      - name: Apply twice
+      - name: Apply terminology migrations twice
+        shell: bash
         run: |
           set -euo pipefail
+          migrations=(
+            migrations/candidate/0060_terminology_governance.sql
+            migrations/candidate/0062_terminology_tables_complete.sql
+            migrations/candidate/0063_terminology_hardening.sql
+            migrations/candidate/0064_terminology_idempotency.sql
+            migrations/candidate/0065_terminology_integrity_and_audit.sql
+          )
           for round in 1 2; do
-            for m in migrations/candidate/0060_terminology_governance.sql migrations/candidate/0062_terminology_tables_complete.sql migrations/candidate/0063_terminology_hardening.sql migrations/candidate/0064_terminology_idempotency.sql migrations/candidate/0065_terminology_integrity_and_audit.sql; do
-              [ -f "$m" ] && psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f "$m" || true
+            echo "Migration round: $round"
+            for m in "${migrations[@]}"; do
+              test -f "$m" || { echo "::error::Missing migration: $m"; exit 1; }
+              psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f "$m"
             done
           done

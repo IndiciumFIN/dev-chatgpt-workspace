@@ -273,6 +273,9 @@ def main():
     mat=load(head,"registers/governance/l03-l04-l06-materialization-20261206.v1.json")
     manifest=load(head,"_quarantine/ce/manifests/index.v1.json")
     base=q["base"]; ht=tree(head); bt=tree(base)
+    triage=load(head,"registers/governance/ce-historical-r01-r09-triage-20261206.v1.json")
+    routing={(r["destination"],z["path"]):z["review"] for r in triage["routes"] for z in r["paths"]}
+    if len(routing)!=1538: raise ValueError("triage coverage drift")
     i18n_schema=load(base,"contracts/cko-schemas/i18n.schema.json")
     i18n_locales={x["id"] for x in load(base,"registers/i18n/locale-register.v1.json")["locales"]}
     sources={}
@@ -318,6 +321,24 @@ def main():
                 try: test=check_data(v["path"],b)
                 except (ValueError,UnicodeError,SyntaxError,subprocess.TimeoutExpired): test="FAIL_STATIC_FORMAT"
                 row["paths"].append({"path":v["path"],"baseline":old[2] if old else None,"comparison":comparison,"isolated_check":test,"json_delta":delta})
+                route=routing[(d,v["path"])]
+                if not route.startswith("I18N"):
+                    flags=[]
+                    if test.startswith(("HOLD","FAIL")): flags.append("FORMAT_REVIEW")
+                    if comparison=="DIVERGENT": flags.append("CANONICAL_CONFLICT")
+                    if route=="ARCHIVE_ELIGIBILITY_REVIEW":
+                        flags.extend(["RIGHTS_PRIVACY_REVIEW","RETENTION_AND_REFERENCES_REVIEW"])
+                        if v["path"].endswith((".sql",".zip",".py",".mjs")): flags.append("INERT_EXECUTABLE_OR_ARCHIVE")
+                    elif route=="FUNCTIONAL_NECESSITY_AND_SECURITY_REVIEW":
+                        flags.extend(["RUNTIME_DEPENDENCY_REVIEW","ISOLATED_FUNCTIONAL_TEST_REQUIRED"])
+                        if v["path"].startswith((".github/","migrations/")) or re.search(r"auth|security|role|gate|db|migrat",v["path"],re.I): flags.append("SECURITY_BOUNDARY_REVIEW")
+                    elif route=="CONTRACT_OR_CONFIGURATION_REVIEW":
+                        flags.append("CANONICAL_CONTRACT_OWNER_REVIEW")
+                        if delta and any(delta.get(k,0) for k in ("keys_removed","type_changed","array_items_removed")): flags.append("POTENTIALLY_BREAKING_CHANGE")
+                    else:
+                        flags.append("PRESERVE_ORIGINAL_REQUIRE_CORRECTED_DERIVATIVE")
+                    row["paths"][-1]["remaining_review"]={"route":route,"flags":flags,"decision":"HOLD","runtimeAdmission":False}
+
                 if v["path"].startswith("registers/i18n/incoming/") and v["path"].endswith(".json"):
                     try: row["paths"][-1]["i18n_review"]=i18n_review(v["path"],b,i18n_schema,i18n_locales,bt)
                     except (ValueError,KeyError,IndexError,TypeError): row["paths"][-1]["i18n_review"]={"status":"HOLD","issues":["INVALID_REVIEW_INPUT"]}
@@ -332,7 +353,10 @@ def main():
     comparisons=Counter(z["comparison"] for r in rows for z in r["paths"])
     i18n_results=[z["i18n_review"] for r in rows for z in r["paths"] if "i18n_review" in z]
     i18n_summary={"total":len(i18n_results),"contractFields":dict(Counter(x.get("contractFields","ERROR") for x in i18n_results)),"issues":dict(Counter(i for x in i18n_results for i in x["issues"])),"missingProvenanceRecords":sum(bool(x.get("missingBaselineProvenance")) for x in i18n_results)}
-    report={"i18n":i18n_summary,"checks":dict(checks),"comparisons":dict(comparisons),"schema":"ce.b05.real-content.v1","head":head,"base":base,"total":len(rows),"integrity":dict(Counter(r["integrity"] for r in rows)),"dispositions":dict(Counter(r["disposition"] for r in rows)),"runtimeAdmission":False,"releaseEligible":False,"functionalExecution":"NOT_EXECUTED_UNTRUSTED_CANDIDATES","rows":rows}
+    remaining=[z["remaining_review"] for r in rows for z in r["paths"] if "remaining_review" in z]
+    if len(remaining)!=389: raise ValueError("remaining reference coverage drift")
+    remaining_summary={"total":len(remaining),"routes":dict(Counter(x["route"] for x in remaining)),"flags":dict(Counter(f for x in remaining for f in x["flags"])),"admitted":0}
+    report={"remainingReview":remaining_summary,"i18n":i18n_summary,"checks":dict(checks),"comparisons":dict(comparisons),"schema":"ce.b05.real-content.v1","head":head,"base":base,"total":len(rows),"integrity":dict(Counter(r["integrity"] for r in rows)),"dispositions":dict(Counter(r["disposition"] for r in rows)),"runtimeAdmission":False,"releaseEligible":False,"functionalExecution":"NOT_EXECUTED_UNTRUSTED_CANDIDATES","rows":rows}
     out=pathlib.Path(args.output)
     if out.exists(): raise FileExistsError(out)
     out.write_text(json.dumps(report,ensure_ascii=True,indent=2)+"\n",encoding="utf-8")

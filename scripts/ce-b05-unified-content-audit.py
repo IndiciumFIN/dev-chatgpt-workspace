@@ -114,10 +114,53 @@ if(ext==='.ts'||ext==='.tsx'){
         result=subprocess.run(["node","-e",parser,ext],input=b,cwd=root,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=20,env={k:v for k,v in os.environ.items() if k not in ("NODE_OPTIONS","NODE_PATH")})
         return "PASS_GRAMMAR_ONLY" if result.returncode==0 else "FAIL_STATIC_FORMAT"
     if path.endswith(".sql"):
-        # No execution of historical code, SQL or configuration.
+        # PostgreSQL parser only. Never connect or execute SQL.
         b.decode("utf-8")
-        if b"\0" in b: raise ValueError("NUL in text")
-        return "HOLD_GRAMMAR_VALIDATOR_REQUIRED"
+        if b"\0" in b: raise ValueError("NUL in SQL")
+        try:
+            from pglast import parse_sql
+        except ImportError:
+            return "HOLD_POSTGRES_PARSER_UNAVAILABLE"
+        from pglast.parser import ParseError
+        try:
+            parse_sql(b.decode("utf-8"))
+        except ParseError:
+            return "HOLD_SQL_GRAMMAR_REVIEW"
+        return "PASS_POSTGRES_GRAMMAR_ONLY"
+    if path.endswith(".png"):
+        import struct,zlib
+        if not b.startswith(b"\x89PNG\r\n\x1a\n"): raise ValueError("PNG signature")
+        pos=8; chunks=0; ended=False
+        while pos+12<=len(b):
+            size=struct.unpack_from(">I",b,pos)[0]
+            end=pos+12+size
+            if end>len(b): raise ValueError("PNG truncated chunk")
+            kind=b[pos+4:pos+8]; payload=b[pos+8:end-4]
+            if zlib.crc32(kind+payload)&0xffffffff!=struct.unpack_from(">I",b,end-4)[0]: raise ValueError("PNG CRC")
+            if chunks==0 and (kind!=b"IHDR" or size!=13): raise ValueError("PNG header")
+            chunks+=1; pos=end
+            if kind==b"IEND":
+                if size or pos!=len(b): raise ValueError("PNG end")
+                ended=True; break
+        if not ended: raise ValueError("PNG missing end")
+        return "PASS_PNG_CHUNK_INTEGRITY_ONLY"
+    if path.endswith(".zip"):
+        import io,zipfile
+        try:
+            with zipfile.ZipFile(io.BytesIO(b)) as z:
+                files=z.infolist()
+                if len(files)>10000 or sum(f.file_size for f in files)>100*1024*1024:
+                    return "HOLD_ZIP_RESOURCE_LIMIT"
+                if any(f.flag_bits&1 for f in files): return "HOLD_ENCRYPTED_ZIP"
+                # No extraction, no execution, bounded decompression.
+                for f in files:
+                    name=f.filename.replace(chr(92),"/")
+                    if name.startswith("/") or ".." in name.split("/") or re.match(r"^[A-Za-z]:",name):
+                        return "HOLD_ZIP_UNSAFE_PATH"
+                    if f.file_size>20*1024*1024: return "HOLD_ZIP_RESOURCE_LIMIT"
+                if z.testzip() is not None: raise ValueError("ZIP CRC")
+        except zipfile.BadZipFile as exc: raise ValueError("ZIP format") from exc
+        return "PASS_ZIP_CRC_ONLY"
     return "HOLD_NO_SAFE_FORMAT_TEST"
 def verify_mode(actual, declared):
     if len(declared)!=1 or not declared.issubset({"100644","100755"}):
@@ -208,7 +251,9 @@ def main():
             if isinstance(e,ValueError): row["error_reason"]=str(e)
             print(json.dumps({"integrity":"FAIL","destination":d,"mode":row.get("destination_mode"),"reason":row.get("error_reason",row["error_type"])}),file=sys.stderr)
         rows.append(row)
-    report={"schema":"ce.b05.real-content.v1","head":head,"base":base,"total":len(rows),"integrity":dict(Counter(r["integrity"] for r in rows)),"dispositions":dict(Counter(r["disposition"] for r in rows)),"runtimeAdmission":False,"releaseEligible":False,"functionalExecution":"NOT_EXECUTED_UNTRUSTED_CANDIDATES","rows":rows}
+    checks=Counter(z["isolated_check"] for r in rows for z in r["paths"])
+    comparisons=Counter(z["comparison"] for r in rows for z in r["paths"])
+    report={"checks":dict(checks),"comparisons":dict(comparisons),"schema":"ce.b05.real-content.v1","head":head,"base":base,"total":len(rows),"integrity":dict(Counter(r["integrity"] for r in rows)),"dispositions":dict(Counter(r["disposition"] for r in rows)),"runtimeAdmission":False,"releaseEligible":False,"functionalExecution":"NOT_EXECUTED_UNTRUSTED_CANDIDATES","rows":rows}
     out=pathlib.Path(args.output)
     if out.exists(): raise FileExistsError(out)
     out.write_text(json.dumps(report,ensure_ascii=True,indent=2)+"\n",encoding="utf-8")

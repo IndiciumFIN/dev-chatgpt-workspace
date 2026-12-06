@@ -428,3 +428,169 @@ O dono pediu o "esqueleto completo localmente, com todos os recursos". Feito e m
 - **Toolchain fixada na canónica** (vite 8.2.0 · react 19.2.0 · lucide-react 0.510.0 · typescript 5.7.0) para portabilidade sem partir `npm audit --audit-level=high`.
 - **Persistido**: `docs/evidence/experience-platform-skeleton-2026-10-31/` (avaliação + catálogo) e `tools/experience-skeleton/` (gerador + gate + piloto) — tasks `TASK-PLAN-120` a `TASK-PLAN-124`.
 - **Aberto, por decisão do dono:** fundir o vocabulário antes de admitir qualquer WO (`T0.121`), schemas centrais no registo canónico (`T0.122`), acessibilidade real por medir (`T0.123`) e o port ao repo canónico (`T0.124`, BLOCKED).
+
+
+---
+
+## 12. Comparação CE × produção × repo × normativos × plataformas (01/11/2026)
+
+**Estado:** 6 frentes concluídas e verificadas; 22 tasks novas registadas (`TASK-PLAN-134` a `TASK-PLAN-155`). Nenhuma altera `main`, a fila PMO, Supabase de produção, segredos ou permissões. `WO-HOM-001` e o DS mantêm `HOLD_HUMAN`.
+
+**Evidência:** `docs/evidence/ce-comparacao-2026-10-31/` — os 6 relatórios de frente (`producao-conta-funil`, `producao-superficie-busca`, `repo-publico-branches`, `normativos-enfermagem`, `normativos-federais`, `benchmarks-plataformas`), o evidence pack E1–E5, a lista oficial das 182 refs e o relatório final de síntese.
+
+### 12.1 Números medidos que corrigem o registo anterior
+
+| Medida | Valor | Como foi medida |
+|---|---|---|
+| Branches do repo público | **181 + `main` = 182 refs** | `git for-each-ref` sobre o clone; 0 divergências de sha contra `branches-todas.json`. A lista de 30 do E2 vinha de paginação errada (`per_page` em vez de `perPage`) |
+| Churn de agente | **137/181 (75,7%)** | `fix` 61 · `codex` 52 · `copilot` 14 · `refactor` 10 |
+| Branches do núcleo conta→cobrança→ads | **114/181 (63%)** por nome | classificador por palavra-chave, regra explícita e auditável |
+| Conteúdo órfão em branches | **1.524.448 B** em 7 de 30 branches testadas | teste de blob exclusivo; **151 branches não testadas — risco não medido, não se afirma zero** |
+| Serviços sem capability mapeável | **236/410 (57%)** | cruzamento `service-catalog` × registo de capabilities, por sobreposição de tokens (heurística declarada) |
+| Capabilities sem serviço mapeável | **49/201 (24%)** | idem |
+| Tipos de objeto com schema | **3 de 16** | `article`, `clinical-tool`, `library-entity` |
+| Elementos da Composition de simulados com cobertura completa | **3 de 12** | 8 têm serviço mas nenhum tipo de objeto |
+| Bindings capability↔objeto aprovados | **0 de 16** (`support: PROPOSED` em todas) | registo canónico |
+| Normas federais confirmadas na API do Senado | **3** (7.498/1986, 8.080/1990, 5.905/1973) | 2 rotas de confirmação cada |
+| Normas provadas **ausentes** do dataset do Senado | **2** (Res. Cofen 736/2024, Portaria GM/MS 6.734/2025) | 11 estratégias + prova de escopo; sustentação pelo DOU/in.gov.br |
+
+### 12.2 Os quatro achados estruturais
+
+1. **As três camadas do esqueleto não se tocam.** O registo de 201 capabilities tem 14 campos e **nenhum aponta para um serviço**; os 16 bindings também não. 236 dos 410 serviços ficam inalcançáveis — incluindo `authority-binding` e `contradiction-detection` (que respondem ao `FIND-CTR-010` do corte de Aldrete) e `moderation`/`abuse-report` (de que o fórum vivo da produção precisa). **É esta a lacuna de maior consequência do esqueleto, e é estrutural, não de volume.**
+2. **A superfície mais trabalhada do produto é a que o esqueleto não modela.** 63% das branches são do núcleo conta→cobrança→ads; o esqueleto tem `owner_scope: ACCOUNT` como campo e mais nada.
+3. **Higiene clínica é o risco de maior consequência.** O corte de Aldrete implementado (8 pontos, fonte CFM) contra o publicado (9 pontos) é uma divergência real e não resolvida; a lista de notificação compulsória publica 73 entradas sob uma portaria de 2026, e a vigência das fontes não é modelada.
+4. **Guest-first é correcto para o núcleo clínico e falso para o resto.** A produção é guest no núcleo de cálculo/leitura/impressão e account-centric em monetização, identidade, comunidade e telemetria. O esqueleto modela o núcleo e omite o resto.
+
+### 12.3 As 22 tasks registadas
+
+| Task | Fase | Título | WO | Dono | Estado |
+|---|---|---|---|---|---|
+| `TASK-PLAN-134` | F1 | Ligar a camada de servico a camada de capability: campo service_ref + validacao fail-closed | WO-DS-001 | Mavis + equipa especializada | PROPOSTO |
+| `TASK-PLAN-135` | F4 | Expor a familia evidence-claims: authority-binding, applicability, contradiction-detection e lineage | WO-CKO-COFEN-001 | Donos de conteudo e risco | PROPOSTO |
+| `TASK-PLAN-136` | F4 | Expor a familia community: moderation, abuse-report e identity-aware-profile | WO-SEC-001 | Responsavel autorizado pelo broker + revisor de seguranca | PROPOSTO |
+| `TASK-PLAN-137` | F4 | Tipos de objeto da Composition de simulados: 8 de 12 sem tipo de objeto nem schema | WO-DS-001 | Mavis | PROPOSTO |
+| `TASK-PLAN-138` | F4 | Completar os 13 tipos de objeto sem schema (3 de 16 com schema) | WO-DS-001 | Mavis | PROPOSTO |
+| `TASK-PLAN-139` | F4 | Declarar as 4 familias transversais ausentes: Identity/Account, Billing, Entitlement, Telemetry/Consent | WO-DS-001 | Mavis | PROPOSTO |
+| `TASK-PLAN-140` | F4 | Regra dura de entitlement: so owner_scope ACCOUNT autoriza, e desambiguar 'sync' | WO-DS-001 | Mavis | PROPOSTO |
+| `TASK-PLAN-141` | F4 | Reescrever telemetry_contract como contrato e subir o Event Backbone de P1 a P0 | WO-DS-001 | Mavis | PROPOSTO |
+| `TASK-PLAN-142` | F4 | Preencher os 11 campos em falta no registo de capabilities (supported_channels, permission_policy, audiences, policy_refs...) | WO-DS-001 | Mavis | PROPOSTO |
+| `TASK-PLAN-143` | F1 | Divergence register producao-esqueleto: cada divergencia da comparacao vira FIND com dono | WO-GOV-TRANS-001 | Mavis | PROPOSTO |
+| `TASK-PLAN-144` | F1 | Reverificar o corte de Aldrete: 8 pontos (fonte CFM) contra 9 pontos publicados | WO-CKO-COFEN-001 | Donos de conteudo e risco | PROPOSTO |
+| `TASK-PLAN-145` | F1 | Registo das alteracoes vetadas: art. 15-D (Lei 14.434/2022) e 15-E (Lei 14.602/2023) na Lei 7.498/1986 | WO-CKO-COFEN-001 | Donos de conteudo e risco | PROPOSTO |
+| `TASK-PLAN-146` | F1 | Res. Cofen 736/2024 e Portaria GM/MS 6.734/2025: prova de ausencia no dataset do Senado e sustentacao pelo DOU | WO-CKO-COFEN-001 | Donos de conteudo e risco | PROPOSTO |
+| `TASK-PLAN-147` | F1 | Divergencia de vigencia da lista de notificacao compulsoria: 73 entradas contra a Portaria 10.175/2026 | WO-CKO-COFEN-001 | Donos de conteudo e risco | PROPOSTO |
+| `TASK-PLAN-148` | F1 | Divergencia medida no simulado de notificacao: 30q (E1) contra 50 questoes (meta description ao vivo) | WO-GOV-TRANS-001 | Mavis | PROPOSTO |
+| `TASK-PLAN-149` | F0 | Decisao do dono sobre as 3 tensoes entre promessa publicada e comportamento (politica, termos, oferta) | WO-PMO-001 | Owner | PROPOSTO |
+| `TASK-PLAN-150` | F0 | Decisao do dono: o CE local tera backend, e o que acontece a ACCOUNT e WORKSPACE | WO-PMO-001 | Owner | PROPOSTO |
+| `TASK-PLAN-151` | F1 | Registar as 10 branches backup como baseline com dono, e nao as arquivar | WO-GOV-TRANS-001 | Mavis | PROPOSTO |
+| `TASK-PLAN-152` | F1 | Preservar o conteudo orfao das branches de billing/ads: 1,5 MB que so existem la | WO-GOV-TRANS-001 | Mavis | PROPOSTO |
+| `TASK-PLAN-153` | F1 | Corrigir o registo de medicao: 181 branches + main (182 refs), nao 182 branches | WO-GOV-TRANS-001 | Mavis | PROPOSTO |
+| `TASK-PLAN-154` | F4 | Reconciliar o contrato de saida (print/pdf/docx) com o template-contract de producao antes de escrever output.ts | WO-DS-001 | Mavis | PROPOSTO |
+| `TASK-PLAN-155` | F4 | i18n: onde vivem os 19 idiomas - locale-registry.ts e site-data.ts nao estao no main de nenhum repo | WO-E2E-001 | Mavis | PROPOSTO |
+
+### 12.4 Decisões que ficam com o dono (não são tasks de execução)
+
+- **`TASK-PLAN-149`** — as 3 tensões entre promessa publicada e comportamento (política × login/checkout; termos × assinatura; oferta/paywall × fórum). **Não é parecer jurídico**; é uma leitura de texto publicado. A qualificação cabe ao dono.
+- **`TASK-PLAN-150`** — o CE local terá backend? Se não, `ACCOUNT`/`WORKSPACE` ficam permanentemente reservados e a produção não pode ser espelhada; se sim, é preciso dizer quando.
+- **`TASK-PLAN-151`** — registar as 10 branches `backup/*` como baseline com dono, sem as arquivar; e decidir qual dos 4 baselines paralelos de menu é o bom (não medido).
+- **`TASK-PLAN-152`** — preservar (ou não) os 1,5 MB órfãos de `audit/billing-ads-*` e `base44/setup-*` antes de qualquer limpeza de branches.
+
+### 12.5 O que ficou por medir (e não se afirma o contrário)
+
+- Teste de órfão em 151 das 181 branches (a varredura de blobs excedeu o orçamento no clone em NFS).
+- Conteúdo real de qualquer branch: o tema é **inferência pelo nome**, com regra explícita.
+- Medição em browser (a11y, layout, performance, funil): **NOT_RUN** — não há browser neste ambiente.
+- Texto integral de artigo das três leis federais: a API do Senado devolve metadados, não cláusulas.
+- `src/lib/locale-registry.ts` e `src/lib/site-data.ts` **não existem** no `main` de nenhum dos dois repositórios: onde vivem os 19 idiomas é `NOT_RUN`.
+
+### 12.6 Estado de governança desta branch (medido 01/11/2026 02:10Z)
+
+| Facto | Medido |
+|---|---|
+| `main` | `e9f7fe66075ebe5d7346072dc3a1b4934678c6de` — **"Merge pull request #26 from IndiciumFIN/plan/pmokernel-finalization-20261031"**, 31/10 23:27:34Z. **O PR #26 foi fundido em `main` antes desta comparação** |
+| Esta branch | `plan/pmokernel-finalization-20261031` @ `c01507054ff6` — **descendente de ambos os pais de `main`**, logo o merge para `main` é fast-forward limpo quando o dono decidir |
+| **PR #29** | **Aberto, `draft: false`**, título *"Revert \"[PLAN/HOLD] Plano de finalização PMO × Kernel — …"*, head `revert-26-plan/pmokernel-finalization-2026…`. **É um revert do PR #26.** O corpo do PR **não foi lido** (`NOT_RUN` — o conector falhou repetidamente com `connector_tool_error`); a **razão do revert é desconhecida** — **CORRIGIDO em §12.8**: lido depois por API REST (o corpo contem apenas `Reverts #26` + um resumo automático do Cursor Bugbot; **não há justificação escrita do Kernel**). Acrescentado em §12.8: o PR está **vermelho** (o CI falha por reintroduzir o P1 de `check-pmo-queue.mjs:32`) e o inventário dos 128 ficheiros |
+| O que está só na branch (não em `main`) | As 22 tasks `TASK-PLAN-134..155`, o `TASK-PLAN-133` corrigido, o `TASK-PLAN-151` corrigido, a secção 12 deste plano e os 6 relatórios + `RELATORIO-COMPARACAO.md` em `docs/evidence/ce-comparacao-2026-10-31/` |
+
+**Consequência a considerar pelo dono:** se o PR #29 for fundido, `main` perde o plano **e** o `find-register` volta ao estado anterior — e as 22 tasks desta comparação (que dependem do registo canónico) ficam órfãs. **Não setook nenhuma acção sobre o PR #29**: abrir, fechar ou fundir um revert é decisão do dono/Kernel, não do agente.
+
+### 12.7 Fecho da comparação e correções da verificação final (01/11/2026 02:45Z)
+
+**Estado:** a comparação está **fechada** — 6 relatórios de frente + a síntese (`RELATORIO-COMPARACAO.md`, 136 KB, 31 linhas de TABELA-MESTRE, 56 deltas accionáveis, cadeia de evidência por linha crítica), todos persistidos em `docs/evidence/ce-comparacao-2026-10-31/` e no ZIP `comparacao-ce-2026-11-01.zip` (verificado por re-extracção: esqueleto sem drift, capturas 36/36 com SHA-256 OK).
+
+**A verificação adversarial reprovou a síntese em duas rondas.** As cinco observações que sobreviveram à segunda ronda foram **medidas pelo owner antes de corrigir** — não aceitei a reprovação como facto nem a descartei:
+
+| # | Observação do verificador | Medição do owner (01/11) | Correção |
+|---|---|---|---|
+| 1 | "`tool-sources.v1.json` e `tool-bindings.v1.json` não existem neste sandbox" | **FALSO** — existem em `contracts/entities/`; 6/6 `source_type` fora do enum canónico, 6/6 `integrity.sha256` = 64 zeros | Afirmação corrigida em L-11, C-15 e A-21 |
+| 2 | Contagem de bindings fora do enum | **78/78** fora do enum **ou ausentes** (46 com `decision: BOUND` + 32 sem o campo) — o número que circulava (46/78) contava só os preenchidos | Corrigido em L-11 |
+| 3 | E5 diz "70/72 testes (45+20+5)" | Contagem por leitura: **73 declarações** (65 ficheiros em `src/` com 1 cada + `tests/pilot.test.ts` com 8) | Corrigido; o E5 mede 8 no piloto, não 5 |
+| 4 | README diz "gate 8/8" | **Executado:** `node scripts/check-skeleton.mjs` → **11/11 checks verdes** | Corrigido |
+| 5 | Contagens de branches marcadas `[V]` | Vêm das frentes, não da verificação própria | Reetiquetadas para `[P-RP]` ( `[V]` é o nível mais forte e só vale para o que foi medido no próprio relatório) |
+
+**Achado novo, registado (não ficou só no relatório):** os contratos do repo canónico violam os enums canónicos de `contracts/cko-skeleton/catalog/cko-data.json` — `source_type` (11 valores canónicos) e `authority_class` (5) e `decision` (`HOLD`/`REJECTED`/`APPROVED`). Registado em **`TASK-PLAN-156`** (fontes: reclassificar + hash real), **`TASK-PLAN-157`** (bindings: reclassificar + tornar a decisão obrigatória) e **`TASK-PLAN-158`** (gate fail-closed que reprove qualquer contrato fora do enum — hoje o gate dá 11/11 verde a um contrato inválido). O registo passa a **137 tasks** (111 PROPOSTO · 16 BLOCKED · 9 DONE · 1 DELIVERED_PENDING_GATE).
+
+**O que NÃO mudou com a verificação:** a TABELA-MESTRE, a cadeia de evidência, os 56 deltas e o veredito por eixo. As correções foram de **rastreabilidade e de um número**, não de estrutura.
+
+### 12.8 PR #29 — impacto medido (01/11/2026 03:20Z, via API REST do GitHub)
+
+O corpo do PR #29 esteve **NOT_RUN** por falha do conector durante a comparação. Com o token do ambiente, a leitura foi feita por `api.github.com` — o que tambémallows medir **o CI do próprio PR** e **os alertas de segurança**, que estavam bloqueados.
+
+**O PR #29 é a inversa exacta do #26:** 128 ficheiros, **+127 / −29.195**, 116 removidos e 12 modificados, base `main`, head `revert-26-plan/pmokernel-finalization-20261031`, criado 31/10 23:36:54Z.
+
+| Área | Ficheiros | −linhas | O que seria apagado |
+|---|---|---|---|
+| `scripts/**` | 58 | 5.026 | Todos os validadores e os seus testes (inclui `verify-r80..r86`, `check-pmo-queue.test.mjs`) |
+| `registers/**` | 18 | 9.337 | 17 registos de governança + rollback do `find-register.v1.json` |
+| `tools/experience-skeleton/**` | 12 | 5.280 | **O esqueleto CE já portado para o repo canónico** (o port do `TASK-PLAN-124`) |
+| `docs/evidence/**` | 20 | 4.378 | Todos os packs: admin-area, commander, ce-comparação, experience-platform |
+| `docs/**` | 4 | 4.013 | O plano e o registo de tasks |
+| `.github/workflows/**` | 2 | 463 | Os dois gates fail-closed (`ce-main-migration-audit`, `pmo-candidate-unit-regressions`) |
+| `ci/**` | 2 | 87 | `ci/pending-coverage-gate.yml` — **o ficheiro do `TASK-PLAN-012`** |
+| `src/**` | 9 | 337 | `PmoReviewIntake`, `list-query`, `admin-console.css`, 4 ficheiros de auth |
+| `tests/**` | 1 | 197 | `tests/test_audit_data_kernel.py` |
+| `package.json` + `package-lock.json` | 2 | — | `better-auth` **1.7.14 → ~1.6.30** |
+
+**O PR está vermelho — e a causa está medida.** O CI do PR #29 falha no passo 4 *"Validar PMO canónico e histórico"* com `AssertionError: Protótipo deve permanecer congelado` em `scripts/check-pmo-queue.mjs:32`; os passos 5–20 ficam `skipped`. O revert **restaura a versão antiga de 46 linhas** desse script, que exige `WO-ADM-001 = PAUSED`, mas a fila em `main` tem `WO-ADM-001 = IN_PROGRESS` (a versão de 82 linhas que o #26 trouxe já não tem essa assert — foi o conserto do P1 medido em 27/10).
+
+**Consequência:** o revert **reintroduz o defeito P1** que o #26 tinha corrigido, e o próprio CI do repo o apanha. Não é um revert "limpo".
+
+**O revert também mexe na cadeia de FINDs:** `find-register.v1.json` volta de `as_of: 2026-10-31` a `2026-10-24` e perde 96 linhas, incluindo o `FIND-SPE-RPC-ANSWER-EXPOSURE-20261031` (draft de segurança) e os 2 FINDs R81.
+
+**Alertas de segurança — medição definitiva (`TASK-PLAN-015` fechado como DONE):**
+
+| Ferramenta | Resposta | Significado |
+|---|---|---|
+| Dependabot | HTTP **403** *"Dependabot alerts are disabled for this repository"* | Feature **desligada** |
+| Secret scanning | HTTP **404** *"Secret scanning is disabled on this repository"* | Feature **desligada** |
+| Code scanning | HTTP **404** *"no analysis found"* | Sem execução de análise |
+
+Isto **não é "zero alertas"** — é "não existe superfície de alertas activa". O repo compensa com guardios locais (`check-better-auth-lock.mjs`, `check-auth-invariant.mjs`, `test-auth-secret-env.mjs`), dois dos quais o PR #29 modifica. Registado em `TASK-PLAN-162`.
+
+**Nenhuma acção foi tomada sobre o PR #29.** Abrir, fechar ou fundir um revert continua a ser decisão do dono/Kernel. Registado: `TASK-PLAN-159` (inventário e decisão), `TASK-PLAN-160` (regressão de fail-closed: os 4 invariantes removidos), `TASK-PLAN-161` (downgrade do `better-auth`).
+
+### 12.9 O port do esqueleto CE ao repo canónico está pela metade e não executa (medido por execução, 01/11/2026 03:25Z)
+
+Ao procurar a origem do esqueleto no repo canónico, encontrou-se `tools/experience-skeleton/` em `main` — com 12 ficheiros: os dois scripts (`generate-skeleton.mjs`, `check-skeleton.mjs`) e `pilot/` com o núcleo (`resolver.ts`, `state.ts`, `metamodel.ts`, `module-status.ts`, `profile-contracts.ts`, `experience-state.ts`) e os 3 schemas do piloto.
+
+**Mas não corre.** Executado no repo canónico:
+
+```
+$ node tools/experience-skeleton/check-skeleton.mjs
+Error: ENOENT: no such file or directory, open '<repo>/tools/catalog/service-catalog.v1.json'
+$ node tools/experience-skeleton/generate-skeleton.mjs --check
+Error: ENOENT: no such file or directory, open '<repo>/tools/catalog/service-catalog.v1.json'
+```
+
+**Causa:** os dois scripts fazem `ROOT = resolve(dirname(import.meta.url), '..')` — esperam a raiz do esqueleto no **directório pai** — e leem `catalog/service-catalog.v1.json`, `catalog/capability-registry.candidate.v0.1.json`, `catalog/object-capability-binding.candidate.v0.1.json`, `src/core/experience/{resolver,state,metamodel,module-status}.ts` e `schemas/*.json`. Nada disso existe nesse caminho no repo: o catálogo real está em `docs/evidence/experience-platform-skeleton-2026-10-31/catalog/service-catalog.v1.json` (84.569 B) e `src/core/experience/` **não existe no repo**.
+
+Ou seja: o `pilot/` foi copiado para `tools/experience-skeleton/pilot/`, mas os scripts continuam a esperar `src/core/experience/` — nem o catálogo nem o núcleo estão onde o código os procura.
+
+**Consequências de governança:**
+1. Um artefacto do esqueleto **está no repo canónico e aparenta estar portado, mas não executa** — o `TASK-PLAN-124` estava BLOCKED à espera de decisão de WO, e mesmo assim houve um port parcial em `main`.
+2. O gate canónico **não pode contar como gate de não-regressão** enquanto não correr (`TASK-PLAN-131`): a única prova de gate é a local e datada (11/11 verde, 73 declarações de teste).
+3. O PR #29 apagaria esta cópia pela mesma razão que apaga o resto — o que não é argumento a favor do revert, é facto.
+
+**Registado em `TASK-PLAN-163`**, com a prova exigida: correr o gate no repo canónico a mostrar 11/11 verde a partir do commit, e o `--check` do gerador sem drift. Só depois o port passa de "portado" a "entregue e verificado".
+
+**Nota de honestidade:** a comparação CE mediu o esqueleto a partir da cópia local (`/workspace/ce-skeleton`), que é coerente e tem o gate verde. O port canónico, esse, está partido — e é exactamente o que o `TASK-PLAN-124` ia decidir quando for desbloqueado.

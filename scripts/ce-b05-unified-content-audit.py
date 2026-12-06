@@ -43,7 +43,18 @@ def check_data(path,b):
         b.decode("utf-8")
         return "PASS_UTF8_ONLY"
     return "HOLD_NO_SAFE_FORMAT_TEST"
+def verify_mode(actual, declared):
+    if len(declared)!=1 or not declared.issubset({"100644","100755"}):
+        raise ValueError("invalid or ambiguous manifest mode")
+    if actual not in declared:
+        raise ValueError("destination mode mismatch")
 def self_test():
+    for mode in ("100644","100755"):
+        verify_mode(mode,{mode})
+    for actual,declared in [("100755",{"100644"}),("100644",{"100755"}),("120000",{"120000"}),("160000",{"160000"}),("100644",set()),("100644",{"100644","100755"})]:
+        try: verify_mode(actual,declared)
+        except ValueError: pass
+        else: raise AssertionError("negative mode test failed")
     assert strict_json(b'{"a":1}')=={"a":1}
     for b in [b'{"a":1,"a":2}',b'{"x":NaN}',b'{']:
         try: strict_json(b)
@@ -66,7 +77,10 @@ def main():
     base=q["base"]; ht=tree(head); bt=tree(base)
     sources={}
     for x in mat["coverage"]: sources.setdefault(x["destination"],[]).append(x)
-    manifest_index={(x["destination"],x["source_git_blob_sha"]) for x in manifest["entries"] if x.get("runtime_admission") is False and x.get("release_eligible") is False}
+    manifest_index={}
+    for x in manifest["entries"]:
+        if x.get("runtime_admission") is False and x.get("release_eligible") is False:
+            manifest_index.setdefault((x["destination"],x["source_git_blob_sha"]),set()).add(x["source_mode"])
     if len(q["rows"])!=1536 or len(sources)!=1536 or len(mat["coverage"])!=1538 or len({x["destination"] for x in q["rows"]})!=1536: raise ValueError("coverage drift")
     cache={}; rows=[]
     for x in q["rows"]:
@@ -76,13 +90,15 @@ def main():
             entry=ht.get(d)
             if not entry or entry[1:]!=("blob",sha): raise ValueError("destination blob mismatch")
             row["destination_mode"]=entry[0]
-            if entry[0]!="100644": raise ValueError("destination mode mismatch")
+            declared=manifest_index[(d,sha)]
+            verify_mode(entry[0],declared)
+            row["declared_mode"]=next(iter(declared))
             if sha not in cache: cache[sha]=blob(sha)
             b=cache[sha]
             origins=sources[d]
             if set(x["paths"])!={v["path"] for v in origins}: raise ValueError("source path coverage")
             for v in origins:
-                if v["blob"]!=sha or not v["sources"]: raise ValueError("source metadata")
+                if v["blob"]!=sha or not v["sources"] or v["mode"]!=row["declared_mode"]: raise ValueError("source metadata or mode mismatch")
                 for s in v["sources"]:
                     ref=s["commit"]
                     if not re.fullmatch(r"[0-9a-f]{40}",ref): raise ValueError("source commit")

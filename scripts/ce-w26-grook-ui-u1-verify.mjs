@@ -14,6 +14,27 @@ const read=p=>readFileSync(new URL(p,root));
 const json=p=>JSON.parse(read(p).toString("utf8"));
 const gitsha=b=>createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex");
 const assert=(p,msg)=>{if(!p)throw Error("CE_W26_UI_U1_HOLD:"+msg);};
+// Exact reversible UI successor, PR #227, commit d69b9d239047b7b45373ebae41e3d9609964bb2f.
+ // Only the two translated visible font labels may differ from the historical blob.
+ const shellSuccessor = Object.freeze({
+  historical: "d3a24f6267a13bd2c0259a26d2017282f357fd1d",
+  successor: "5f29690ce19d08d31f1d6f5ff4c783896935f6f1",
+  changes: [
+   ['            A−\n', '            <span aria-hidden="true">A−</span> <span className="a11y-action-label">{chrome.t("fontDown")}</span>\n'],
+   ['            A+\n', '            <span aria-hidden="true">A+</span> <span className="a11y-action-label">{chrome.t("fontUp")}</span>\n']
+  ]
+ });
+ export function matchesUIBlob(path, canonical, bytes) {
+  if (gitsha(bytes) === canonical) return true;
+  if (path !== "src/components/site/shell.tsx" || canonical !== shellSuccessor.historical || gitsha(bytes) !== shellSuccessor.successor) return false;
+  let text = bytes.toString("utf8");
+  for (const [previous, current] of shellSuccessor.changes) {
+   if (text.split(current).length !== 2) return false;
+   text = text.replace(current, previous);
+  }
+  return gitsha(Buffer.from(text,"utf8")) === canonical;
+ }
+
 const UI=[
 ".gitignore","src/components/admin/registry.tsx","src/components/site/areas.tsx",
 "src/components/site/related-content.tsx","src/components/site/shell.tsx","src/components/templates/contract-view.tsx",
@@ -52,7 +73,7 @@ export function validateUIU1(d,m,p,files=read){
   assert(orig.risk_preliminary==="P1_UI"&&x.decision==="SUPERSEDED_WITH_PROOF"&&x.evidence_status==="DEV_CODE_ONLY"&&
   x.risk==="P1_UI"&&x.visual_approval===false&&x.clinical_approval===false&&x.release_authorized===false,"UI fake acceptance");
   assert(x.source_git_blob_sha===orig.source_git_blob_sha&&x.canonical_git_blob_sha===orig.main_git_blob_sha&&
-  gitsha(files(x.path))===x.canonical_git_blob_sha,"UI code source mismatch "+x.path);
+  matchesUIBlob(x.path,x.canonical_git_blob_sha,files(x.path)),"UI code source mismatch "+x.path);
   const content=files(x.path).toString("utf8");
   assert(content.includes(x.new_marker),"UI behavior marker missing "+x.path);
   if(x.path!=="src/lib/sections.ts")assert(!content.includes(x.old_marker),"unsafe UI old behavior remains "+x.path);

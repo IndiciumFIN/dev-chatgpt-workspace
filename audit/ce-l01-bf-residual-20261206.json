@@ -1,0 +1,145 @@
+{
+  "protocol": "CE.L01.BF.RESIDUAL.v1",
+  "baseline": "38e6eff1f9ab3b3d86db091ab1a04bd0e4e6f57b",
+  "scope": "173 live incidences from PR254; not the unrecovered 202 baseline",
+  "historical_preservation_after_merge_expected": 173,
+  "records": [
+    {
+      "path": ".github/workflows/spe-candidate-static-gates.yml",
+      "source": "cbb2e8012895189b2dae149086ba3bc7c8e3ed40",
+      "canonical": "8386686ee89322252e3e77d97ae0efc1499ba1dc",
+      "destination": "_quarantine/ce/conteudos/pr24/residual/.github/workflows/spe-candidate-static-gates.yml",
+      "disposition": "KEEP_CANONICAL_SECURITY_HARDENING",
+      "detail": {}
+    },
+    {
+      "path": "package-lock.json",
+      "source": "f576a666ce59590113e06d8c0cb68bf7b17d0b86",
+      "canonical": "663a48f30dc165a99e871bc08477d9915943adda",
+      "destination": "_quarantine/ce/conteudos/pr24/residual/package-lock.json",
+      "disposition": "HOLD_DEPENDENCY_AND_SCRIPT_REVIEW",
+      "detail": {}
+    },
+    {
+      "path": "package.json",
+      "source": "5eeaf32ebe836b1d2c4956a95536c7a655dd23ab",
+      "canonical": "a6834d59c30429141ebd600c2fef328c11a5e1bd",
+      "destination": "_quarantine/ce/conteudos/pr24/residual/package.json",
+      "disposition": "HOLD_DEPENDENCY_AND_SCRIPT_REVIEW",
+      "detail": {
+        "scripts": {
+          "historical_only": [
+            "audit:snapshot",
+            "audit:verify",
+            "audit:run",
+            "audit:clean:check",
+            "audit:context",
+            "audit:navigation",
+            "predev",
+            "postdev",
+            "prebuild",
+            "postbuild",
+            "prebuild:dev",
+            "postbuild:dev",
+            "predb:migrate",
+            "postdb:migrate",
+            "pretest",
+            "posttest",
+            "pretypecheck",
+            "posttypecheck",
+            "prelint",
+            "postlint",
+            "preformat",
+            "postformat",
+            "precheck:auth",
+            "postcheck:auth",
+            "prepreview",
+            "postpreview",
+            "prepreview:restart",
+            "postpreview:restart",
+            "prepreview:stop",
+            "postpreview:stop",
+            "audit:isolation",
+            "audit:publication",
+            "audit:canonical",
+            "audit:canonical:test",
+            "audit:surfaces:v2",
+            "audit:surfaces:v2:test",
+            "audit:render:readiness",
+            "audit:runtime:local",
+            "audit:visual:capture",
+            "audit:i18n",
+            "audit:country-icons:evidence",
+            "audit:country-icons:accessibility",
+            "audit:focus-colors:i18n",
+            "contracts:generate",
+            "audit:contracts",
+            "audit:country-icons",
+            "content:generate",
+            "audit:brazil",
+            "audit:templates"
+          ],
+          "canonical_only": [],
+          "changed": [
+            {
+              "key": "build",
+              "source": "node scripts/check-contract-coverage.mjs && node scripts/with-app-env.mjs vite build",
+              "canonical": "node scripts/with-app-env.mjs vite build"
+            },
+            {
+              "key": "test",
+              "source": "node scripts/check-contract-coverage.mjs && node scripts/run-tests.mjs",
+              "canonical": "node --test 'scripts/**/*.test.mjs' && node --experimental-strip-types --test src/lib/app-data/app-data.test.ts src/lib/app-data/readiness-schedule.test.ts src/lib/auth/gate-identity.test.ts src/lib/auth/sign-in-gate.test.ts src/lib/preview-path-prefix.test.ts src/lib/desk-boundary.test.ts src/lib/ecosystem-audit.test.ts"
+            },
+            {
+              "key": "build:spa",
+              "source": "node scripts/check-generated-fresh.mjs && node scripts/check-cko-packages.mjs && node scripts/test-admin-console.mjs && npm run typecheck && npm test && node scripts/audit-execution-gates.mjs && SPA_BUILD=1 node scripts/with-app-env.mjs vite build && node scripts/materialize-static-routes.mjs",
+              "canonical": "npm run build"
+            }
+          ]
+        },
+        "dependencies": {
+          "historical_only": [],
+          "canonical_only": [],
+          "changed": [
+            {
+              "key": "better-auth",
+              "source": "1.7.14",
+              "canonical": "1.7.15"
+            },
+            {
+              "key": "zod",
+              "source": "4.6.7",
+              "canonical": "^4.6.7"
+            }
+          ]
+        },
+        "devDependencies": {
+          "historical_only": [],
+          "canonical_only": [],
+          "changed": []
+        },
+        "overrides": {
+          "historical_only": [],
+          "canonical_only": [],
+          "changed": []
+        }
+      }
+    },
+    {
+      "path": "src/lib/auth/client.ts",
+      "source": "2649a4c41e58a0735990a6bcc22fbc9ee011fb7f",
+      "canonical": "3d7efba87c1c1fc55b259e1095fb226efbc0a2d9",
+      "destination": "_quarantine/ce/conteudos/pr24/residual/src/lib/auth/client.ts",
+      "disposition": "KEEP_CANONICAL_SECURITY_HARDENING",
+      "detail": {}
+    }
+  ],
+  "remaining": [
+    "original 202 incidence row-level census",
+    "exact T01–T15 command manifest",
+    "historical PR semantic and dependency closure"
+  ],
+  "runtime_admission": false,
+  "release_eligible": false
+}

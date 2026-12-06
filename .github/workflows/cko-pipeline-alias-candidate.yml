@@ -1,0 +1,31 @@
+name: CKO pipeline alias candidate (no deploy)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/cko-pipeline/**'
+      - '.github/workflows/cko-pipeline-alias-candidate.yml'
+permissions:
+  contents: read
+jobs:
+  alias-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: node --check scripts/cko-pipeline/register-alias.mjs
+      - name: T04 selected contract tests
+        run: node --import ./scripts/cko-pipeline/register-alias.mjs --experimental-strip-types --test scripts/ce-source-contracts-intake.test.mjs scripts/ce-v6-a10-supabase-schema-readonly.test.mjs scripts/ce-w2-5-grook-historical-contract-crosswalk.test.mjs scripts/check-register-schema.test.mjs scripts/schema-validator-fail-closed.test.mjs src/lib/canonical-schemas.test.ts src/lib/icon-locale-contract.test.ts
+      - name: T11 selected i18n tests
+        if: always()
+        run: node --import ./scripts/cko-pipeline/register-alias.mjs --experimental-strip-types --test scripts/canonical-i18n-records.test.mjs src/lib/icon-locale-contract.test.ts src/lib/locale-publish.test.ts
+      - name: T14 selected rights tests
+        if: always()
+        run: node --import ./scripts/cko-pipeline/register-alias.mjs --experimental-strip-types --test scripts/audit-pending-lineage.test.mjs scripts/ce-clinical-rights-server-boundary.test.mjs scripts/ce-fun-facts-rights-boundary.test.mjs scripts/verify-pmo-fork-lineage.test.mjs src/lib/tools/rights-boundary.test.ts

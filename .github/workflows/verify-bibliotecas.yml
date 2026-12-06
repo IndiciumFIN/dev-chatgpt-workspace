@@ -78,6 +78,7 @@ jobs:
         with:
           node-version: "22"
           cache: npm
+      - run: npm ci
       - name: B05 unified historical content audit (read-only, no admission)
         shell: bash
         run: |
@@ -176,7 +177,6 @@ jobs:
             test -s "$file" || { echo "::error::Falta arquivo de build: $file"; exit 1; }
           done
           echo "PASS: entradas críticas verificadas antes dos testes; quarantena histórica continua disponível para checagem de hash"
-      - run: npm ci
       - name: Observar ESLint completo por contagens sanitizadas (HOLD sem bypass de erro CLI)
         run: node scripts/ce-eslint-observation.mjs
       - name: Contrato OPA/HTTP assinado no loopback (sem deploy)

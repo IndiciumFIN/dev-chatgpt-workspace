@@ -288,6 +288,11 @@ def conflict_evidence(path,b,old_bytes,delta,flags):
     if "POTENTIALLY_BREAKING_CHANGE" in flags:
         result["compatibilityReview"]="REQUIRED_NO_COMPATIBILITY_APPROVAL"
         result["structuralDelta"]=delta
+    # Final decision for wholesale replacement, not a claim of semantic equivalence.
+    result["replacementDecision"]="REJECT_WHOLESALE_REPLACEMENT" if old_bytes is not None else "DENY_UNREVIEWED_RUNTIME_ADMISSION"
+    result["canonicalRetention"]=old_bytes is not None
+    result["futureSelectiveRecoveryAllowed"]=True
+    result["functionalHomologation"]="NOT_PERFORMED"
     return result
 def main():
     a=argparse.ArgumentParser()
@@ -363,6 +368,9 @@ def main():
                     edits.append("closing dollar delimiter")
                     if corrected==original or "\nDO $\n" in corrected or "\nEND $;\n" in corrected: raise ValueError("SQL derivative unchanged or malformed")
                     parse_sql(corrected)
+                    successor="405d0346755aa41ef6856ff63f570bc1c97fcce0"
+                    if corrected.encode("utf-8")!=blob(successor): raise ValueError("SQL successor mismatch")
+                    row["paths"][-1]["sql_disposition"]={"decision":"SUPERSEDED_FOR_GRAMMAR_ONLY","successorBlob":successor,"exactBytes":True,"preserveOriginal":True,"runtimeAdmission":False}
                     row["paths"][-1]["corrected_derivative"]={"sourceBlob":sha,"sha256":hashlib.sha256(corrected.encode("utf-8")).hexdigest(),"edits":edits,"grammar":"PASS","sql":corrected,"executed":False,"runtimeAdmission":False}
                 route=routing[(d,v["path"])]
                 if not route.startswith("I18N"):
@@ -407,7 +415,11 @@ def main():
     remaining_summary={"total":len(remaining),"routes":dict(Counter(x["route"] for x in remaining)),"flags":dict(Counter(f for x in remaining for f in x["flags"])),"admitted":0}
     conflict_rows=[z["conflict_evidence"] for r in rows for z in r["paths"] if "conflict_evidence" in z]
     conflict_summary={"totalUniqueReferences":len(conflict_rows),"decisions":dict(Counter(x["decision"] for x in conflict_rows)),"securityReviewRequired":sum("securityReview" in x for x in conflict_rows),"compatibilityReviewRequired":sum("compatibilityReview" in x for x in conflict_rows),"runtimeAdmitted":0}
-    report={"conflictEvidence":conflict_summary,"remainingReview":remaining_summary,"i18n":i18n_summary,"checks":dict(checks),"comparisons":dict(comparisons),"schema":"ce.b05.real-content.v1","head":head,"base":base,"total":len(rows),"integrity":dict(Counter(r["integrity"] for r in rows)),"dispositions":dict(Counter(r["disposition"] for r in rows)),"runtimeAdmission":False,"releaseEligible":False,"functionalExecution":"NOT_EXECUTED_UNTRUSTED_CANDIDATES","rows":rows}
+    replacement_decisions=Counter(x["replacementDecision"] for x in conflict_rows)
+    if len(conflict_rows)!=247 or replacement_decisions["REJECT_WHOLESALE_REPLACEMENT"]!=243 or replacement_decisions["DENY_UNREVIEWED_RUNTIME_ADMISSION"]!=4: raise ValueError("replacement decision coverage drift")
+    sql_supersessions=[z["sql_disposition"] for r in rows for z in r["paths"] if "sql_disposition" in z]
+    if len(sql_supersessions)!=2: raise ValueError("SQL successor coverage drift")
+    report={"replacementDecisions":dict(replacement_decisions),"sqlSupersessions":sql_supersessions,"conflictEvidence":conflict_summary,"remainingReview":remaining_summary,"i18n":i18n_summary,"checks":dict(checks),"comparisons":dict(comparisons),"schema":"ce.b05.real-content.v1","head":head,"base":base,"total":len(rows),"integrity":dict(Counter(r["integrity"] for r in rows)),"dispositions":dict(Counter(r["disposition"] for r in rows)),"runtimeAdmission":False,"releaseEligible":False,"functionalExecution":"NOT_EXECUTED_UNTRUSTED_CANDIDATES","rows":rows}
     out=pathlib.Path(args.output)
     if out.exists(): raise FileExistsError(out)
     out.write_text(json.dumps(report,ensure_ascii=True,indent=2)+"\n",encoding="utf-8")

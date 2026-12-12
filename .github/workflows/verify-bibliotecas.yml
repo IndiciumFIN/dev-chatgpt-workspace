@@ -78,6 +78,49 @@ jobs:
         with:
           node-version: "22"
           cache: npm
+      - run: npm ci
+      - name: B05 unified historical content audit (read-only, no admission)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f registers/governance/l03-l04-l06-b05-review-queue-20261206.v1.json ]; then
+            echo "B05 queue absent on this ref; historical audit not applicable"
+            exit 0
+          fi
+          git fetch --no-tags --unshallow origin || test "$(git rev-parse --is-shallow-repository)" = false
+          python3 - <<'PY'
+          import json,re,subprocess
+          with open("registers/governance/l03-l04-l06-materialization-20261206.v1.json",encoding="utf-8") as f:
+              data=json.load(f)
+          refs={s["commit"] for r in data["coverage"] for s in r["sources"]}
+          refs.add(data["baseline"])
+          for ref in sorted(refs):
+              if not re.fullmatch(r"[0-9a-f]{40}",ref): raise ValueError("invalid ref")
+              if subprocess.run(["git","cat-file","-e",ref+"^{commit}"],stderr=subprocess.DEVNULL).returncode:
+                  subprocess.run(["git","fetch","--no-tags","--depth=1","origin",ref],check=True)
+          PY
+          python3 -m venv "${RUNNER_TEMP}/ce-b05-venv"
+          "${RUNNER_TEMP}/ce-b05-venv/bin/python" -m pip install --disable-pip-version-check --no-deps --only-binary=:all: "pglast==7.25"
+          "${RUNNER_TEMP}/ce-b05-venv/bin/python" - <<'PY'
+          from pglast import parse_sql
+          from pglast.parser import ParseError
+          assert parse_sql("SELECT 1")
+          try:
+              parse_sql("SELECT FROM WHERE")
+          except ParseError:
+              pass
+          else:
+              raise AssertionError("negative SQL test failed")
+          PY
+          "${RUNNER_TEMP}/ce-b05-venv/bin/python" scripts/ce-b05-unified-content-audit.py --head HEAD --output "${RUNNER_TEMP}/ce-b05-evidence.json"
+      - name: Retain B05 audit evidence
+        if: always() && hashFiles('registers/governance/l03-l04-l06-b05-review-queue-20261206.v1.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ce-b05-content-audit
+          path: ${{ runner.temp }}/ce-b05-evidence.json
+          if-no-files-found: error
+          retention-days: 14
       - name: CE quarantine guard — inerte, hash exato e testes adversariais
         run: |
           node scripts/ce-quarantine-guard.mjs
@@ -147,7 +190,6 @@ jobs:
             test -s "$file" || { echo "::error::Falta arquivo de build: $file"; exit 1; }
           done
           echo "PASS: entradas críticas verificadas antes dos testes; quarantena histórica continua disponível para checagem de hash"
-      - run: npm ci
       - name: Observar ESLint completo por contagens sanitizadas (HOLD sem bypass de erro CLI)
         run: node scripts/ce-eslint-observation.mjs
       - name: Contrato OPA/HTTP assinado no loopback (sem deploy)

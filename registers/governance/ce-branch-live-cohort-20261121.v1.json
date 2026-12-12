@@ -5,27 +5,59 @@
   "main_sha": "30e500beb692c9180a4032fa6551487cc1664291",
   "scope": "CE_CKO_NCOS",
   "counts": {
-    "all_branches": 75,
+    "all_branches": 82,
     "main": 1,
     "excluded_wutrib": 14,
-    "ce": 60
+    "ce": 67
   },
   "ref_exceptions": {
     "protocol": "CE.BRANCH.REF_EXCEPTION.v1",
-    "note": "viladocuidado voltou como ref viva no commit 2a199f39. Nao aposenta e nao apaga. privacy: ref viva fora das 60; tarefa 5, nao aposentar. A ref fix/ce-validators-candidate-20261205 fica nomeada fora das 60, sem promocao e sem exclusao.",
-    "absent_sha_pinned": [],
-    "live_outside_cohort": [
+    "note": "2026-12-12: six absent unretired SHA pins retained; five additional live refs enrolled as pending evidence. Prior outside-cohort reasons preserved in absent pins. No retirement or promotion.",
+    "absent_sha_pinned": [
+      {
+        "branch": "feat/projection-unica-f0-suite-real",
+        "source_sha": "6d712dd47029286869f909a2014f42083f5db2a9",
+        "remote_ref_absent": true,
+        "retirement": false,
+        "reason": "HISTORICAL_SOURCE_RECOVERED_HOLD"
+      },
+      {
+        "branch": "governance/normative-crossdomain-evaluation-20261108",
+        "source_sha": "de620c1ebed047af6ac5ad52325542f0a45a57ca",
+        "remote_ref_absent": true,
+        "retirement": false,
+        "reason": "HISTORICAL_SOURCE_RECOVERED_HOLD"
+      },
+      {
+        "branch": "idioma/de-v1",
+        "source_sha": "9a12fad8d32fc17f424d4425c0acfb11af3ef1d6",
+        "remote_ref_absent": true,
+        "retirement": false,
+        "reason": "HISTORICAL_SOURCE_RECOVERED_HOLD"
+      },
+      {
+        "branch": "idioma/pt-PT-v1",
+        "source_sha": "314199bc72f7be9928f120c85e14c2f644a28e9e",
+        "remote_ref_absent": true,
+        "retirement": false,
+        "reason": "HISTORICAL_SOURCE_RECOVERED_HOLD"
+      },
       {
         "branch": "audit/ncos-pr52-privacy-projections-20261205",
-        "sha": "d9c4466685b83dce72bbc2acc0c1fd7d1aecac6c",
+        "source_sha": "d9c4466685b83dce72bbc2acc0c1fd7d1aecac6c",
+        "remote_ref_absent": true,
+        "retirement": false,
         "reason": "PRIVACY_HOLD"
       },
       {
         "branch": "fix/ce-validators-candidate-20261205",
-        "sha": "86f44627e00c047803c76c29dec7626f98902ce2",
+        "source_sha": "86f44627e00c047803c76c29dec7626f98902ce2",
+        "remote_ref_absent": true,
+        "retirement": false,
         "reason": "CANDIDATE_VALIDATOR_NOT_PROMOTED"
       }
-    ]
+    ],
+    "live_outside_cohort": []
   },
   "selection": "All remote GitHub heads except main and prefix wutrib/ on readback at main SHA; revalidate live refset before certification",
   "branches": [
@@ -268,6 +300,34 @@
     {
       "name": "work/editorial-canonical-learning-20261026",
       "sha": "38a33fcec02e5bc996a1f84164bf13799b2f81c7"
+    },
+    {
+      "name": "audit/ncos-pr52-privacy-projections-20261205",
+      "sha": "d9c4466685b83dce72bbc2acc0c1fd7d1aecac6c"
+    },
+    {
+      "name": "fix/ce-validators-candidate-20261205",
+      "sha": "86f44627e00c047803c76c29dec7626f98902ce2"
+    },
+    {
+      "name": "audit/ce-l02b-global-20261206",
+      "sha": "eb251fcdb170a996fba7d6a5f4c7dba4c95659f3"
+    },
+    {
+      "name": "docs/ce-master-work-orders-20261205",
+      "sha": "75821a2479074115d0f0f624f81bb8e97b7172f6"
+    },
+    {
+      "name": "feat/ce-bl014-human-review-20261205",
+      "sha": "f619159415237ad2fdfc898b4674a24dc89b2045"
+    },
+    {
+      "name": "fix/ce-metamodel-dedup-privacy-20261205",
+      "sha": "de7910a06ba2ccc730363079442363ec47dc08ea"
+    },
+    {
+      "name": "fix/vercel-deployment-isolation",
+      "sha": "d60ab056c3b6b43952794032c5258effc0e7716b"
     }
   ],
   "release": {
@@ -283,14 +343,14 @@
     "main_sha": "020e0f8ec2e9925b6f73ca470e6de064c27e652b",
     "main_tree_sha": "e676449808b50f9ab03d210f257f9dfc0a4f3ea8",
     "live_counts": {
-      "all": 45,
-      "ce": 30,
+      "all": 52,
+      "ce": 37,
       "wutrib": 14,
       "main": 1
     },
     "counts": {
       "candidates": 0,
-      "pending": 30,
+      "pending": 37,
       "eligible": 0,
       "retired": 30
     },
@@ -1046,6 +1106,41 @@
       {
         "branch": "work/editorial-canonical-learning-20261026",
         "source_sha": "38a33fcec02e5bc996a1f84164bf13799b2f81c7",
+        "state": "PENDING_EVIDENCE"
+      },
+      {
+        "branch": "audit/ncos-pr52-privacy-projections-20261205",
+        "source_sha": "d9c4466685b83dce72bbc2acc0c1fd7d1aecac6c",
+        "state": "PENDING_EVIDENCE"
+      },
+      {
+        "branch": "fix/ce-validators-candidate-20261205",
+        "source_sha": "86f44627e00c047803c76c29dec7626f98902ce2",
+        "state": "PENDING_EVIDENCE"
+      },
+      {
+        "branch": "audit/ce-l02b-global-20261206",
+        "source_sha": "eb251fcdb170a996fba7d6a5f4c7dba4c95659f3",
+        "state": "PENDING_EVIDENCE"
+      },
+      {
+        "branch": "docs/ce-master-work-orders-20261205",
+        "source_sha": "75821a2479074115d0f0f624f81bb8e97b7172f6",
+        "state": "PENDING_EVIDENCE"
+      },
+      {
+        "branch": "feat/ce-bl014-human-review-20261205",
+        "source_sha": "f619159415237ad2fdfc898b4674a24dc89b2045",
+        "state": "PENDING_EVIDENCE"
+      },
+      {
+        "branch": "fix/ce-metamodel-dedup-privacy-20261205",
+        "source_sha": "de7910a06ba2ccc730363079442363ec47dc08ea",
+        "state": "PENDING_EVIDENCE"
+      },
+      {
+        "branch": "fix/vercel-deployment-isolation",
+        "source_sha": "d60ab056c3b6b43952794032c5258effc0e7716b",
         "state": "PENDING_EVIDENCE"
       }
     ],
@@ -4105,5 +4200,67 @@
       "closure_authorized": false
     },
     "source_git_blob_sha": "3be2c1f1c775aa2d7876b2e5eb501602623ef07b"
+  },
+  "inventory_reconciliation_20261212": {
+    "authorization_ref": "https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/25#issuecomment-7661377560",
+    "baseline_main_sha": "d60ab056c3b6b43952794032c5258effc0e7716b",
+    "observed_live_ce": 31,
+    "observed_live_total": 32,
+    "absent_unretired": 6,
+    "retired_historical": 30,
+    "added_sources": [
+      {
+        "name": "audit/ncos-pr52-privacy-projections-20261205",
+        "sha": "d9c4466685b83dce72bbc2acc0c1fd7d1aecac6c"
+      },
+      {
+        "name": "fix/ce-validators-candidate-20261205",
+        "sha": "86f44627e00c047803c76c29dec7626f98902ce2"
+      },
+      {
+        "name": "audit/ce-l02b-global-20261206",
+        "sha": "eb251fcdb170a996fba7d6a5f4c7dba4c95659f3"
+      },
+      {
+        "name": "docs/ce-master-work-orders-20261205",
+        "sha": "75821a2479074115d0f0f624f81bb8e97b7172f6"
+      },
+      {
+        "name": "feat/ce-bl014-human-review-20261205",
+        "sha": "f619159415237ad2fdfc898b4674a24dc89b2045"
+      },
+      {
+        "name": "fix/ce-metamodel-dedup-privacy-20261205",
+        "sha": "de7910a06ba2ccc730363079442363ec47dc08ea"
+      },
+      {
+        "name": "fix/vercel-deployment-isolation",
+        "sha": "d60ab056c3b6b43952794032c5258effc0e7716b"
+      }
+    ],
+    "previous_counts": {
+      "all_branches": 75,
+      "main": 1,
+      "excluded_wutrib": 14,
+      "ce": 60
+    },
+    "previous_ref_exceptions": {
+      "protocol": "CE.BRANCH.REF_EXCEPTION.v1",
+      "note": "viladocuidado voltou como ref viva no commit 2a199f39. Nao aposenta e nao apaga. privacy: ref viva fora das 60; tarefa 5, nao aposentar. A ref fix/ce-validators-candidate-20261205 fica nomeada fora das 60, sem promocao e sem exclusao.",
+      "absent_sha_pinned": [],
+      "live_outside_cohort": [
+        {
+          "branch": "audit/ncos-pr52-privacy-projections-20261205",
+          "sha": "d9c4466685b83dce72bbc2acc0c1fd7d1aecac6c",
+          "reason": "PRIVACY_HOLD"
+        },
+        {
+          "branch": "fix/ce-validators-candidate-20261205",
+          "sha": "86f44627e00c047803c76c29dec7626f98902ce2",
+          "reason": "CANDIDATE_VALIDATOR_NOT_PROMOTED"
+        }
+      ]
+    },
+    "note": "Counts in historical retirement extension represent unretired sources, including absent pins, not actual remote refs. Candidate PR head may drift from snapshot; no promotion or retirement."
   }
 }

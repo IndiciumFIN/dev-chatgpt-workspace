@@ -124,7 +124,7 @@ async function main(){
  const locations=[];
  for(const entry of records){
   const path=entry.filePath.startsWith(process.cwd()+"/")?entry.filePath.slice(process.cwd().length+1):"";
-  if(!tracked.has(path)||! /^(scripts|src)\//.test(path)||!/^[a-zA-Z0-9_./$@()[\]-]+$/.test(path))continue;
+  if(!tracked.has(path)||!/^[a-zA-Z0-9_./$@()[\]-]+$/.test(path)||/(?:^|\/)(?:\.env[^/]*|secrets?|credentials?)(?:\/|$)/i.test(path))continue;
   for(const issue of entry.messages??[]){
    if(issue.severity!==2)continue;
    const item={path,rule:issue.ruleId??"fatal",line:issue.line,column:issue.column,fixable:Boolean(issue.fix)};

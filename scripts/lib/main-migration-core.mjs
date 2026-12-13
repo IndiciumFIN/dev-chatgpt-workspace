@@ -140,3 +140,25 @@ export function currentMigrationScope(cohort, historical) {
   });
   return {branches,mainSha:cohort.main_sha};
 }
+
+// Explicitly retained unretired sources and named live probes are not retirements.
+export function reconcileMigrationExceptions(cohort,declared,remoteHeads,verifiedRetired){
+ const raw=cohort.ref_exceptions;
+ const heads=new Map(remoteHeads), absent=new Map(), outside=new Map();
+ if(raw===undefined)return {heads,absent,outside};
+ if(raw?.protocol!=='CE.BRANCH.REF_EXCEPTION.v1'||!Array.isArray(raw.absent_sha_pinned)||!Array.isArray(raw.live_outside_cohort))throw Error('INVALID_REF_EXCEPTIONS');
+ const sources=new Map(declared.map(row=>[row.name,row.observedSha]));
+ for(const row of raw.absent_sha_pinned){
+  const name=row.branch,sha=row.source_sha;
+  if(!sources.has(name)||sources.get(name)!==sha||!/^[a-f0-9]{40}$/.test(sha)||verifiedRetired.has(name)||absent.has(name)||row.remote_ref_absent!==true||row.retirement!==false)throw Error('INVALID_ABSENT_PIN:'+name);
+  if(heads.has(name))throw Error('ABSENT_SOURCE_REAPPEARED:'+name);
+  absent.set(name,sha);
+ }
+ for(const row of raw.live_outside_cohort){
+  const name=row.branch,sha=row.sha;
+  if(typeof name!=='string'||!name||name==='main'||name.startsWith('wutrib/')||sources.has(name)||outside.has(name)||!/^[a-f0-9]{40}$/.test(sha))throw Error('INVALID_OUTSIDE_PIN:'+name);
+  if(heads.get(name)!==sha)throw Error('OUTSIDE_REF_DRIFT:'+name);
+  outside.set(name,sha);heads.delete(name);
+ }
+ return {heads,absent,outside};
+}

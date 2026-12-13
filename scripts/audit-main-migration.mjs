@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { validateMigrationManifest, parseTree, parseNameStatus, classifyCandidateRisk, detectMainMigrationCollisions, historicalMigrationSources, currentMigrationScope } from './lib/main-migration-core.mjs';
+import { validateMigrationManifest, parseTree, parseNameStatus, classifyCandidateRisk, detectMainMigrationCollisions, historicalMigrationSources, currentMigrationScope, reconcileMigrationExceptions } from './lib/main-migration-core.mjs';
 
 const manifestPath='registers/governance/main-migration-scope.v1.json';
 const reportPath=process.argv.includes('--output')
@@ -40,7 +40,8 @@ function remoteBranchRefs(){
 }
 const mainRef='refs/remotes/origin/main';
 const sourceRefsBefore=remoteBranchRefs();
-const currentScope=current?currentMigrationScope(JSON.parse(readFileSync(cohortPath,'utf8')),manifest):null;
+const cohort=current?JSON.parse(readFileSync(cohortPath,'utf8')):null;
+const currentScope=current?currentMigrationScope(cohort,manifest):null;
 const declared=currentScope?.branches??manifest.branches;
 const baselineMain=currentScope?.mainSha??manifest.main.observedSha;
 const scopedHeads=current?new Map([...sourceRefsBefore].filter(([name])=>!name.startsWith('wutrib/'))):sourceRefsBefore;
@@ -55,7 +56,13 @@ for(const [name,sha] of verifiedRetired){
   if(rev(sha+'^{commit}')!==sha)throw Error('RETIRED_SHA_UNAVAILABLE:'+name);
   git('merge-base','--is-ancestor',sha,mainSha);
 }
-const {retired,population,activeCount,historicalObserved:observedNames}=historicalMigrationSources(declared,scopedHeads,verifiedRetired);
+const exceptions=current?reconcileMigrationExceptions(cohort,declared,scopedHeads,verifiedRetired):{heads:scopedHeads,absent:new Map(),outside:new Map()};
+for(const [name,sha] of exceptions.absent){
+ if(rev(sha+'^{commit}')!==sha)throw Error('ABSENT_PIN_UNAVAILABLE:'+name);
+}
+const {retired,population,activeCount,historicalObserved:observedNames}=historicalMigrationSources(declared,exceptions.heads,new Map([...verifiedRetired,...exceptions.absent]));
+// The combined map is only for complete population accounting. Retirements remain receipt-specific.
+const actualRetired=new Map([...retired].filter(([name])=>verifiedRetired.has(name)));
 const mainFiles=tree(mainRef);
 const groups=[];
 const failures=[];
@@ -91,7 +98,7 @@ for(const src of sourceEntries){
   const currentStatus=!mergeBase?'no_common_ancestor':ahead===0?'behind':behind===0?'ahead':'diverged';
   if(src.status && currentStatus!==src.status)failures.push({branch:src.name,code:'DRIFTED_BRANCH_STATUS',previous:src.status,current:currentStatus});
   groups.push({
-    branch:src.name,sha:branchSha,category:src.category,sourceRefKind:retired.has(src.name)?'RETIRED_PINNED_SHA':'LIVE_REMOTE_REF',
+    branch:src.name,sha:branchSha,category:src.category,sourceRefKind:exceptions.absent.has(src.name)?'ABSENT_UNRETIRED_PINNED_SHA':actualRetired.has(src.name)?'RETIRED_PINNED_SHA':'LIVE_REMOTE_REF',
     ahead,behind,baseSha:mergeBase,status:currentStatus,
     filesTotal:branchFiles.size,
     changedPaths:paths.length,
@@ -125,10 +132,12 @@ const report={
   main:{sha:mainSha,expected:baselineMain,changedSinceSnapshot:mainSha!==baselineMain},
   branchPopulation:population,
   remoteBranchHeads:Object.fromEntries(sourceRefsBefore),
-  retiredHistoricalSources:Object.fromEntries(retired),
+  retiredHistoricalSources:Object.fromEntries(actualRetired),
+  absentUnretiredSources:Object.fromEntries(exceptions.absent),
+  pinnedOutsideCohort:Object.fromEntries(exceptions.outside),
   summary:{
     branchesExpected:declared.length,branchesObserved:observedNames.length,branchesInspected:groups.length,
-    activeRemoteBranchesObserved:activeCount,retiredHistoricalSourcesObserved:retired.size,
+    activeRemoteBranchesObserved:activeCount,retiredHistoricalSourcesObserved:actualRetired.size,absentUnretiredSourcesObserved:exceptions.absent.size,excludedPinnedOutsideObserved:exceptions.outside.size,
     sourceCoverageComplete:population.complete && groups.length===observedNames.length && failures.length===0,
     sourceFailures:failures.length,
     totalSourceChangePaths:totalPendingPaths+totalIdentical,

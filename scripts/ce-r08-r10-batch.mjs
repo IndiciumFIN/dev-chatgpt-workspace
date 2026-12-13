@@ -164,9 +164,13 @@ async function main(){
   }
  }
  requireOk(locations.length<=errors,"Lint accounting mismatch");
+ const historicalErrors=locations.filter(x=>/^(?:_quarantine|_archive|audit-evidence)\//.test(x.path));
+ const activeErrors=locations.filter(x=>!historicalErrors.includes(x));
+ const lintPartitions={active_tracked_errors:activeErrors.length,historical_evidence_errors:historicalErrors.length,unmapped_errors:errors-locations.length,historical_originals_modified:false,full_scan_retained:true};
+ requireOk(lintPartitions.active_tracked_errors+lintPartitions.historical_evidence_errors+lintPartitions.unmapped_errors===errors,"Lint partition mismatch");
  const report={protocol:"CE.R08.R10.BATCH.v1",baseline:BASE,r08:{state:r08.every(x=>x.current_assertion)?"STATIC_MATCH_HOLD_E2E":"HOLD_UI_INTEGRATION",checks:r08},
   r09:{state:collisions.length?"HOLD_NUMBER_COLLISIONS":replayResults.every(x=>x.state==="ISOLATED_REPLAY_OK_NOT_ADMITTED")?"ISOLATED_REPLAY_OK_HOLD_RELEASE":"HOLD_SQL_REPLAY",source_count:entries.length,ref_count:refs.size,collisions,pins:entries.map(e=>({number:e.number,source_sha:e.source_sha,path:e.path,blob:e.blob,candidate_path:e.candidate_path})),recovered_candidate_bytes_verified:entries.length,replay:replayResults},
-  r10:{state:errors?"HOLD_LINT_ERRORS":"LINT_NO_ERRORS",errors,warnings,error_rules:rules,tracked_active_error_locations:locations,unmapped_error_count:errors-locations.length,typecheck_and_build:"EXISTING_REQUIRED_CI_STEPS"},
+  r10:{state:errors?"HOLD_LINT_ERRORS":"LINT_NO_ERRORS",errors,warnings,error_rules:rules,lint_partitions:lintPartitions,tracked_active_error_locations:locations,unmapped_error_count:errors-locations.length,typecheck_and_build:"EXISTING_REQUIRED_CI_STEPS"},
   release:"HOLD",controls:{public_routes_written:false,remote_db_writes:false,source_content_published:false,merge:false,deploy:false}};
  console.log(JSON.stringify(report));
  if(process.argv.includes("--strict"))process.exitCode=2; // Release clearance is not established by this evidence-only command.

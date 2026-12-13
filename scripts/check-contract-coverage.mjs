@@ -23,6 +23,7 @@ import { loadToolContracts } from "./load-tool-contracts.mjs";
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, isAbsolute } from "node:path";
+import { verifySourceSnapshot } from "./verify-source-snapshot.mjs";
 
 const root = process.cwd();
 const read = (p) => (existsSync(join(root, p)) ? readFileSync(join(root, p), "utf8") : "");
@@ -296,7 +297,7 @@ check("CE-CONTRACTS:sem-orfao", orphans.length === 0,
     if (!/^[0-9a-f]{64}$/.test(sha) || sha === "0".repeat(64)) return false;
     const ref = f.integrity?.snapshot_ref;
     if (typeof ref !== "string" || ref.trim() === "") return false;
-    return existsSync(isAbsolute(ref) ? ref : join(root, ref));
+    return verifySourceSnapshot(root, ref, sha);
   };
   // fontes com evidencia pendente REGISTADA
   const pendentesRegistadas = new Set();
@@ -307,7 +308,7 @@ check("CE-CONTRACTS:sem-orfao", orphans.length === 0,
     }
   } catch { /* registo ausente: nada fica declarado como pendente registada */ }
   const semIntegridade = fontes.filter((f) => !shaReal(f));
-  const pendentesNaoRegistadas = semIntegridade.filter((f) => !pendentesRegistadas.has(f.canonical_id));
+
   const fonteIncompleta = fontes.filter(
     (f) => !f.jurisdiction || !f.rights || !f.locator?.pinpoint
         || (!shaReal(f) && !pendentesRegistadas.has(f.canonical_id)),
@@ -320,7 +321,7 @@ check("CE-CONTRACTS:sem-orfao", orphans.length === 0,
   // accept silencioso. A linha e impressa mesmo quando o portao passa.
   if (semIntegridade.length) {
     console.log(
-      `  EVIDENCIA PENDENTE registada (r86, releaseGate HOLD_HUMAN): ${semIntegridade.length} fonte(s) sem artefacto preservado — ` +
+      `  EVIDENCIA PENDENTE (verificar registo r86, releaseGate HOLD_HUMAN): ${semIntegridade.length} fonte(s) sem artefacto preservado — ` +
       `${semIntegridade.map((f) => f.canonical_id).join(", ")}. Pendencia registada NAO e integridade declarada e NAO e aprovacao; ` +
       `decisoes propostas em r86 (R86-CKO-SRC-EVIDENCE-STATE, R86-CKO-SRC-CITATION-SLOT).`
     );

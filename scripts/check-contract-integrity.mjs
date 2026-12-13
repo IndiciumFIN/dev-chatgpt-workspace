@@ -88,6 +88,7 @@ import { readFileSync, existsSync, statSync } from "node:fs";
 import { resolve, join, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
+import { verifySourceSnapshot } from "./verify-source-snapshot.mjs";
 
 const REPO_ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const DEFAULT_SOURCES = "contracts/entities/tool-sources.v1.json";
@@ -225,6 +226,9 @@ function validateShape(obj, schema, prefix = "") {
     }
     if (ps.type === "object" && value && typeof value === "object") {
       out.push(...validateShape(value, ps, `${p}.`));
+    }
+    if (Array.isArray(value) && Number.isInteger(ps.minItems) && value.length < ps.minItems) {
+      out.push({ rule: "R13.MIN_ITEMS", prop: p, msg: "array abaixo de minItems " + ps.minItems });
     }
     if (ps.type === "array" && Array.isArray(value) && ps.items) {
       for (let i = 0; i < value.length; i++) {
@@ -367,7 +371,9 @@ function main() {
             fail("R9.ARTEFACT_MISSING", where, `artefacto não existe no disco: ${ref}`);
           } else {
             const real = sha256Of(p);
-            if (real && real !== sha) {
+            if (real === null) {
+              fail("R9.ARTEFACT_UNREADABLE", where, "artefacto ilegível: " + ref);
+            } else if (real !== sha) {
               fail("R9.HASH_MISMATCH", where, `hash declarado ≠ hash recalculado do artefacto (${ref}): declarado ${sha.slice(0, 12)}…, recalculado ${real.slice(0, 12)}…`);
             }
           }
@@ -382,7 +388,7 @@ function main() {
     }
 
     // matriz estado × evidência
-    if (src.status === "SOURCE_QUALIFIED" && !SHA_RE.test(String(src.integrity?.sha256))) {
+    if (src.status === "SOURCE_QUALIFIED" && !verifySourceSnapshot(args.root, src.integrity?.snapshot_ref, src.integrity?.sha256)) {
       fail("R6.SOURCE_QUALIFIED_WITHOUT_ARTEFACT", where, "status SOURCE_QUALIFIED sem hash de artefacto preservado");
     }
   }

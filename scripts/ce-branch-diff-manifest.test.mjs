@@ -226,3 +226,22 @@ test("absent sha pin is inventoried without a remote ref; only the named outside
   assert.match(back.stderr,/absent-sha ref reappeared/);
  }finally{rmSync(out,{recursive:true,force:true});rmSync(f.root,{recursive:true,force:true})}
 });
+
+test("B15: only exact event ref is separated; unknown refs and moved SHA stay blocked",()=>{
+ const f=mkfixture();const out=mkdtempSync(join(tmpdir(),"ce-event-ref-"));
+ try{
+  git(f.root,"update-ref","refs/remotes/origin/main",f.main);
+  git(f.root,"update-ref","refs/remotes/origin/legacy",f.source);
+  git(f.root,"update-ref","refs/remotes/origin/topic",f.source);
+  const cohort=join(f.root,"scope.json");
+  writeFileSync(cohort,JSON.stringify({protocol:"CE.BRANCH.COHORT.v1",counts:{ce:1},main_sha:f.main,branches:[{name:"legacy",sha:f.source}]}));
+  const invoke=(sha)=>{rmSync(out,{recursive:true,force:true});mkdirSync(out,{mode:0o700});return spawnSync("python3",[script,"--repo",f.root,"--main","refs/remotes/origin/main","--cohort",cohort,"--out",out,"--strict-heads","--event-head-ref","topic","--event-head-sha",sha],{encoding:"utf8",timeout:30000});};
+  const ok=invoke(f.source);assert.equal(ok.status,0,ok.stderr);
+  const idx=JSON.parse(readFileSync(join(out,"index.json"),"utf8"));
+  assert.deepEqual(idx.event_execution_ref,{branch:"topic",sha:f.source,source_admitted:false});
+  assert.equal(idx.generated,1);assert.deepEqual(idx.cohort_new_remote_refs,[]);
+  git(f.root,"update-ref","refs/remotes/origin/unknown",f.source);
+  assert.equal(invoke(f.source).status,2);
+  assert.notEqual(invoke(f.main).status,0);
+ }finally{rmSync(out,{recursive:true,force:true});rmSync(f.root,{recursive:true,force:true});}
+});

@@ -215,6 +215,32 @@ def main():
             recovery_queues={k:len(v) for k,v in sorted(queues.items())},
             status="HOLD_SOURCE_MISMATCH" if mismatches else "METADATA_VERIFIED_HOLD_SEMANTIC_RIGHTS_CLINICAL_REVIEW",
             controls=dict(source_content_written=False,clinical_approval=False,semantic_approval=False,merge=False,deploy=False,production=False))
+        # Reconcile baseline queues against the actual integration checkout, without admitting content.
+        candidate_sha=git(repo,"rev-parse","HEAD^{commit}").stdout.decode().strip()
+        candidate=tree(repo,candidate_sha,False)
+        candidate_index=collections.defaultdict(list)
+        for path,key in candidate.items():
+            candidate_index[key].append(path)
+        readback=collections.Counter()
+        by_category={}
+        for category,items in sorted(queues.items()):
+            counts=collections.Counter()
+            for item in items:
+                state=classify(item["path"],item["blob"],item["mode"],candidate,candidate_index)
+                counts[state]+=1
+                readback[state]+=1
+            require(sum(counts.values())==len(items),"Candidate category accounting mismatch")
+            by_category[category]=dict(counts)
+        require(sum(readback.values())==sum(map(len,queues.values())),"Candidate readback coverage mismatch")
+        # Verify the explicit Career pack destinations, including mode, independently of alias classification.
+        pack=load(original/"career-recovery-pack-20261213.json")
+        pack_rows=pack["recovered"]+pack["schemas"]
+        require(len(pack_rows)==34 and len({r["destination"] for r in pack_rows})==34,"Career pack scope mismatch")
+        for item in pack_rows:
+            require(candidate.get(item["destination"])==(item["blob"],item["mode"]),"Career destination blob/mode mismatch")
+        report["candidate_tree_readback"]=dict(checkout_sha=candidate_sha,counts=dict(readback),by_category=by_category,
+            career_blob_mode_verified=len(pack_rows),scope="STRUCTURAL_ONLY_HOLD_NO_ADMISSION")
+        dump(stage/"candidate-tree-readback.json",report["candidate_tree_readback"])
         dump(stage/"report.json",report)
         dump(stage/"source-membership-mismatches.json",mismatches)
         require(not out.exists(),"Output appeared")

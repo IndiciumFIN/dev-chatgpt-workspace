@@ -134,6 +134,48 @@ def main():
         require(len(rows)==manifest["summary"]["unique"]==len({tuple(r[:3]) for r in rows}),"Duplicate or incomplete tuple inventory")
         sources=dict(manifest["sources"])
         require(len(sources)==manifest["summary"]["sourceCount"],"Duplicate source PR")
+        # Preserve the previously materialized snapshot; apply an explicitly pinned overlay only to live recovery queues.
+        overlay=load(original/"live-overlay-20261213-0342.json")
+        require(overlay["baseline"]==baseline_sha and overlay["source_count"]==len(sources),"Overlay scope mismatch")
+        require({x["pr"]:x["previous_head"] for x in overlay["sources"]}==sources,"Overlay previous source map mismatch")
+        live={x["pr"]:x["current_head"] for x in overlay["sources"]}
+        require(len(live)==len(sources) and set(live)==set(sources),"Overlay source coverage")
+        if args.main_ref:
+            for x in overlay["sources"]:
+                remote="refs/remotes/origin/"+x["branch"]
+                require(git(repo,"rev-parse",remote+"^{commit}").stdout.decode().strip()==x["current_head"],"Live source drift PR "+str(x["pr"]))
+        pr=overlay["changed_pr"]
+        require([n for n in sources if sources[n]!=live[n]]==[pr],"Unexpected overlay drift")
+        require(sources[pr]==overlay["old_head"] and live[pr]==overlay["current_head"],"Overlay pin mismatch")
+        prev_tree=tree(repo,sources[pr],args.fetch_missing)
+        live_tree=tree(repo,live[pr],args.fetch_missing)
+        changed={k for k in prev_tree.keys()|live_tree.keys() if prev_tree.get(k)!=live_tree.get(k)}
+        require(changed=={x["path"] for x in overlay["replacements"]},"Unexpected tree changes in overlay")
+        known={tuple(r[:3]) for r in rows}
+        for x in overlay["replacements"]:
+            path=x["path"]
+            old_key=(path,x["old_blob"],x["mode"])
+            new_key=(path,x["new_blob"],x["mode"])
+            require(prev_tree.get(path)==old_key[1:] and live_tree.get(path)==new_key[1:],"Overlay tree tuple mismatch")
+            found=[r for r in rows if tuple(r[:3])==old_key]
+            require(len(found)==1 and found[0][4]==[pr] and found[0][3]==["UNREVIEWED"],"Overlay membership mismatch")
+            require(new_key not in known and not any(r[1:3]==list(new_key[1:]) for r in rows),"Overlay would change dedup counts")
+            require(not any(r[1:3]==list(old_key[1:]) and tuple(r[:3])!=old_key for r in rows),"Overlay old blob shared")
+            found[0][1]=x["new_blob"]
+            known.remove(old_key)
+            known.add(new_key)
+        require(manifest["summary"]==overlay["expected_summary"],"Overlay summary mismatch")
+        sources=live
+        rows.sort(key=lambda r:tuple(r[:3]))
+        live_dir=stage/"live-overlay"
+        live_dir.mkdir()
+        shards=[]
+        for i,start in enumerate(range(0,len(rows),5000),1):
+            name=f"global-{i:02}.json"
+            part=rows[start:start+5000]
+            dump(live_dir/name,dict(baseline=baseline_sha,columns=manifest["columns"],rows=part))
+            shards.append(dict(name=name,count=len(part),sha256=hashlib.sha256((live_dir/name).read_bytes()).hexdigest()))
+        dump(live_dir/"global-manifest.json",dict(baseline=baseline_sha,protocol=overlay["protocol"],sources=overlay["sources"],summary=manifest["summary"],shards=shards,status=overlay["status"]))
         by_pr=collections.defaultdict(list)
         stats=collections.Counter()
         queues=collections.defaultdict(list)
@@ -168,7 +210,7 @@ def main():
             dump(stage/(category.lower()+".json"),dict(category=category,count=len(items),decision=HOLD,rows=items))
         require(sum(map(len,queues.values()))==stats["PATH_ABSENT_UNPRESERVED"]+stats["PATH_DIVERGENT_UNPRESERVED"],"Queue coverage failure")
         report=dict(protocol="CE.L02B.RECOVERY.BATCH.v1",baseline=baseline_sha,summary=manifest["summary"],structural_triage=dict(stats),
-            source_memberships_verified=verified,source_membership_mismatch_count=len(mismatches),source_ancestry=ancestry,
+            source_memberships_verified=verified,source_membership_mismatch_count=len(mismatches),source_ancestry=ancestry,live_overlay_applied=True,live_source_count=len(sources),
             no_common_ancestor_count=sum(r["merge_base"] is None for r in ancestry),
             recovery_queues={k:len(v) for k,v in sorted(queues.items())},
             status="HOLD_SOURCE_MISMATCH" if mismatches else "METADATA_VERIFIED_HOLD_SEMANTIC_RIGHTS_CLINICAL_REVIEW",

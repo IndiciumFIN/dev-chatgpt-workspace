@@ -90,7 +90,9 @@ async function main(){
  requireOk(r08.every(x=>originalValidator.includes('"'+x.id+'"')),"Original assertion removed");
  const manifest=JSON.parse(readFileSync("audit/ce-l02b-20261206/global-manifest.json","utf8"));
  const delta=JSON.parse(readFileSync("audit/ce-l02b-20261206/global-ref-revalidation-20261213.json","utf8"));
- const refs=new Set([BASE,...manifest.sources.map(([pr,sha])=>pr===246?delta.source_drift.current_head:sha)]);
+ const overlay=JSON.parse(readFileSync("audit/ce-l02b-20261206/live-overlay-20261213-0342.json","utf8"));
+ requireOk(overlay.baseline===BASE&&overlay.sources.length===manifest.sources.length&&overlay.sources.every(s=>manifest.sources.some(([pr,sha])=>pr===s.pr&&(pr===246?delta.source_drift.current_head:sha)===s.previous_head)),"Live source overlay mismatch");
+ const refs=new Set([BASE,...overlay.sources.map(s=>s.current_head)]);
  const collisions=[];
  for(const sha of refs){
   ensurePin(sha);
@@ -106,7 +108,10 @@ async function main(){
   const sql=bytes.toString("utf8");
   // In-memory PGlite only, no psql shell commands or external access features.
   requireOk(!/(?:^\s*\\|\bcopy\s+[^;]*\bprogram\b|\bdblink\b|\bpostgres_fdw\b|\bcreate\s+extension\b|\bcreate\s+function\b|\bcreate\s+procedure\b|\bdo\s+\$|\bpg_read_file\b|\bpg_write_file\b|\blo_export\b)/im.test(sql),"SQL outside isolated allowlist "+number);
-  return {number,sql,source_sha:sha,path,blob,candidate_path:"migrations/candidate/"+number+"_"+path.split("/").at(-1).slice(5)};
+  const candidate_path="migrations/candidate/"+number+"_"+path.split("/").at(-1).slice(5);
+  const candidate=readFileSync(candidate_path);
+  requireOk(candidate.equals(bytes),"Recovered candidate differs from source "+number);
+  return {number,sql,source_sha:sha,path,blob,candidate_path};
  });
  const replayResults=[await replay("CAREER",entries.slice(0,4)),await replay("I18N",entries.slice(4))];
  const lint=spawnSync(process.execPath,["node_modules/eslint/bin/eslint.js",".","--format","json"],{encoding:"utf8",maxBuffer:64*1024*1024});
@@ -115,9 +120,24 @@ async function main(){
  const rules={};
  for(const item of records)for(const m of item.messages??[]){if(m.severity===2){const id=m.ruleId??"fatal";rules[id]=(rules[id]??0)+1;}}
  const errors=records.reduce((sum,x)=>sum+x.errorCount,0),warnings=records.reduce((sum,x)=>sum+x.warningCount,0);
+ const tracked=new Set(git("ls-files","-z").toString().split("\0"));
+ const locations=[];
+ for(const entry of records){
+  const path=entry.filePath.startsWith(process.cwd()+"/")?entry.filePath.slice(process.cwd().length+1):"";
+  if(!tracked.has(path)||! /^(scripts|src)\//.test(path)||!/^[a-zA-Z0-9_./$@()[\]-]+$/.test(path))continue;
+  for(const issue of entry.messages??[]){
+   if(issue.severity!==2)continue;
+   const item={path,rule:issue.ruleId??"fatal",line:issue.line,column:issue.column,fixable:Boolean(issue.fix)};
+   if(issue.ruleId==="no-regex-spaces"&&issue.fix&&/^ \{[0-9]+\}$/.test(issue.fix.text)&&Array.isArray(issue.fix.range)){
+    item.safe_candidate={range:issue.fix.range,replacement:issue.fix.text};
+   }
+   locations.push(item);
+  }
+ }
+ requireOk(locations.length<=errors,"Lint accounting mismatch");
  const report={protocol:"CE.R08.R10.BATCH.v1",baseline:BASE,r08:{state:r08.every(x=>x.current_assertion)?"STATIC_MATCH_HOLD_E2E":"HOLD_UI_INTEGRATION",checks:r08},
-  r09:{state:collisions.length?"HOLD_NUMBER_COLLISIONS":replayResults.every(x=>x.state==="ISOLATED_REPLAY_OK_NOT_ADMITTED")?"ISOLATED_REPLAY_OK_HOLD_RELEASE":"HOLD_SQL_REPLAY",source_count:entries.length,ref_count:refs.size,collisions,pins:entries.map(({sql,...e})=>e),replay:replayResults},
-  r10:{state:errors?"HOLD_LINT_ERRORS":"LINT_NO_ERRORS",errors,warnings,error_rules:rules,typecheck_and_build:"EXISTING_REQUIRED_CI_STEPS"},
+  r09:{state:collisions.length?"HOLD_NUMBER_COLLISIONS":replayResults.every(x=>x.state==="ISOLATED_REPLAY_OK_NOT_ADMITTED")?"ISOLATED_REPLAY_OK_HOLD_RELEASE":"HOLD_SQL_REPLAY",source_count:entries.length,ref_count:refs.size,collisions,pins:entries.map(e=>({number:e.number,source_sha:e.source_sha,path:e.path,blob:e.blob,candidate_path:e.candidate_path})),recovered_candidate_bytes_verified:entries.length,replay:replayResults},
+  r10:{state:errors?"HOLD_LINT_ERRORS":"LINT_NO_ERRORS",errors,warnings,error_rules:rules,tracked_active_error_locations:locations,unmapped_error_count:errors-locations.length,typecheck_and_build:"EXISTING_REQUIRED_CI_STEPS"},
   release:"HOLD",controls:{public_routes_written:false,remote_db_writes:false,source_content_published:false,merge:false,deploy:false}};
  console.log(JSON.stringify(report));
  if(process.argv.includes("--strict"))process.exitCode=2; // Release clearance is not established by this evidence-only command.

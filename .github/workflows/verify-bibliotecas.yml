@@ -154,6 +154,7 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/ce-r08-r10-batch.mjs --fetch-missing
+          node scripts/ce-r07-r08-candidate-batch.mjs --fetch-missing
 
       - name: Observar ESLint completo por contagens sanitizadas (HOLD sem bypass de erro CLI)
         run: node scripts/ce-eslint-observation.mjs

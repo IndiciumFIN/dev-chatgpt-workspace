@@ -314,6 +314,39 @@ def main():
             unique_bytes=sum(x["size"] for x in verified_objects.values()),categories=category_receipts,
             source_content_exported=False,state="VERIFIED_OBJECTS_HOLD_SPECIALIST_REVIEW")
         dump(stage/"global-recovery-preflight.json",report["global_recovery_preflight"])
+        # Build an explicit admission ledger without granting approval by inference.
+        # A verified object is not necessarily safe or licensed for republication.
+        review_routes={
+            "HISTORICAL_EVIDENCE_REVIEW":["SECURITY","RIGHTS","HISTORICAL_PROVENANCE"],
+            "FUNCTIONAL_OR_RIGHTS_REVIEW":["SECURITY","RIGHTS","FUNCTIONAL"],
+            "CLINICAL_CANDIDATE_REVIEW":["SECURITY","RIGHTS","CLINICAL"],
+            "SECURITY_REVIEW":["INDEPENDENT_SECURITY","RIGHTS"],
+            "SQL_ISOLATED_REVIEW":["SECURITY","RIGHTS","ISOLATED_SQL","RLS"],
+            "CI_SUPPLY_CHAIN_REVIEW":["SECURITY","RIGHTS","SUPPLY_CHAIN"],
+            "GENERATED_OR_VENDOR_REVIEW":["SECURITY","RIGHTS","REPRODUCIBILITY"],
+        }
+        ledger=[]
+        seen=set()
+        for category,items in sorted(remaining.items()):
+            require(category in review_routes,"Missing specialist review route")
+            for item in items:
+                identity=(item["path"],item["blob"],item["mode"])
+                require(identity not in seen,"Duplicate recovery admission identity")
+                seen.add(identity)
+                key=hashlib.sha256(json.dumps(identity,ensure_ascii=True,separators=(",",":")).encode("ascii")).hexdigest()
+                ledger.append(dict(id=key,category=category,path=item["path"],blob=item["blob"],
+                    mode=item["mode"],source_prs=item["source_prs"],source_states=item["source_states"],
+                    source_pins=[dict(pr=pr,sha=sources[pr]) for pr in item["source_prs"]],
+                    required_reviews=review_routes[category],approvals=[],object_verified=True,
+                    content_sha256=verified_objects[item["blob"]]["sha256"],
+                    decision="HOLD_REVIEW_REQUIRED",publication_approved=False,materialized=False))
+        require(len(ledger)==len(all_items)==len({r["id"] for r in ledger}),"Admission ledger accounting mismatch")
+        require(all(not r["approvals"] and not r["publication_approved"] for r in ledger),"Unexpected approval")
+        report["recovery_admission_plan"]=dict(records=len(ledger),eligible=0,
+            awaiting_review=len(ledger),source_content_exported=False,state="HOLD_EXPLICIT_APPROVAL_REQUIRED")
+        dump(stage/"recovery-admission-ledger.json",dict(protocol="CE.L02B.ADMISSION.LEDGER.v1",
+            checkout_sha=candidate_sha,baseline=baseline_sha,summary=report["recovery_admission_plan"],rows=ledger))
+
         dump(stage/"candidate-tree-readback.json",report["candidate_tree_readback"])
         dump(stage/"report.json",report)
         dump(stage/"source-membership-mismatches.json",mismatches)

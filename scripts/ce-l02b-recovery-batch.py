@@ -344,6 +344,49 @@ def main():
         require(all(not r["approvals"] and not r["publication_approved"] for r in ledger),"Unexpected approval")
         report["recovery_admission_plan"]=dict(records=len(ledger),eligible=0,
             awaiting_review=len(ledger),source_content_exported=False,state="HOLD_EXPLICIT_APPROVAL_REQUIRED")
+        # Reuse the canonical eight-wave validator; preliminary findings never grant approval.
+        reuse=json.loads(subprocess.check_output(["node",str(repo/"scripts/ce-w2-5-p0-evidence-reuse.mjs")],cwd=repo))
+        require(reuse["state"]=="PRELIMINARY_STATIC_ONLY_NO_ADMISSION" and reuse["independent_approvals"]==0
+                and reuse["final_semantic_dispositions"]==0 and reuse["merge_authorized"] is False,"Unexpected review authority")
+        waves=("first","second","third","fourth","fifth","sixth","seventh","eighth")
+        evidence_index=collections.defaultdict(list)
+        registrations=0
+        for wave in waves:
+            doc_path="registers/governance/ce-w2-5-p0-"+wave+"wave-review-20261121.v1.json"
+            doc=load(repo/doc_path)
+            source_sha=doc["source_commit_sha"]
+            require(bool(SHA.fullmatch(source_sha)),"Invalid review source pin")
+            source_tree=tree(repo,source_sha,args.fetch_missing)
+            for entry in doc["records"]:
+                source_path=entry["path"]
+                blob=entry["source_blob_sha"]
+                actual=source_tree.get(source_path)
+                require(actual is not None and actual[0]==blob,"Review source tuple mismatch")
+                require((entry.get("status") or entry.get("approval_status"))=="HOLD_INDEPENDENT_REVIEW","Unexpected preliminary disposition")
+                reviewed_baseline=entry.get("historical_main_blob_sha") or entry.get("canonical_blob_sha")
+                evidence_index[(source_path,blob,actual[1])].append(dict(document=doc_path,source_sha=source_sha,
+                    reviewed_baseline_blob=reviewed_baseline,provisional_decision=entry["provisional_decision"]))
+                registrations+=1
+        require(registrations==reuse["direct_review_registrations"],"Preliminary registration coverage mismatch")
+        matches=[]
+        baseline_conflicts=0
+        for item in ledger:
+            key=(item["path"],item["blob"],item["mode"])
+            current_baseline=baseline.get(item["path"])
+            current_blob=current_baseline[0] if current_baseline else None
+            pins={p["sha"] for p in item["source_pins"]}
+            for evidence in evidence_index.get(key,[]):
+                if evidence["source_sha"] not in pins:
+                    continue
+                if evidence["reviewed_baseline_blob"]!=current_blob:
+                    baseline_conflicts+=1
+                    continue
+                matches.append(dict(candidate_id=item["id"],category=item["category"],**evidence,
+                    state="PRELIMINARY_ONLY_HOLD",approval_granted=False))
+        report["preliminary_review_reuse"]=dict(waves=len(waves),registrations=registrations,
+            matched_candidates=len({m["candidate_id"] for m in matches}),matched_evidence=len(matches),
+            baseline_conflicts=baseline_conflicts,approvals_granted=0)
+        dump(stage/"preliminary-review-reuse.json",dict(summary=report["preliminary_review_reuse"],rows=matches))
         dump(stage/"recovery-admission-ledger.json",dict(protocol="CE.L02B.ADMISSION.LEDGER.v1",
             checkout_sha=candidate_sha,baseline=baseline_sha,summary=report["recovery_admission_plan"],rows=ledger))
 

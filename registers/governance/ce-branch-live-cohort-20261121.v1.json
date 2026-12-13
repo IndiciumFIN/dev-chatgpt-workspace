@@ -12,7 +12,7 @@
   },
   "ref_exceptions": {
     "protocol": "CE.BRANCH.REF_EXCEPTION.v1",
-    "note": "2026-12-12: six absent unretired SHA pins retained; five additional live refs enrolled as pending evidence. Prior outside-cohort reasons preserved in absent pins. No retirement or promotion.",
+    "note": "2026-12-12: six absent unretired SHA pins retained; five additional live refs enrolled as pending evidence. Prior outside-cohort reasons preserved in absent pins. No retirement or promotion. 2026-12-13: two closeout probes identical to main pinned outside cohort; any SHA drift remains a blocking condition.",
     "absent_sha_pinned": [
       {
         "branch": "feat/projection-unica-f0-suite-real",
@@ -57,7 +57,18 @@
         "reason": "CANDIDATE_VALIDATOR_NOT_PROMOTED"
       }
     ],
-    "live_outside_cohort": []
+    "live_outside_cohort": [
+      {
+        "branch": "claude/closeout-probe-20261212",
+        "sha": "d60ab056c3b6b43952794032c5258effc0e7716b",
+        "reason": "MAIN_IDENTICAL_CLOSEOUT_PROBE_HOLD_NO_PROMOTION"
+      },
+      {
+        "branch": "closeout-probe-20261212",
+        "sha": "d60ab056c3b6b43952794032c5258effc0e7716b",
+        "reason": "MAIN_IDENTICAL_CLOSEOUT_PROBE_HOLD_NO_PROMOTION"
+      }
+    ]
   },
   "selection": "All remote GitHub heads except main and prefix wutrib/ on readback at main SHA; revalidate live refset before certification",
   "branches": [
@@ -4262,5 +4273,24 @@
       ]
     },
     "note": "Counts in historical retirement extension represent unretired sources, including absent pins, not actual remote refs. Candidate PR head may drift from snapshot; no promotion or retirement."
+  },
+  "inventory_reconciliation_20261213": {
+    "baseline_main_sha": "d60ab056c3b6b43952794032c5258effc0e7716b",
+    "observed_live_total": 34,
+    "observed_live_ce": 33,
+    "unchanged_cohort_count": 67,
+    "main_identical_probe_refs": [
+      {
+        "name": "claude/closeout-probe-20261212",
+        "sha": "d60ab056c3b6b43952794032c5258effc0e7716b"
+      },
+      {
+        "name": "closeout-probe-20261212",
+        "sha": "d60ab056c3b6b43952794032c5258effc0e7716b"
+      }
+    ],
+    "promotion": false,
+    "retirement": false,
+    "prior_failure_run": 49061130364
   }
 }

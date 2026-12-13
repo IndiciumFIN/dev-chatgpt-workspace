@@ -20,9 +20,7 @@ export function normalizeCanonicalJson(value, key = '') {
     return values;
   }
   if(value !== null && typeof value === 'object') {
-    const sorted={};
-    for(const k of Object.keys(value).sort()) sorted[k]=normalizeCanonicalJson(value[k], k);
-    return sorted;
+    return Object.fromEntries(Object.keys(value).sort().map(k=>[k,normalizeCanonicalJson(value[k],k)]));
   }
   return value;
 }
@@ -54,15 +52,22 @@ export function analyzeSemanticI18nCollisions(collisions, readBlob) {
       substantive.push({path:collision.path, reason:'NOT_ALLOWLISTED'});
       continue;
     }
-    const blobs=[...new Set(collision.sources.map(source=>source.blob))];
-    if(blobs.some(sha=>!/^[a-f0-9]{40,64}$/.test(sha??''))){
+    const deleted=collision.sources.filter(source=>source.status==='D'&&source.blob===null);
+    const surviving=collision.sources.filter(source=>!(source.status==='D'&&source.blob===null));
+    const blobs=[...new Set(surviving.map(source=>source.blob))];
+    if(!blobs.length||surviving.some(source=>source.status==='D')||blobs.some(sha=>!/^[a-f0-9]{40,64}$/.test(sha??''))){
       unableToVerify.push({path:collision.path,reason:'MISSING_BLOB'});
       continue;
     }
     try{
       const evidences=blobs.map(sha=>({blob:sha,...normalizedJsonEvidence(collision.path,readBlob(sha))}));
       const unique=new Set(evidences.map(x=>x.hash));
-      if(unique.size===1){
+      if(deleted.length){
+        // Equal retained variants do not cancel a competing deletion.
+        substantive.push({path:collision.path,reason:'DELETION_CONFLICT_HOLD',blobs,
+          deletedSources:deleted.map(x=>x.branch),survivingSemanticState:unique.size===1?'EQUIVALENT_SURVIVORS':'DIFFERENT_SURVIVORS',
+          deletionAuthorized:false});
+      }else if(unique.size===1){
         equivalent.push({
           path:collision.path,
           canonicalId:evidences[0].canonicalId,

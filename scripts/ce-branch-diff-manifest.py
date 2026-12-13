@@ -294,6 +294,8 @@ def main(argv: list[str] | None=None) -> int:
     ap.add_argument("--decisions-dir",type=Path,help="per-branch proposed decisions; never auto-approved")
     ap.add_argument("--strict-heads",action="store_true",help="exit 2 if snapshot moved or an expected branch is missing")
     ap.add_argument("--jobs",type=int,default=4,help="parallel read-only branch jobs, 1..8 (default 4)")
+    ap.add_argument("--event-head-ref",help="Same-repository PR execution branch, not a cohort source")
+    ap.add_argument("--event-head-sha",help="Immutable PR event head SHA")
     a=ap.parse_args(argv)
     os.umask(0o077)
     try:
@@ -345,6 +347,11 @@ def main(argv: list[str] | None=None) -> int:
         census_missing=[]
         census_extra=[]
         outside_drift=[]
+        event_execution_ref=None
+        if bool(a.event_head_ref)!=bool(a.event_head_sha):
+            raise ValueError("event head ref and SHA must be supplied together")
+        if a.event_head_ref and not rows:
+            raise ValueError("event head requires explicit cohort")
         if rows:
             live_lines=git(root,"for-each-ref","--format=%(refname:strip=3)","refs/remotes/"+a.remote).decode("utf-8").splitlines()
             live_ce={n for n in live_lines if n and n not in ("main","HEAD") and not n.startswith("wutrib/")}
@@ -368,6 +375,13 @@ def main(argv: list[str] | None=None) -> int:
             expected_live=set(rows)-set(retired)-set(absent)
             census_missing=sorted(expected_live-live_ce)
             census_extra=sorted(live_ce-expected_live-set(outside))
+            if a.event_head_ref:
+                name=a.event_head_ref
+                if not SHA.fullmatch(a.event_head_sha) or name not in live_ce or sha_commit(root,git_ref(name,a.remote))!=a.event_head_sha:
+                    raise ValueError("PR event head missing or SHA mismatch")
+                if name in census_extra:
+                    census_extra.remove(name)
+                    event_execution_ref={"branch":name,"sha":a.event_head_sha,"source_admitted":False}
             for name, source in sorted(outside.items()):
                 if name not in live_ce:
                     census_missing.append(name)
@@ -417,7 +431,7 @@ def main(argv: list[str] | None=None) -> int:
                "cohort_missing_remote_refs":census_missing,"cohort_new_remote_refs":census_extra,
                "cohort_absent_sha_pinned":sorted(absent),
                "cohort_live_outside_cohort":sorted(outside),
-               "cohort_outside_sha_drift":outside_drift,
+               "cohort_outside_sha_drift":outside_drift,"event_execution_ref":event_execution_ref,
                "retired_sources_by_sha":sorted(retired),
                "requested":len(selected),"generated":len(summaries),"incomplete":incomplete or len(summaries)!=len(selected),
                "total_union_path_instances":sum(x["coverage"]["union_paths"] for x in summaries),

@@ -45,6 +45,40 @@ def tree(repo, sha, fetch_missing):
             entries[path.decode("utf-8","surrogateescape")]=(blob,mode)
     return entries
 
+def verify_blob_bytes(repo, blobs):
+    """Read original Git objects in bounded chunks; emit only digests and sizes."""
+    result={}
+    with subprocess.Popen(["git","-C",str(repo),"cat-file","--batch"],
+                          stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL) as proc:
+        try:
+            for blob in sorted(set(blobs)):
+                require(bool(SHA.fullmatch(blob)),"Invalid blob pin")
+                proc.stdin.write((blob+"\n").encode("ascii"))
+                proc.stdin.flush()
+                header=proc.stdout.readline().decode("ascii").strip().split()
+                require(len(header)==3 and header[0]==blob and header[1]=="blob","Missing or invalid blob object")
+                size=int(header[2])
+                require(size>=0,"Invalid blob size")
+                git_hash=hashlib.sha1(("blob "+str(size)+"\0").encode("ascii"))
+                digest=hashlib.sha256()
+                left=size
+                while left:
+                    chunk=proc.stdout.read(min(left,1024*1024))
+                    require(bool(chunk),"Truncated blob object")
+                    git_hash.update(chunk)
+                    digest.update(chunk)
+                    left-=len(chunk)
+                require(proc.stdout.read(1)==b"\n","Invalid blob framing")
+                require(git_hash.hexdigest()==blob,"Git blob byte digest mismatch")
+                result[blob]=dict(size=size,sha256=digest.hexdigest())
+            proc.stdin.close()
+            require(proc.wait()==0,"Git batch read failed")
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait()
+    return result
+
 def archived(path):
     return path.startswith(("_archive/","_quarantine/"))
 
@@ -246,6 +280,18 @@ def main():
         require(sum(map(len,remaining.values()))==readback["PATH_ABSENT_UNPRESERVED"]+readback["PATH_DIVERGENT_UNPRESERVED"],"Remaining queue coverage mismatch")
         for category,items in sorted(remaining.items()):
             dump(stage/("remaining-"+category.lower()+".json"),dict(category=category,checkout_sha=candidate_sha,count=len(items),decision=HOLD,rows=items))
+        # Historical recovery preflight: no checkout of source files, content export or approval.
+        require(not mismatches,"Source membership mismatch before historical preflight")
+        historical=remaining.get("HISTORICAL_EVIDENCE_REVIEW",[])
+        checked=verify_blob_bytes(repo,[r["blob"] for r in historical])
+        historical_rows=[dict(r,byte_size=checked[r["blob"]]["size"],content_sha256=checked[r["blob"]]["sha256"],
+                              object_verified=True,publication_approved=False) for r in historical]
+        require(len(historical_rows)==len(historical),"Historical preflight coverage mismatch")
+        report["historical_recovery_preflight"]=dict(records=len(historical_rows),unique_blobs=len(checked),
+            unique_bytes=sum(r["size"] for r in checked.values()),source_content_exported=False,
+            state="VERIFIED_OBJECTS_HOLD_RIGHTS_SECURITY_REVIEW")
+        dump(stage/"historical-recovery-preflight.json",dict(checkout_sha=candidate_sha,
+            summary=report["historical_recovery_preflight"],rows=historical_rows))
         dump(stage/"candidate-tree-readback.json",report["candidate_tree_readback"])
         dump(stage/"report.json",report)
         dump(stage/"source-membership-mismatches.json",mismatches)

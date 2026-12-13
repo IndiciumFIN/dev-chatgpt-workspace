@@ -292,6 +292,28 @@ def main():
             state="VERIFIED_OBJECTS_HOLD_RIGHTS_SECURITY_REVIEW")
         dump(stage/"historical-recovery-preflight.json",dict(checkout_sha=candidate_sha,
             summary=report["historical_recovery_preflight"],rows=historical_rows))
+        # Verify every remaining category using one deduplicated object stream.
+        # Historical objects were checked above; reuse their digests.
+        all_items=[r for items in remaining.values() for r in items]
+        all_blobs={r["blob"] for r in all_items}
+        verified_objects=dict(checked)
+        verified_objects.update(verify_blob_bytes(repo,all_blobs-set(verified_objects)))
+        require(set(verified_objects)==all_blobs,"Residual object coverage mismatch")
+        category_receipts={}
+        for category,items in sorted(remaining.items()):
+            blobs={r["blob"] for r in items}
+            receipt_rows=[dict(r,byte_size=verified_objects[r["blob"]]["size"],
+                content_sha256=verified_objects[r["blob"]]["sha256"],
+                object_verified=True,publication_approved=False) for r in items]
+            category_receipts[category]=dict(records=len(items),unique_blobs=len(blobs),
+                unique_bytes=sum(verified_objects[b]["size"] for b in blobs))
+            dump(stage/("preflight-"+category.lower()+".json"),dict(checkout_sha=candidate_sha,
+                summary=category_receipts[category],decision=HOLD,rows=receipt_rows))
+        require(sum(x["records"] for x in category_receipts.values())==len(all_items),"Preflight category mismatch")
+        report["global_recovery_preflight"]=dict(records=len(all_items),unique_blobs=len(all_blobs),
+            unique_bytes=sum(x["size"] for x in verified_objects.values()),categories=category_receipts,
+            source_content_exported=False,state="VERIFIED_OBJECTS_HOLD_SPECIALIST_REVIEW")
+        dump(stage/"global-recovery-preflight.json",report["global_recovery_preflight"])
         dump(stage/"candidate-tree-readback.json",report["candidate_tree_readback"])
         dump(stage/"report.json",report)
         dump(stage/"source-membership-mismatches.json",mismatches)

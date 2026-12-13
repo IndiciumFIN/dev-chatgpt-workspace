@@ -51,34 +51,18 @@ export type IdentidadeContrato = {
 };
 
 /* ── source.schema.json ─────────────────────────────────────────────────── */
-/**
- * `source_type` — enum CANONICO do contrato `source` (contracts/cko-skeleton/
- * catalog/cko-data.json). Medido em 01/11/2026: os valores anteriores
- * (NORMATIVA/VALIDACAO/GUIA/PROTOCOLO/TECNICA/ARTIGO/MANUAL/PAGINA_OFICIAL)
- * nao pertencem a nenhum enum do catalogo CKO.
- */
 export type TipoFonte =
-  | "OFFICIAL_LAW"
-  | "REGULATOR"
-  | "STANDARD"
-  | "TERMINOLOGY"
-  | "PRIMARY_STUDY"
-  | "GUIDELINE"
-  | "TEXTBOOK"
-  | "DATASET_API"
-  | "SOFTWARE"
-  | "IMAGE"
-  | "INTERNAL_GOVERNED";
+  | "NORMATIVA"
+  | "VALIDACAO"
+  | "GUIA"
+  | "PROTOCOLO"
+  | "TECNICA"
+  | "ARTIGO"
+  | "MANUAL"
+  | "PAGINA_OFICIAL";
 
 export type FonteNormativa = IdentidadeContrato & {
   source_type: TipoFonte;
-  /**
-   * NOTA: o contrato canonico `source` tem `additionalProperties: false` —
-   * nao existe campo para a justificativa da classificacao. A razao pela qual
-   * cada fonte foi classificada pela natureza do documento vive no registo
-   * (docs/PLAN-PMOKERNEL-FINALIZATION-v0.1.0.md, §13.5), e nao dentro do
-   * contrato. Nao reintroduzir aqui um campo que o contrato nao admite.
-   */
   title: string;
   /** Quem assina: "Conselho Federal de Medicina (CFM)", "CAPES/MEC", "OMS/WHO". */
   authority: string;
@@ -88,19 +72,7 @@ export type FonteNormativa = IdentidadeContrato & {
   /** "BR" para a autoridade brasileira. E o eixo do produto. */
   jurisdiction: string;
   retrieved_at: string;
-  /**
-   * Integridade declarada: `sha256` = 64 hex (hash real do artefacto preservado)
-   * OU "NOT_AVAILABLE" — e nesse caso `reason` e `artifact_ref` tem de estar
-   * declarados. 64 zeros e um placeholder, nunca integridade. Hash atesta
-   * bytes, nao correccao; ausencia declarada e ausencia, nao integridade.
-   */
-  integrity: {
-    sha256: string;
-    snapshot_ref: string;
-    reason?: string;
-    artifact_ref?: string | null;
-    method?: string;
-  };
+  integrity: { sha256: string; snapshot_ref: string };
   effective_from?: string;
   effective_until?: string;
   license_ref?: string;
@@ -116,19 +88,10 @@ export type AuthorityBinding = IdentidadeContrato & {
   requirement_id: string;
   /** `source_ids` referencia `FonteNormativa.canonical_id`. */
   source_ids: string[];
-  /**
-   * `authority_class` — enum CANONICO do contrato `authority_binding`:
-   * REGULATORY | TECHNICAL_STANDARD | AUTHORITATIVE_TERMINOLOGY |
-   * CLINICAL_EVIDENCE | INTERNAL_NONCLINICAL.
-   */
+  /** "CLINICAL" | "REGULATORY" | "TECHNICAL" | "EDITORIAL" | "INTERNAL_CONFIG". */
   authority_class: string;
   validity: { from?: string; until?: string; jurisdiction?: string };
-  /**
-   * `decision` — enum CANONICO do contrato `authority_binding`:
-   * ALLOW | HOLD_HUMAN | REJECT | NOT_APPLICABLE_JUSTIFIED.
-   * (O `decision` do contrato `release_gate` — HOLD/REJECTED/APPROVED — e outro
-   * vocabulario e nao governa os bindings.)
-   */
+  /** "BOUND" | "HOLD" | "NOT_APPLICABLE_JUSTIFIED" | "PENDING". */
   decision: string;
   validator_ids?: string[];
   evidence_bundle_ids?: string[];

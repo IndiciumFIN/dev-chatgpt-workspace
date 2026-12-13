@@ -223,12 +223,15 @@ def main():
             candidate_index[key].append(path)
         readback=collections.Counter()
         by_category={}
+        remaining=collections.defaultdict(list)
         for category,items in sorted(queues.items()):
             counts=collections.Counter()
             for item in items:
                 state=classify(item["path"],item["blob"],item["mode"],candidate,candidate_index)
                 counts[state]+=1
                 readback[state]+=1
+                if state in ("PATH_ABSENT_UNPRESERVED","PATH_DIVERGENT_UNPRESERVED"):
+                    remaining[category].append(dict(item,candidate_status=state))
             require(sum(counts.values())==len(items),"Candidate category accounting mismatch")
             by_category[category]=dict(counts)
         require(sum(readback.values())==sum(map(len,queues.values())),"Candidate readback coverage mismatch")
@@ -240,6 +243,9 @@ def main():
             require(candidate.get(item["destination"])==(item["blob"],item["mode"]),"Career destination blob/mode mismatch")
         report["candidate_tree_readback"]=dict(checkout_sha=candidate_sha,counts=dict(readback),by_category=by_category,
             career_blob_mode_verified=len(pack_rows),scope="STRUCTURAL_ONLY_HOLD_NO_ADMISSION")
+        require(sum(map(len,remaining.values()))==readback["PATH_ABSENT_UNPRESERVED"]+readback["PATH_DIVERGENT_UNPRESERVED"],"Remaining queue coverage mismatch")
+        for category,items in sorted(remaining.items()):
+            dump(stage/("remaining-"+category.lower()+".json"),dict(category=category,checkout_sha=candidate_sha,count=len(items),decision=HOLD,rows=items))
         dump(stage/"candidate-tree-readback.json",report["candidate_tree_readback"])
         dump(stage/"report.json",report)
         dump(stage/"source-membership-mismatches.json",mismatches)

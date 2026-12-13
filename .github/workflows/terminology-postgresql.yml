@@ -42,6 +42,7 @@ jobs:
             migrations/candidate/0063_terminology_hardening.sql
             migrations/candidate/0064_terminology_idempotency.sql
             migrations/candidate/0065_terminology_integrity_and_audit.sql
+            migrations/candidate/0066_terminology_rls.sql
           )
           for round in 1 2; do
             echo "Migration round: $round"
@@ -100,5 +101,59 @@ jobs:
           $test$;
           ALTER TABLE terminology.concepts VALIDATE CONSTRAINT fk_concept_release;
           ALTER TABLE terminology.source_files VALIDATE CONSTRAINT fk_source_file_release;
+          ROLLBACK;
+          SQL
+      - name: Assert RLS reader visibility and deny unapproved roles
+        shell: bash
+        run: |
+          psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 <<'SQL'
+          BEGIN;
+          INSERT INTO terminology.sources (id,name,institution,primary_url,status) VALUES
+            ('rls-loaded','Loaded fixture','CI','https://example.invalid','loaded'),
+            ('rls-draft','Draft fixture','CI','https://example.invalid','identified');
+          INSERT INTO terminology.releases (source_id,version) VALUES ('rls-loaded','1'),('rls-draft','1');
+          INSERT INTO terminology.concepts (id,source_id,code,version,status) VALUES
+            ('rls-active','rls-loaded','A','1','active'),
+            ('rls-inactive','rls-loaded','B','1','inactive'),
+            ('rls-hidden','rls-draft','C','1','active');
+          INSERT INTO terminology.designations (concept_id,language,designation) VALUES
+            ('rls-active','pt','Visible'),('rls-inactive','pt','Inactive'),('rls-hidden','pt','Hidden');
+          SET LOCAL ROLE ce_terminology_reader;
+          DO $reader$
+          BEGIN
+            IF (SELECT count(*) FROM terminology.sources) <> 1 OR
+               (SELECT count(*) FROM terminology.releases) <> 1 OR
+               (SELECT count(*) FROM terminology.concepts) <> 1 OR
+               (SELECT count(*) FROM terminology.designations) <> 1 OR
+               NOT EXISTS (SELECT 1 FROM terminology.concepts WHERE id='rls-active') THEN
+              RAISE EXCEPTION 'reader visibility mismatch';
+            END IF;
+            BEGIN
+              UPDATE terminology.sources SET name='tampered';
+              RAISE EXCEPTION 'reader write accepted';
+            EXCEPTION WHEN insufficient_privilege THEN NULL;
+            END;
+            BEGIN
+              PERFORM 1 FROM terminology.audit_log;
+              RAISE EXCEPTION 'reader audit access accepted';
+            EXCEPTION WHEN insufficient_privilege THEN NULL;
+            END;
+          END;
+          $reader$;
+          RESET ROLE;
+          DO $roles$
+          DECLARE r text;
+          BEGIN
+            FOREACH r IN ARRAY ARRAY['ce_terminology_importer','ce_terminology_reviewer','ce_terminology_auditor']
+            LOOP
+              IF has_table_privilege(r,'terminology.sources','SELECT') OR
+                 has_table_privilege(r,'terminology.sources','INSERT') OR
+                 has_table_privilege(r,'terminology.audit_log','SELECT') OR
+                 has_table_privilege(r,'terminology.audit_log','UPDATE') THEN
+                RAISE EXCEPTION 'unapproved privilege for %',r;
+              END IF;
+            END LOOP;
+          END;
+          $roles$;
           ROLLBACK;
           SQL

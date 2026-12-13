@@ -13,6 +13,19 @@ test("BL-014 independent review: positive and fail-closed cases", () => {
     for (const r of [null,{...receipt,id:'wrong'},{...receipt,reviewerId:'maker'},{...receipt,reviewerId:''},{...receipt,reviewerId:'   '},{...receipt,workOrderVersion:2},{...receipt,contentHash:'b'.repeat(64)},{...receipt,decision:'REJECTED'},{...receipt,revokedAt:'2020-01-01'},{...receipt,expiresAt:'2000-01-01'},{...receipt,expiresAt:'invalid'}]) {
       assert.equal((await validateHumanReview(input,repo(r))).passed,false);
     }
+    for (const r of [{...receipt,reviewerId:'maker '},{...receipt,reviewerId:' checker'},{...receipt,authorId:'maker '},{...receipt,expiresAt:2099},{...receipt,expiresAt:{toString:()=>receipt.expiresAt}}]) {
+      assert.equal((await validateHumanReview(input,repo(r))).passed,false);
+    }
+    for (const request of [{...input,receiptId:'r1 '},{...input,workOrderId:' wo1'},{...input,expectedAuthorId:'maker '},{...input,expectedAuthorId:'other'}]) {
+      assert.equal((await validateHumanReview(request,repo(receipt))).passed,false);
+    }
+    const realNow = Date.now;
+    try {
+      const expiry = Date.parse(receipt.expiresAt);
+      Date.now = () => expiry - 1;
+      const expiringRepo = {...repo(receipt),hasReviewPermission:async()=>{Date.now=()=>expiry;return true;}};
+      assert.equal((await validateHumanReview(input,expiringRepo)).reason,'review-expired-during-verification');
+    } finally { Date.now=realNow; }
     assert.equal((await validateHumanReview(input,repo(receipt,false))).passed,false);
     assert.equal((await validateHumanReview(input,repo(receipt,'allowed'))).passed,false);
     assert.equal((await validateHumanReview({...input,receiptId:'   '},repo(receipt))).passed,false);

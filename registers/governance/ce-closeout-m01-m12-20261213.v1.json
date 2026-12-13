@@ -1,0 +1,90 @@
+{
+  "protocol": "CE.CLOSEOUT.M01-M12.v1",
+  "baseline": "56809f021ec53a90f053fe802702bb0161cca2cb",
+  "status": "PARTIAL_HOLD",
+  "observedCI": {
+    "sourceLineage": {
+      "run": 49092720919,
+      "errors": 167,
+      "holds": 149
+    },
+    "relational": {
+      "run": 49092720931,
+      "errors": 0,
+      "dictionaryGaps": 397
+    },
+    "route": {
+      "run": 49092720941,
+      "state": "HOLD"
+    }
+  },
+  "lots": [
+    [
+      "M01",
+      "PARTIAL",
+      "reject external snapshot paths and unqualified pending sources"
+    ],
+    [
+      "M02",
+      "HOLD",
+      "policy blob 894b25c7b83f80cfcd67630adaa802b567341b86; canonical authority record not admitted"
+    ],
+    [
+      "M03",
+      "HOLD",
+      "C1 generated blob pinned; deterministic regeneration and successor review required"
+    ],
+    [
+      "M04",
+      "HOLD",
+      "167 errors; individual lineage not reconciled"
+    ],
+    [
+      "M05",
+      "HOLD",
+      "397 dictionary gaps; no production DB claims"
+    ],
+    [
+      "M06",
+      "HOLD",
+      "route dispositions not independently reviewed"
+    ],
+    [
+      "M07",
+      "HOLD",
+      "five changed routes require review"
+    ],
+    [
+      "M08",
+      "PARTIAL",
+      "registry candidate remains fail-closed"
+    ],
+    [
+      "M09",
+      "HOLD",
+      "remote identity and permission evidence missing"
+    ],
+    [
+      "M10",
+      "PARTIAL",
+      "offline preflight with negative tests; external package shell not replaced"
+    ],
+    [
+      "M11",
+      "HOLD",
+      "CI pending and independent review absent"
+    ],
+    [
+      "M12",
+      "HOLD",
+      "no administrative mutation"
+    ]
+  ],
+  "authorization": {
+    "merge": false,
+    "issueClosure": false,
+    "branchDeletion": false,
+    "release": false,
+    "dbWrite": false
+  }
+}

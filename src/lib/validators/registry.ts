@@ -33,29 +33,14 @@ export function listRegisteredValidators(): string[] {
   return [...registry.keys()];
 }
 
-/** Example: schema validator that fails closed if no schema is provided. */
-registerValidator("schema_validator", async (input, { workOrderId }) => {
-  const payload = input as { schema?: object; data?: unknown };
-  if (!payload?.schema || payload.data === undefined) {
-    return {
-      id: "schema_validator",
-      passed: false,
-      evidenceRef: `evidence://schema/${workOrderId}/missing-input`,
-      runRef: `run://${workOrderId}/schema`,
-      reason: "schema-or-data-missing",
-    };
-  }
-  // Real implementation would use a JSON Schema or Zod validator.
-  // Here we only check presence for the candidate; replace with actual check.
-  const passed = typeof payload.data === "object" && payload.data !== null;
-  return {
-    id: "schema_validator",
-    passed,
-    evidenceRef: `evidence://schema/${workOrderId}/${passed ? "ok" : "fail"}`,
-    runRef: `run://${workOrderId}/schema`,
-    reason: passed ? undefined : "data-not-object",
-  };
-});
+/** Candidate: no caller-supplied schema constitutes a trusted canonical contract. */
+registerValidator("schema_validator", (_input, { workOrderId }) => ({
+  id: "schema_validator",
+  passed: false,
+  evidenceRef: `evidence://schema/${workOrderId}/not-admitted`,
+  runRef: `run://${workOrderId}/schema`,
+  reason: "trusted-schema-engine-not-configured",
+}));
 
 /** Placeholder for terminology validators (CID, LOINC, etc.).
  *  They must fail closed until a reviewed lookup source is wired.
@@ -80,15 +65,12 @@ for (const id of terminologyIds) {
   }));
 }
 
-/** Human review validator requires an independent human receipt. */
-registerValidator("human_review_validator", (input, { workOrderId }) => {
-  const receipt = input as { reviewerId?: string; evidenceRef?: string; approved?: boolean };
-  const passed = Boolean(receipt?.reviewerId && receipt.evidenceRef && receipt.approved === true);
-  return {
-    id: "human_review_validator",
-    passed,
-    evidenceRef: receipt.evidenceRef || `evidence://human/${workOrderId}/missing`,
-    runRef: `run://${workOrderId}/human`,
-    reason: passed ? undefined : "independent-human-receipt-required",
-  };
-});
+/** BL-014 is implemented separately. Until the server supplies a trusted receipt
+ * repository, no caller-provided approval or repository is accepted here. */
+registerValidator("human_review_validator", (_input, { workOrderId }) => ({
+  id: "human_review_validator",
+  passed: false,
+  evidenceRef: `evidence://human/${workOrderId}/not-admitted`,
+  runRef: `run://${workOrderId}/human`,
+  reason: "trusted-review-repository-not-configured",
+}));

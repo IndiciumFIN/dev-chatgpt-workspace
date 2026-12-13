@@ -18,7 +18,7 @@ check("claim-schema-ref",registry.ckoClaimSchemaRef==="contracts/cko-schemas/cla
 check("atom-count",registry.atoms?.length===19,String(registry.atoms?.length??0));
 
 const pg=new PGlite();await pg.waitReady;
-for(const p of ["migrations/0004_career_youth_candidate.sql","migrations/0005_career_editorial_content_candidate.sql","migrations/0006_career_atomization_candidate.sql"]) await pg.exec(read(p));
+for(const p of ["migrations/candidate/0068_career_youth_candidate.sql","migrations/candidate/0069_career_editorial_content_candidate.sql","migrations/candidate/0070_career_atomization_candidate.sql"]) await pg.exec(read(p));
 
 const count=async table=>Number((await pg.query(`select count(*)::int as n from ${table}`)).rows[0].n);
 check("fragments-19",await count("career_source_fragment_candidate")===19,String(await count("career_source_fragment_candidate")));

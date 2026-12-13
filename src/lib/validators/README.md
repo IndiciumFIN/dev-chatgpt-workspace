@@ -1,27 +1,9 @@
-# Validadores executados (item 3)
+# Validadores candidatos — fronteira fail-closed
 
-Este pacote propõe implementações reais para os validadores que hoje estão em `LEGACY_UNTRUSTED_VALIDATOR_IDS`.
+O registry não é uma autoridade de admissão. Todos os nove IDs permanecem candidatos e retornam `passed: false` até integração de dependências confiáveis. Os identificadores de diagnóstico não são recibos imutáveis de aprovação.
 
-## Princípios
+- Schema: requer resolução de contrato canônico versionado e engine JSON Schema compatível, com testes negativos.
+- Revisão humana: BL-014 existe em `human-review-validator.ts`; exige repositório confiável no servidor, nunca um repositório ou boolean fornecido pelo payload.
+- Terminologia: requer fontes revisadas e evidências verificáveis.
 
-- Nenhum validador retorna `true` incondicionalmente.
-- Cada execução gera `evidenceRef` e `runRef` imutáveis.
-- Terminologia (CID, LOINC, etc.) permanece **fail-closed** até que uma fonte de lookup revisada e homologada seja ligada.
-- `schema_validator` e `human_review_validator` já têm lógica mínima verificável.
-- Após revisão independente, os IDs que passarem podem ser movidos de `LEGACY_UNTRUSTED_VALIDATOR_IDS` para `EXECUTED_VALIDATOR_IDS` no `kernel-admit.ts`.
-
-## Como integrar (proposta)
-
-1. No ponto de admissão, chamar `getValidator(id)(input, { workOrderId })` em vez de confiar no boolean `passed` do banco.
-2. Persistir o `evidenceRef` gerado.
-3. Só admitir se o resultado do validador executado for `passed: true` **e** o receipt do `policy_bound_validator` estiver presente.
-
-## Testes mínimos
-
-Ver `registry.test.ts`.
-
-## Status
-
-- Implementação candidata (não promovida).
-- Requer revisão independente antes de qualquer mudança no Kernel canônico.
-- Não altera o serviço OPA nem o banco remoto.
+A allowlist de `kernel-admit.ts` não foi alterada. Não há autorização de publicação, alteração de banco ou promoção de IDs. Testes de fronteira executados pelo runner `scripts/validator-registry-boundary.test.mjs`. Pendências rastreadas em #277.

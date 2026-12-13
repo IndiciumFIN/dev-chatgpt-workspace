@@ -24,7 +24,7 @@ check("dossier-blocker",dossier.submission_blocker==="KERNEL_WORK_ORDER_MODEL_AD
 for(const p of dossier.candidate_validators??[])check("dossier-validator-exists",Boolean(p&&readFileSync(p,"utf8")),p);
 
 const pg=new PGlite();await pg.waitReady;
-for(const p of ["migrations/0004_career_youth_candidate.sql","migrations/0005_career_editorial_content_candidate.sql","migrations/0006_career_atomization_candidate.sql","migrations/0007_career_promotion_control_candidate.sql"])await pg.exec(read(p));
+for(const p of ["migrations/candidate/0068_career_youth_candidate.sql","migrations/candidate/0069_career_editorial_content_candidate.sql","migrations/candidate/0070_career_atomization_candidate.sql","migrations/candidate/0071_career_promotion_control_candidate.sql"])await pg.exec(read(p));
 
 const q=async(sql,params=[])=>await pg.query(sql,params);
 const count=async(table)=>Number((await q(`select count(*)::int as n from ${table}`)).rows[0].n);

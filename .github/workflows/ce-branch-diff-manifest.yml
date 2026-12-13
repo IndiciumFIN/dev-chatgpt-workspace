@@ -7,6 +7,9 @@ on:
     paths:
       - 'scripts/ce-branch-diff-manifest.py'
       - 'scripts/ce-branch-diff-manifest.test.mjs'
+      - 'scripts/ce-l02b-refresh-snapshot.py'
+      - 'scripts/ce-l02b-recovery-batch.py'
+      - 'audit/ce-l02b-20261206/**'
       - 'registers/governance/ce-branch-live-cohort-20261121.v1.json'
       - '.github/workflows/ce-branch-diff-manifest.yml'
   push:
@@ -14,6 +17,9 @@ on:
     paths:
       - 'scripts/ce-branch-diff-manifest.py'
       - 'scripts/ce-branch-diff-manifest.test.mjs'
+      - 'scripts/ce-l02b-refresh-snapshot.py'
+      - 'scripts/ce-l02b-recovery-batch.py'
+      - 'audit/ce-l02b-20261206/**'
       - 'registers/governance/ce-branch-live-cohort-20261121.v1.json'
       - '.github/workflows/ce-branch-diff-manifest.yml'
   schedule:
@@ -112,6 +118,14 @@ jobs:
           if idx['incomplete']:
               print('HOLD: head drift relative to historical cohort snapshot. Refresh evidence before closure.')
           PY
+      - name: R03-R07 — reconstruir inventário e filas de recuperação (somente metadados)
+        if: ${{ hashFiles('scripts/ce-l02b-recovery-batch.py') != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/ce-l02b-recovery-batch.py --repo . \
+            --main-ref refs/remotes/origin/main --fetch-missing \
+            --out "$RUNNER_TEMP/ce-branch-path-manifests/l02b-recovery"
       - name: Preservar evidências de metadados por sete dias (sem patches)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

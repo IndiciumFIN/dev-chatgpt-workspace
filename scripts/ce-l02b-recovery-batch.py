@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""R03-R07: reconstruct and verify pinned metadata, queue recovery; never admit source content."""
+import argparse
+import collections
+import hashlib
+import json
+import pathlib
+import re
+import subprocess
+import sys
+import tempfile
+
+SHA = re.compile(r"^[0-9a-f]{40}$")
+HOLD = "HOLD_REVIEW_NOT_ADMITTED"
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+def load(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+def dump(path, obj):
+    path.write_text(json.dumps(obj, ensure_ascii=True, separators=(",", ":"))+"\n", encoding="utf-8")
+
+def git(repo, *args, check=True):
+    result = subprocess.run(["git","-C",str(repo),*args], capture_output=True)
+    if check and result.returncode:
+        raise ValueError("git "+args[0]+" failed ("+str(result.returncode)+")")
+    return result
+
+def tree(repo, sha, fetch_missing):
+    require(bool(SHA.fullmatch(sha)), "Invalid pinned commit")
+    if git(repo,"cat-file","-e",sha+"^{commit}",check=False).returncode:
+        require(fetch_missing, "Pinned commit unavailable: "+sha)
+        git(repo,"fetch","--no-tags","origin",sha)
+    require(git(repo,"rev-parse",sha+"^{commit}").stdout.decode().strip()==sha,"Pin mismatch")
+    entries={}
+    for line in git(repo,"ls-tree","-r","-z",sha).stdout.split(b"\0"):
+        if not line:
+            continue
+        meta,path=line.split(b"\t",1)
+        mode,kind,blob=meta.decode("ascii").split()
+        if kind=="blob":
+            entries[path.decode("utf-8","surrogateescape")]=(blob,mode)
+    return entries
+
+def archived(path):
+    return path.startswith(("_archive/","_quarantine/"))
+
+def classify(path, blob, mode, baseline, by_blob):
+    key=(blob,mode)
+    if baseline.get(path)==key:
+        return "EXACT_BASELINE"
+    alternate=by_blob.get(key,())
+    if any(not archived(p) for p in alternate):
+        return "CONTENT_OTHER_ACTIVE_PATH"
+    if alternate:
+        return "CONTENT_ARCHIVE_OR_QUARANTINE"
+    return "PATH_DIVERGENT_UNPRESERVED" if path in baseline else "PATH_ABSENT_UNPRESERVED"
+
+def route(path, mode):
+    p=path.lower()
+    parts=p.split("/")
+    name=parts[-1]
+    if mode not in ("100644","100755") or name.startswith(".env") or any(x in p for x in ("secret","credential","private-key","security","auth","privacy")):
+        return "SECURITY_REVIEW"
+    if p.startswith(".github/") or "/.github/" in p or name in ("package.json","package-lock.json","pnpm-lock.yaml","yarn.lock"):
+        return "CI_SUPPLY_CHAIN_REVIEW"
+    if name.endswith(".sql") or "migration" in p or "supabase" in parts:
+        return "SQL_ISOLATED_REVIEW"
+    if any(x in p for x in ("clinical","clinica","clínica","calculator","calculadora","braden","glasgow","apgar","insulin","heparin","nanda","dosage","medication","medicamento","meem","aldrete","silverman","news2","gotejamento","sofa","morse","ckp/","protocol")):
+        return "CLINICAL_CANDIDATE_REVIEW"
+    if any(x in parts for x in ("node_modules","dist","build",".next","coverage","vendor")):
+        return "GENERATED_OR_VENDOR_REVIEW"
+    if archived(path) or p.startswith(("audit/","audit-evidence/","intake/")):
+        return "HISTORICAL_EVIDENCE_REVIEW"
+    return "FUNCTIONAL_OR_RIGHTS_REVIEW"
+
+def self_test():
+    a=("a"*40,"100644")
+    b=("b"*40,"100644")
+    baseline={"src/a":a,"_archive/b":b,"src/old":b}
+    index={a:["src/a"],b:["_archive/b","src/old"]}
+    require(classify("src/a",*a,baseline,index)=="EXACT_BASELINE","exact")
+    require(classify("src/b",*b,baseline,index)=="CONTENT_OTHER_ACTIVE_PATH","alias")
+    require(classify("src/b",*b,{"_archive/b":b},{b:["_archive/b"]})=="CONTENT_ARCHIVE_OR_QUARANTINE","archive")
+    require(classify("src/a","c"*40,"100644",baseline,index)=="PATH_DIVERGENT_UNPRESERVED","divergent")
+    require(classify("src/new","c"*40,"100644",baseline,index)=="PATH_ABSENT_UNPRESERVED","absent")
+    require(classify("src/a",a[0],"100755",baseline,index)=="PATH_DIVERGENT_UNPRESERVED","mode")
+    require(route("src/clinical/glasgow.ts","100644")=="CLINICAL_CANDIDATE_REVIEW","clinical")
+    require(route("supabase/migrations/001.sql","100644")=="SQL_ISOLATED_REVIEW","sql")
+    require(route(".env","100644")=="SECURITY_REVIEW","secret")
+    require(route("link","120000")=="SECURITY_REVIEW","symlink")
+    require(route(".github/workflows/test.yml","100644")=="CI_SUPPLY_CHAIN_REVIEW","ci")
+    require(route("_archive/docs/a.md","100644")=="HISTORICAL_EVIDENCE_REVIEW","archive route")
+
+def main():
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--repo",type=pathlib.Path,default=pathlib.Path.cwd())
+    ap.add_argument("--out",type=pathlib.Path,required=True)
+    ap.add_argument("--fetch-missing",action="store_true")
+    ap.add_argument("--main-ref",default=None,help="Optional live main ref; mismatch fails closed")
+    args=ap.parse_args()
+    self_test()
+    repo=args.repo.resolve()
+    out=args.out.resolve()
+    require(out!=repo and repo not in out.parents,"Output must be outside checkout")
+    require(not out.exists(),"Output already exists")
+    original=repo/"audit/ce-l02b-20261206"
+    evidence=load(original/"refresh-readback-20261213.json")
+    out.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".ce-recovery-",dir=out.parent) as tmp:
+        stage=pathlib.Path(tmp)/"batch"
+        stage.mkdir()
+        snapshot=stage/"snapshot"
+        subprocess.run([sys.executable,str(repo/"scripts/ce-l02b-refresh-snapshot.py"),"--repo",str(repo),"--out",str(snapshot)],check=True)
+        manifest=load(snapshot/"global-manifest.json")
+        baseline_sha=manifest["baseline"]
+        require(baseline_sha==evidence["baseline"],"Baseline evidence mismatch")
+        if args.main_ref:
+            require(git(repo,"rev-parse",args.main_ref+"^{commit}").stdout.decode().strip()==baseline_sha,"Live main drift; rebuild inventory first")
+        baseline=tree(repo,baseline_sha,args.fetch_missing)
+        index=collections.defaultdict(list)
+        for path,key in baseline.items():
+            index[key].append(path)
+        rows=[]
+        for shard in manifest["shards"]:
+            file=snapshot/shard["name"]
+            require(hashlib.sha256(file.read_bytes()).hexdigest()==shard["sha256"],"Shard checksum mismatch")
+            part=load(file)
+            require(part["baseline"]==baseline_sha and len(part["rows"])==shard["count"],"Shard count/baseline mismatch")
+            rows.extend(part["rows"])
+        require(len(rows)==manifest["summary"]["unique"]==len({tuple(r[:3]) for r in rows}),"Duplicate or incomplete tuple inventory")
+        sources=dict(manifest["sources"])
+        require(len(sources)==manifest["summary"]["sourceCount"],"Duplicate source PR")
+        by_pr=collections.defaultdict(list)
+        stats=collections.Counter()
+        queues=collections.defaultdict(list)
+        for path,blob,mode,states,prs in rows:
+            require(bool(SHA.fullmatch(blob)) and bool(prs) and all(pr in sources for pr in prs),"Invalid source membership")
+            status=classify(path,blob,mode,baseline,index)
+            stats[status]+=1
+            for pr in prs:
+                by_pr[pr].append((path,blob,mode))
+            if status in ("PATH_ABSENT_UNPRESERVED","PATH_DIVERGENT_UNPRESERVED"):
+                category=route(path,mode)
+                queues[category].append(dict(path=path,blob=blob,mode=mode,source_states=states,source_prs=prs,structural_status=status,decision=HOLD,admitted=False))
+        require(dict(stats)==evidence["structural_triage"],"Structural triage differs from previous independent readback")
+        ancestry=[]
+        verified=0
+        mismatches=[]
+        for pr,sha in sorted(sources.items()):
+            entries=tree(repo,sha,args.fetch_missing)
+            for path,blob,mode in by_pr[pr]:
+                if entries.get(path)!=(blob,mode):
+                    mismatches.append(dict(pr=pr,path=path,expected=[blob,mode],observed=entries.get(path)))
+                else:
+                    verified+=1
+            common=git(repo,"merge-base",baseline_sha,sha,check=False)
+            require(common.returncode in (0,1),"Merge base command failed")
+            forward=git(repo,"merge-base","--is-ancestor",baseline_sha,sha,check=False)
+            reverse=git(repo,"merge-base","--is-ancestor",sha,baseline_sha,check=False)
+            require(forward.returncode in (0,1) and reverse.returncode in (0,1),"Ancestry command failed")
+            ancestry.append(dict(pr=pr,source_sha=sha,merge_base=common.stdout.decode().strip() or None,baseline_is_ancestor=forward.returncode==0,source_is_ancestor=reverse.returncode==0))
+        require(verified+len(mismatches)==sum(map(len,by_pr.values())),"Membership accounting failure")
+        for category,items in sorted(queues.items()):
+            dump(stage/(category.lower()+".json"),dict(category=category,count=len(items),decision=HOLD,rows=items))
+        require(sum(map(len,queues.values()))==stats["PATH_ABSENT_UNPRESERVED"]+stats["PATH_DIVERGENT_UNPRESERVED"],"Queue coverage failure")
+        report=dict(protocol="CE.L02B.RECOVERY.BATCH.v1",baseline=baseline_sha,summary=manifest["summary"],structural_triage=dict(stats),
+            source_memberships_verified=verified,source_membership_mismatch_count=len(mismatches),source_ancestry=ancestry,
+            no_common_ancestor_count=sum(r["merge_base"] is None for r in ancestry),
+            recovery_queues={k:len(v) for k,v in sorted(queues.items())},
+            status="HOLD_SOURCE_MISMATCH" if mismatches else "METADATA_VERIFIED_HOLD_SEMANTIC_RIGHTS_CLINICAL_REVIEW",
+            controls=dict(source_content_written=False,clinical_approval=False,semantic_approval=False,merge=False,deploy=False,production=False))
+        dump(stage/"report.json",report)
+        dump(stage/"source-membership-mismatches.json",mismatches)
+        require(not out.exists(),"Output appeared")
+        stage.rename(out)
+    print(json.dumps({k:v for k,v in report.items() if k!="source_ancestry"},ensure_ascii=True))
+    return 1 if mismatches else 0
+
+if __name__=="__main__":
+    raise SystemExit(main())

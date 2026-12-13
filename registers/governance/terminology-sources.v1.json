@@ -1,0 +1,156 @@
+{
+  "protocol": "CE.TERMINOLOGY.SOURCES.v1",
+  "generated_at": "2026-12-05T21:47:00Z",
+  "main_sha_reference": "2d756a435b94bcea0ec28527937001efd4c671b5",
+  "status": "IDENTIFIED_NOT_LOADED",
+  "validation_date": "2026-12-05",
+  "note": "Manifesto de fontes oficiais identificadas e URLs validadas. Nenhum arquivo foi baixado, nenhuma licença aceita, nenhuma carga no banco realizada.",
+  "sources": [
+    {
+      "id": "cid10",
+      "name": "CID-10",
+      "institution": "OMS / DATASUS (Ministério da Saúde)",
+      "primary_url": "https://www.who.int/standards/classifications/classification-of-diseases",
+      "national_url": "http://www2.datasus.gov.br/DATASUS/index.php?area=060203",
+      "format": ["CSV", "DBF", "API"],
+      "license": "Public domain / national reuse (verify exact terms)",
+      "license_notes": "DATASUS publishes for national use. Confirm exact redistribution terms before commercial embedding.",
+      "recommended_table": "terminology.icd10_codes",
+      "status": "identified",
+      "url_validated": true,
+      "priority": "P0"
+    },
+    {
+      "id": "cid11",
+      "name": "CID-11 / ICD-11",
+      "institution": "OMS",
+      "primary_url": "https://icd.who.int",
+      "api_url": "https://id.who.int",
+      "api_docs": "https://icd.who.int/docs/icd-api/APIDoc-Version2/",
+      "format": ["REST API", "download"],
+      "license": "CC BY-ND 3.0 IGO",
+      "license_notes": "Attribution required. No derivatives. OAuth2 client credentials required for API.",
+      "recommended_table": "terminology.icd11_codes",
+      "status": "identified",
+      "url_validated": true,
+      "priority": "P0"
+    },
+    {
+      "id": "loinc",
+      "name": "LOINC",
+      "institution": "Regenstrief Institute",
+      "primary_url": "https://loinc.org",
+      "download_url": "https://loinc.org/downloads",
+      "license_url": "https://loinc.org/license",
+      "format": ["CSV", "FHIR"],
+      "license": "LOINC License (free commercial + non-commercial with attribution)",
+      "license_notes": "Registration required for download. Attribution mandatory. Do not alter content. Validated 2026-12-05.",
+      "recommended_table": "terminology.loinc_codes",
+      "status": "identified",
+      "url_validated": true,
+      "priority": "P0"
+    },
+    {
+      "id": "mesh",
+      "name": "MeSH",
+      "institution": "National Library of Medicine (NLM/NIH)",
+      "primary_url": "https://www.nlm.nih.gov/mesh/",
+      "download_url": "https://www.nlm.nih.gov/databases/download/mesh.html",
+      "rdf_url": "https://id.nlm.nih.gov/",
+      "format": ["XML", "RDF", "ASCII"],
+      "license": "NLM terms (public use with attribution)",
+      "license_notes": "Prefer RDF for Knowledge Graph. Download page and FTP guide confirmed.",
+      "recommended_table": "terminology.mesh_descriptors",
+      "status": "identified",
+      "url_validated": true,
+      "priority": "P0"
+    },
+    {
+      "id": "cvx",
+      "name": "CVX",
+      "institution": "CDC",
+      "primary_url": "https://www.cdc.gov/vaccines/programs/iis/code-sets.html",
+      "format": ["Excel", "TXT", "XML"],
+      "license": "Public domain (US government work)",
+      "license_notes": "Map to Brazilian immunization protocols (RNDS) before clinical use.",
+      "recommended_table": "terminology.cvx_codes",
+      "status": "identified",
+      "url_validated": true,
+      "priority": "P0"
+    },
+    {
+      "id": "ncm",
+      "name": "NCM",
+      "institution": "Receita Federal / Siscomex",
+      "primary_url": "https://portalunico.siscomex.gov.br",
+      "api_url": "https://portalunico.siscomex.gov.br/classif/api/publico/nomenclatura/download/json",
+      "format": ["JSON", "XLSX"],
+      "license": "Public (official government data)",
+      "license_notes": "Public JSON endpoint returns 200 with Codigo, Descricao, Data_Inicio, Data_Fim. Validated 2026-12-05.",
+      "recommended_table": "terminology.ncm_codes",
+      "status": "identified",
+      "url_validated": true,
+      "priority": "P0"
+    },
+    {
+      "id": "catmat",
+      "name": "CATMAT",
+      "institution": "Ministério da Gestão / Compras.gov.br",
+      "primary_url": "https://www.gov.br/compras/pt-br",
+      "api_base": "https://dadosabertos.compras.gov.br",
+      "example_endpoint": "https://dadosabertos.compras.gov.br/modulo-material/4_consultarItemMaterial",
+      "format": ["REST API", "JSON"],
+      "license": "Open government data",
+      "license_notes": "Open data portal referenced. Confirm rate limits.",
+      "recommended_table": "terminology.catmat_codes",
+      "status": "identified",
+      "url_validated": true,
+      "priority": "P0"
+    }
+  ],
+  "complementary_brazilian": [
+    {
+      "id": "rnds_immunobiologics",
+      "name": "RNDS — código de imunobiológicos",
+      "institution": "Ministério da Saúde / RNDS",
+      "url": "https://fhir.saude.gov.br",
+      "status": "identified"
+    },
+    {
+      "id": "decs",
+      "name": "DeCS — Descritores em Ciências da Saúde",
+      "institution": "BIREME/OPAS",
+      "url": "https://decs.bvsalud.org",
+      "status": "identified"
+    },
+    {
+      "id": "fhir_ms_terminologies",
+      "name": "Terminologias nacionais FHIR",
+      "institution": "Ministério da Saúde",
+      "url": "https://fhir.saude.gov.br",
+      "status": "identified"
+    }
+  ],
+  "governance_tables_proposed": [
+    "terminology.sources",
+    "terminology.releases",
+    "terminology.licenses",
+    "terminology.source_files",
+    "terminology.import_runs",
+    "terminology.concepts",
+    "terminology.designations",
+    "terminology.relationships",
+    "terminology.mappings",
+    "terminology.validation_rules",
+    "terminology.validation_runs",
+    "terminology.validation_evidence",
+    "terminology.approvals",
+    "terminology.audit_log"
+  ],
+  "next_required_actions": [
+    "Record exact license text and acceptance date for each source",
+    "Preserve original files with SHA-256 before any transformation",
+    "Implement fail-closed connectors that emit evidenceRef + runRef",
+    "Do not promote any ID into EXECUTED_VALIDATOR_IDS until independent review"
+  ]
+}

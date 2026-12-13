@@ -54,6 +54,12 @@ test('DB admissions check human review, policy and full validator bindings',()=>
   'invalid_validator_count > 0',
  ])assert.ok(sql.includes(required),required);
 });
+test('the data-pack copy of kernel admission matches the tested policy',()=>{
+ const copy=readFileSync('src/data/contracts/cko-governance/opa/kernel_admission.rego','utf8');
+ const copyTest=readFileSync('src/data/contracts/cko-governance/opa/kernel_admission_test.rego','utf8');
+ assert.equal(copy, rego);
+ assert.equal(copyTest, readFileSync('contracts/cko-governance/opa/kernel_admission_test.rego','utf8'));
+});
 test('OPA defaults deny and agent preflight cannot execute or escalate',()=>{
  assert.match(rego,/default allow := false/);
  assert.match(rego,/input\.execution\.requested == false/);

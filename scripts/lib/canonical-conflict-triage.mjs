@@ -1,3 +1,9 @@
+import {readFileSync as readDelta} from 'node:fs';
+const WAVE10=JSON.parse(readDelta(new URL('../../audit/ce-l02b-20261206/wo-candidates-wave10-20261213.json',import.meta.url),'utf8'));
+if(WAVE10.protocol!=='CE.PMO.CONFLICT.DELTA.v1'||WAVE10.release!=='HOLD_HUMAN'||Object.keys(WAVE10.mappings).length!==4)throw Error('INVALID_WAVE10_SCOPE');
+import {readFileSync} from 'node:fs';
+const WAVE9=JSON.parse(readFileSync(new URL('../../audit/ce-l02b-20261206/wo-candidates-wave9-20261213.json',import.meta.url),'utf8'));
+if(WAVE9.protocol!=='CE.PMO.CONFLICT.CANDIDATES.v1'||WAVE9.release!=='HOLD_HUMAN'||Object.keys(WAVE9.mappings).length!==119)throw Error('INVALID_WAVE9_SCOPE');
 /** PMO pre-triage only: not an OPA decision, no promotion authority. */
 export const CANONICAL_SOURCE_CANDIDATES={
   'src/components/site/shell.tsx':{
@@ -89,7 +95,15 @@ export function triageCanonicalConflict(path,{equivalent=false}={}){
     const proposal=observedCandidates[path];
     if(proposal){wo=proposal.wo;priority=proposal.priority;domain=proposal.domain;}
   }
-  const candidate=CANONICAL_SOURCE_CANDIDATES[path]??null;
+  if(!wo&&Object.hasOwn(WAVE9.mappings,path)){
+    const proposed=WAVE9.mappings[path];
+    wo=proposed.wo;priority=proposed.priority;domain=proposed.domain;
+  }
+  if(!wo&&Object.hasOwn(WAVE10.mappings,path)){
+    const proposed=WAVE10.mappings[path];
+    wo=proposed.wo;priority=proposed.priority;domain=proposed.domain;
+  }
+  const candidate=Object.hasOwn(CANONICAL_SOURCE_CANDIDATES,path)?CANONICAL_SOURCE_CANDIDATES[path]:null;
   return {
     path,domain,priority,
     proposedWo:wo,

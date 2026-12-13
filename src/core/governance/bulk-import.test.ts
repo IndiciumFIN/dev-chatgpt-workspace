@@ -20,7 +20,7 @@ describe('governed import preflight — no persistence',()=>{
  });
  it('parses JSON array of flat records',()=>{
   const parsed=parseBulkImport('x.json',JSON.stringify([{policy_id:'P-1',active:false,rule_json:{deny:true}}]));
-  assert.equal(parsed.rows[0].cells[parsed.headers.indexOf('rule_json')],'{\"deny\":true}');
+  assert.equal(parsed.rows[0].cells[parsed.headers.indexOf('rule_json')],'{"deny":true}');
  });
  it('rejects exotic file types, ambiguous headers and broken quotes',()=>{
   assert.throws(()=>parseBulkImport('x.xlsx','sheet data'),/Somente CSV/);

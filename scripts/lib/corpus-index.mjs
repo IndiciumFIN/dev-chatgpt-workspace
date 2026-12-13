@@ -6,7 +6,7 @@ const ACCEPTED_SOURCE='https://www.calculadorasdeenfermagem.com.br/';
 
 export function classifySourceKind(documentPath) {
   const p=String(documentPath||'').toLowerCase();
-  if(/(?:^|\/)(?:backups?[-_\/]|backup)/.test(p))return 'BACKUP_QUARANTINE';
+  if(/(?:^|\/)(?:backups?[-_/]|backup)/.test(p))return 'BACKUP_QUARANTINE';
   if(p.includes('template') || p.endsWith('.template.html'))return 'TEMPLATE_QUARANTINE';
   if(p.includes('menu-global.html') || p==='header.html' || p==='footer.html')return 'SHARED_FRAGMENT_HOLD';
   if(p.startsWith('automacoes/') || p.startsWith('automation/'))return 'AUTOMATION_HOLD';

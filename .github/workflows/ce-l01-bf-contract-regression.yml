@@ -1,0 +1,23 @@
+name: CE L01 isolated historical contract regression (no deploy)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'audit/ce-l01-bf-contract-regression-20261206.json'
+      - 'scripts/ce-l01-bf-contract-regression.mjs'
+      - '.github/workflows/ce-l01-bf-contract-regression.yml'
+permissions:
+  contents: read
+jobs:
+  isolated-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: '24'}
+      - run: node scripts/ce-l01-bf-contract-regression.mjs
+      - name: Report disposable checkout changes
+        if: always()
+        run: git status --short

@@ -5,6 +5,8 @@ import {matchesPinnedTextBlob} from "./ce-w2-5-git-text-sha.mjs";
 import {loadActionQueue} from "./ce-w2-5-action-queue.mjs";
 const file=p=>readFileSync(new URL("../"+p,import.meta.url));
 const data=JSON.parse(file("registers/governance/ce-w2-5-p0-secondwave-review-20261121.v1.json"));
+const successor=JSON.parse(file("registers/governance/ce-kernel-admit-closed-20261205.v1.json"));
+const historicalArchive=new Map(successor.historical.map((row)=>[row.path,row.archive]));
 const first=JSON.parse(file(data.first_wave_path));
 test("second W2.5 P0 wave has 13 grounded SHA pairs with exactly nine safe evidence reuses",()=>{
  const q=loadActionQueue(100);
@@ -33,8 +35,15 @@ test("second W2.5 P0 wave has 13 grounded SHA pairs with exactly nine safe evide
   assert.equal(match.priority,"P0");
   assert.equal(match.baseline_main_blob_sha,x.historical_main_blob_sha);
   if(x.relationship==="S")assert.equal(x.historical_main_blob_sha,null);
-  else if(x.path!==".github/workflows/verify-bibliotecas.yml"&&x.path!==".github/workflows/admin-ux-e2e.yml")
-    assert.ok(matchesPinnedTextBlob(file(x.path),x.comparison_main_blob_sha),"canonical code changed beyond CRLF/LF: "+x.path);
+  else if(x.path!==".github/workflows/verify-bibliotecas.yml"&&x.path!==".github/workflows/admin-ux-e2e.yml"){
+    const bytes=historicalArchive.has(x.path)?file(historicalArchive.get(x.path)):file(x.path);
+    assert.ok(matchesPinnedTextBlob(bytes,x.comparison_main_blob_sha),"canonical code changed beyond CRLF/LF: "+x.path);
+    if(historicalArchive.has(x.path)){
+      const live=successor.live.find((row)=>row.path===x.path);
+      assert.equal(live.supersedes,x.comparison_main_blob_sha);
+      assert.ok(matchesPinnedTextBlob(file(x.path),live.blob_sha),"closed admission wave drifted: "+x.path);
+    }
+  }
  }
  assert.equal([...unique].filter(x=>firstItems.has(x)).length,9);
  assert.equal(new Set([...firstItems,...unique]).size,15);

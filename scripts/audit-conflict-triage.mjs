@@ -11,6 +11,9 @@ const destination=opt('--output','audit-evidence/main-migration/canonical-confli
 if(source.releaseGate!=='HOLD_HUMAN'||semantic.releaseGate!=='HOLD_HUMAN')throw Error('BYPASS_ATTEMPT');
 if(source.collisions.length!==semantic.counts.sourceCollisions)throw Error('MISMATCHED_SOURCE_SNAPSHOT');
 const triage=buildCanonicalTriage(source.collisions,semantic);
+const queueRegistry=JSON.parse(readFileSync('registers/pmo/queue.v1.json','utf8'));
+const validWos=new Set(queueRegistry.items.map(x=>x.id));
+if(triage.items.some(x=>x.proposedWo!==null&&!validWos.has(x.proposedWo)))throw Error('UNKNOWN_PROPOSED_WORK_ORDER');
 const current=source.auditMode==='CURRENT_CE_COHORT_READ_ONLY';
 const queue=current?buildUnmappedHoldQueue(triage,source.main.sha,'https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/149'):null;
 if(triage.counts.total!==source.collisions.length)throw Error('INCOMPLETE_COLLISION_TRIAGE');

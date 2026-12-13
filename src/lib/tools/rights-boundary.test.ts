@@ -43,4 +43,8 @@ test("held instruments stay in the record and leave every public lookup", () => 
   assert.ok(getTool("apgar"));
   assert.ok(getTool("imc"));
   assert.ok(getTool("gotejamento"));
+  assert.equal(getTool("aldrete"), undefined);
+  assert.equal(getTool("exames-laboratoriais"), undefined);
+  assert.ok(toolRecord("aldrete"));
+  assert.ok(toolRecord("exames-laboratoriais"));
 });

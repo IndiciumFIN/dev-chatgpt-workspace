@@ -148,6 +148,14 @@ jobs:
           done
           echo "PASS: entradas críticas verificadas antes dos testes; quarantena histórica continua disponível para checagem de hash"
       - run: npm ci
+      - name: R08-R10 — auditar sete controles, seis SQL em memória e lint (sem release)
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 271 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/ce-r08-r10-batch.mjs --fetch-missing
+          node scripts/ce-r07-r08-candidate-batch.mjs --fetch-missing
+
       - name: Observar ESLint completo por contagens sanitizadas (HOLD sem bypass de erro CLI)
         run: node scripts/ce-eslint-observation.mjs
       - name: Contrato OPA/HTTP assinado no loopback (sem deploy)
@@ -159,7 +167,41 @@ jobs:
       - run: node scripts/check-generated-fresh.mjs
       - run: node scripts/check-cko-packages.mjs
       - run: node scripts/check-contract-coverage.mjs
+      - name: Replay CKO historical metadata in disposable directory (no publication or DB)
+        run: |
+          git fetch --no-tags --depth=1 origin 38a33fcec02e5bc996a1f84164bf13799b2f81c7
+          node scripts/ce-cko-historical-replay.mjs
+      - name: Validate R83 pinned PMO sources in temporary directory (no queue write)
+        run: |
+          git fetch --no-tags --depth=1 origin eeab3942d7c4331586af7f25073d75a2572ab61c
+          git fetch --no-tags --depth=1 origin 95a416c1e4ac422e435baf7e95f6ce5c09989c99
+          git fetch --no-tags --depth=1 origin 38a33fcec02e5bc996a1f84164bf13799b2f81c7
+          git fetch --no-tags --depth=1 origin 3dc979a795634eda9b097f2e69660f87ddd779e3
+          git fetch --no-tags --depth=1 origin 3f004049945ebaa50e4efee313092974b83a5bf2
+          node scripts/ce-r83-historical-source-replay.mjs
       - run: npm test
+      - name: Public lab library browser regression (synthetic only, no deploy)
+        run: |
+          npx playwright install --with-deps chromium
+          node scripts/with-app-env.mjs ./node_modules/.bin/vite dev --host 127.0.0.1 --port 4173 > /tmp/ce-lab-vite.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 50); do
+            if ! kill -0 "$server_pid" 2>/dev/null; then cat /tmp/ce-lab-vite.log; exit 1; fi
+            if curl -fsS http://127.0.0.1:4173/exames-laboratoriais -o /dev/null 2>/dev/null; then break; fi
+            sleep 2
+          done
+          curl --fail http://127.0.0.1:4173/exames-laboratoriais -o /dev/null
+          # Verify client entry readiness, not just the SSR HTML response.
+          node scripts/ce-browser-module-readiness.mjs
+          if ! node scripts/ce-lab-public-e2e.mjs; then
+            tail -n 100 /tmp/ce-lab-vite.log
+            exit 1
+          fi
+          if ! node scripts/ce-bib01-route-e2e.mjs; then
+            tail -n 100 /tmp/ce-lab-vite.log
+            exit 1
+          fi
       - run: node scripts/audit-execution-gates.mjs
       - name: Simular exclusões do upload Vercel após testes completos
         run: |

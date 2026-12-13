@@ -63,7 +63,7 @@ O validador `scripts/validate-career-acquisition-batch.mjs` exige fonte `SOURCE_
 
 ## Editorial content pack
 
-A primeira coleção editorial está materializada em `migrations/0005_career_editorial_content_candidate.sql`.
+A primeira coleção editorial está materializada em `migrations/candidate/0069_career_editorial_content_candidate.sql`.
 
 - 17 documentos pt-BR;
 - perfis Article e Pocket Guide reutilizados do `cko-editorial`;
@@ -80,7 +80,7 @@ Run validado desta wave: `40421504298`.
 
 ## Atomização / claim-level evidence
 
-A terceira migration, `migrations/0006_career_atomization_candidate.sql`, fecha a linhagem:
+A terceira migration, `migrations/candidate/0070_career_atomization_candidate.sql`, fecha a linhagem:
 
 `Source → SourceFragment → AtomicFact → CKO Claim → EvidenceBundle → AuthorityBinding → EditorialBlock`.
 
@@ -112,7 +112,7 @@ Wave validada no workflow `40426337424`, HEAD `1602acbb7f15a87af4b876cf3e4ff28b6
 
 ## Promotion control / release fail-closed
 
-A migration `migrations/0007_career_promotion_control_candidate.sql` transforma as pendências de homologação em controles executáveis.
+A migration `migrations/candidate/0071_career_promotion_control_candidate.sql` transforma as pendências de homologação em controles executáveis.
 
 Fila de revisão:
 - 19 itens de revisão de claims;

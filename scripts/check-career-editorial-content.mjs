@@ -24,7 +24,7 @@ for(const source of snapshots.sources??[]){
 }
 
 const pg=new PGlite();await pg.waitReady;
-for(const path of ["migrations/0004_career_youth_candidate.sql","migrations/0005_career_editorial_content_candidate.sql"])await pg.exec(read(path));
+for(const path of ["migrations/candidate/0068_career_youth_candidate.sql","migrations/candidate/0069_career_editorial_content_candidate.sql"])await pg.exec(read(path));
 
 const count=async(table)=>Number((await pg.query(`select count(*)::int as n from ${table}`)).rows[0].n);
 check("document-count",await count("career_editorial_document_candidate")===17,String(await count("career_editorial_document_candidate")));

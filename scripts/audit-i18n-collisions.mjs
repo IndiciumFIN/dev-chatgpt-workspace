@@ -3,6 +3,7 @@
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {dirname} from 'node:path';
 import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {analyzeSemanticI18nCollisions} from './lib/semantic-collision-audit.mjs';
 const args=process.argv.slice(2);
 const opt=(name,otherwise)=>{const i=args.indexOf(name);return i<0?otherwise:args[i+1];};
@@ -14,14 +15,17 @@ const unique= new Set();
 const audit=analyzeSemanticI18nCollisions(input,sha=>{
  if(!/^[a-f0-9]{40,64}$/.test(sha))throw Error('INVALID_BLOB_SHA');
  unique.add(sha);
- return execFileSync('git',['cat-file','blob',sha],{encoding:'utf8',maxBuffer:2*1024*1024});
+ const bytes=execFileSync('git',['cat-file','blob',sha],{maxBuffer:2*1024*1024});
+ const actual=createHash(sha.length===40?'sha1':'sha256').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+ if(actual!==sha)throw Error('GIT_BLOB_HASH_MISMATCH');
+ return bytes.toString('utf8');
 });
 const output={
   schemaVersion:'1.0.0',
   sourceReportSha:report.main.sha,
   auditKind:'GERMAN_I18N_SEMANTIC_EQUIVALENCE_ONLY',
   candidateSource:'registers/i18n/incoming/de/',
-  counts:{...audit.counts,uniqueSourceBlobsRead:unique.size},
+  counts:{...audit.counts,uniqueSourceBlobsRead:unique.size,deletionConflicts:audit.substantive.filter(x=>x.reason==='DELETION_CONFLICT_HOLD').length},
   equivalent:audit.equivalent,
   substantive:audit.substantive,
   unableToVerify:audit.unableToVerify,

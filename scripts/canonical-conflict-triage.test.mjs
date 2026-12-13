@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {triageCanonicalConflict,buildCanonicalTriage,buildUnmappedHoldQueue} from './lib/canonical-conflict-triage.mjs';
@@ -244,4 +245,33 @@ test('current-cohort unknown conflicts are retained in tracked HOLD queue, never
  assert.throws(()=>buildUnmappedHoldQueue(t,'a'.repeat(40),'https://example.invalid'),/INVALID_HOLD_QUEUE_CONTEXT/);
  const bad=structuredClone(t);bad.counts.unresolvedWoMappings=0;
  assert.throws(()=>buildUnmappedHoldQueue(bad,'a'.repeat(40),issue),/INCOMPLETE_HOLD_QUEUE/);
+});
+
+test('Wave 9 exact observed 119 paths map to existing WO candidates without approval',()=>{
+ const wave=JSON.parse(readFileSync('audit/ce-l02b-20261206/wo-candidates-wave9-20261213.json','utf8'));
+ const queue=JSON.parse(readFileSync('registers/pmo/queue.v1.json','utf8'));
+ const ids=new Set(queue.items.map(x=>x.id));
+ assert.equal(Object.keys(wave.mappings).length,119);
+ for(const [path,expected] of Object.entries(wave.mappings)){
+  const row=triageCanonicalConflict(path);
+  assert.ok(ids.has(expected.wo));
+  assert.equal(row.proposedWo,expected.wo,path);
+  assert.equal(row.decision,'NOT_APPROVED');
+  assert.equal(row.kernelAdmission,'NOT_VERIFIED');
+  assert.equal(row.releaseGate,'HOLD_HUMAN');
+ }
+ assert.equal(triageCanonicalConflict('migrations/9999_unknown.sql').proposedWo,null);
+ assert.equal(triageCanonicalConflict('unknown/__proto__').proposedWo,null);
+});
+
+test('Wave 10 four observed validator conflicts retain candidate PMO mapping only',()=>{
+ const delta=JSON.parse(readFileSync('audit/ce-l02b-20261206/wo-candidates-wave10-20261213.json','utf8'));
+ assert.equal(Object.keys(delta.mappings).length,4);
+ for(const path of Object.keys(delta.mappings)){
+  const row=triageCanonicalConflict(path);
+  assert.equal(row.proposedWo,'WO-PMO-001');
+  assert.equal(row.decision,'NOT_APPROVED');
+  assert.equal(row.releaseGate,'HOLD_HUMAN');
+ }
+ assert.equal(triageCanonicalConflict('__proto__').candidateSource,null);
 });

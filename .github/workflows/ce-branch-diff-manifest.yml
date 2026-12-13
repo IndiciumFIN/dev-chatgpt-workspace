@@ -2,11 +2,24 @@
 name: CE — diff completo por branch × main (somente leitura)
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/ce-branch-diff-manifest.py'
+      - 'scripts/ce-branch-diff-manifest.test.mjs'
+      - 'scripts/ce-l02b-refresh-snapshot.py'
+      - 'scripts/ce-l02b-recovery-batch.py'
+      - 'audit/ce-l02b-20261206/**'
+      - 'registers/governance/ce-branch-live-cohort-20261121.v1.json'
+      - '.github/workflows/ce-branch-diff-manifest.yml'
   push:
     branches: [main]
     paths:
       - 'scripts/ce-branch-diff-manifest.py'
       - 'scripts/ce-branch-diff-manifest.test.mjs'
+      - 'scripts/ce-l02b-refresh-snapshot.py'
+      - 'scripts/ce-l02b-recovery-batch.py'
+      - 'audit/ce-l02b-20261206/**'
       - 'registers/governance/ce-branch-live-cohort-20261121.v1.json'
       - '.github/workflows/ce-branch-diff-manifest.yml'
   schedule:
@@ -48,10 +61,18 @@ jobs:
           PY
       - name: Gerar manifestos do escopo CE declarado de todos os paths Git, sem diff textual sensível
         shell: bash
+        env:
+          CE_PR_HEAD: ${{ github.event.pull_request.head.ref }}
+          CE_PR_SHA: ${{ github.event.pull_request.head.sha }}
+          CE_PR_REPO: ${{ github.event.pull_request.head.repo.full_name }}
         run: |
           set -euo pipefail
           mkdir -m 700 -p "$RUNNER_TEMP/ce-branch-path-manifests"
-          python3 scripts/ce-branch-diff-manifest.py \
+          event_args=()
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && "$CE_PR_REPO" == "$GITHUB_REPOSITORY" && "$CE_PR_HEAD" != wutrib/* ]]; then
+            event_args=(--event-head-ref "$CE_PR_HEAD" --event-head-sha "$CE_PR_SHA")
+          fi
+          python3 scripts/ce-branch-diff-manifest.py "${event_args[@]}" \
             --repo . --main refs/remotes/origin/main \
             --cohort registers/governance/ce-branch-live-cohort-20261121.v1.json \
             --jobs 4 --out "$RUNNER_TEMP/ce-branch-path-manifests"
@@ -85,6 +106,13 @@ jobs:
           assert idx['cohort_outside_sha_drift']==[], 'named outside ref moved without a new pin'
           assert idx['cohort_missing_remote_refs']==[], 'active cohort branch absent locally'
           assert idx['cohort_new_remote_refs']==[], 'new CE refs need explicit scope update'
+          event_ref=idx.get('event_execution_ref')
+          if event_ref is not None:
+              event=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
+              head=event['pull_request']['head']
+              assert head['repo']['full_name']==os.environ['GITHUB_REPOSITORY']
+              assert event_ref=={'branch':head['ref'],'sha':head['sha'],'source_admitted':False}
+              assert event_ref['branch'] not in names and event_ref['branch'] not in outside
           total=0
           for branch in idx['branches']:
               raw=gzip.decompress((out/branch['manifest_file']).read_bytes())
@@ -105,6 +133,14 @@ jobs:
           if idx['incomplete']:
               print('HOLD: head drift relative to historical cohort snapshot. Refresh evidence before closure.')
           PY
+      - name: R03-R07 — reconstruir inventário e filas de recuperação (somente metadados)
+        if: ${{ hashFiles('scripts/ce-l02b-recovery-batch.py') != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/ce-l02b-recovery-batch.py --repo . \
+            --main-ref refs/remotes/origin/main --fetch-missing \
+            --out "$RUNNER_TEMP/ce-branch-path-manifests/l02b-recovery"
       - name: Preservar evidências de metadados por sete dias (sem patches)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

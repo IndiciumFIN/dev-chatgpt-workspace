@@ -118,9 +118,20 @@ test("CE no auto-merge or database write is allowed by ledger", () => {
 test("retirement extension preserves historical closure and denies higher states", () => {
   const data = freshRetirement();
   assert.equal(data.inventory_history_20261127.branches.length, 56);
-  assert.equal(data.technical_retirement.rows.length, 60);
-  assert.equal(data.counts.ce, 60);
-  assert.equal(data.technical_retirement.counts.pending, 30);
+  assert.equal(data.inventory_reconciliation_20261212.previous_counts.ce, 60);
+  assert.equal(data.technical_retirement.rows.length, 67);
+  assert.equal(data.counts.ce, 67);
+  assert.equal(data.technical_retirement.counts.pending, 37);
+  const pins = data.ref_exceptions.absent_sha_pinned;
+  assert.equal(pins.length, 6);
+  assert.equal(new Set(pins.map(p => p.branch)).size, 6);
+  for (const pin of pins) {
+    assert.equal(pin.remote_ref_absent, true);
+    assert.equal(pin.retirement, false);
+    assert.equal(data.branches.find(r => r.name === pin.branch)?.sha, pin.source_sha);
+    assert.equal(data.technical_retirement.rows.find(r => r.branch === pin.branch)?.state, "PENDING_EVIDENCE");
+  }
+  assert.equal(data.inventory_reconciliation_20261212.added_sources.length, 7);
   assert.equal(data.technical_retirement.counts.retired, 30);
   assert.equal(data.technical_retirement.counts.candidates, 0);
   assert.deepEqual(data.technical_retirement.rows.map(r => r.branch).sort(), data.branches.map(r => r.name).sort());

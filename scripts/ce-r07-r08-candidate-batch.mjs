@@ -22,6 +22,24 @@ function pin(sha){
 }
 async function main(){
  pin(manifest.source_sha);pin(manifest.career_source_sha);
+ const pack=JSON.parse(readFileSync("audit/ce-l02b-20261206/career-recovery-pack-20261213.json","utf8"));
+ assert.equal(pack.protocol,"CE.CAREER.RECOVERY.PACK.v1");
+ assert.equal(pack.source_sha,manifest.career_source_sha);
+ assert.equal(pack.release,"HOLD_HUMAN");
+ assert.equal(pack.runtime_import,false);
+ assert.equal(pack.recovered.length,3);
+ assert.equal(pack.schemas.length,31);
+ for(const row of [...pack.recovered,...pack.schemas]){
+  const bytes=readFileSync(row.destination);
+  assert.equal(hash(bytes),row.blob);
+  assert.ok(bytes.equals(git("show",pack.source_sha+":"+row.source_path)));
+  assert.ok(git("ls-tree",pack.source_sha,"--",row.source_path).toString().startsWith(row.mode+" blob "+row.blob+"\t"));
+  if(row.state==="HOLD_SCHEMA_NOT_ADMITTED"){
+   const schema=JSON.parse(bytes.toString("utf8"));
+   assert.equal(schema.$schema,"https://json-schema.org/draft/2020-12/schema");
+  }
+ }
+ console.log(JSON.stringify({protocol:pack.protocol,exact_recovered:3,exact_schema_sources:31,admitted:0,release:pack.release}));
  assert.equal(manifest.files.length,9);
  let preserved=0,pinOnly=0;
  for(const row of manifest.files){

@@ -263,3 +263,15 @@ test('Wave 9 exact observed 119 paths map to existing WO candidates without appr
  assert.equal(triageCanonicalConflict('migrations/9999_unknown.sql').proposedWo,null);
  assert.equal(triageCanonicalConflict('unknown/__proto__').proposedWo,null);
 });
+
+test('Wave 10 four observed validator conflicts retain candidate PMO mapping only',()=>{
+ const delta=JSON.parse(readFileSync('audit/ce-l02b-20261206/wo-candidates-wave10-20261213.json','utf8'));
+ assert.equal(Object.keys(delta.mappings).length,4);
+ for(const path of Object.keys(delta.mappings)){
+  const row=triageCanonicalConflict(path);
+  assert.equal(row.proposedWo,'WO-PMO-001');
+  assert.equal(row.decision,'NOT_APPROVED');
+  assert.equal(row.releaseGate,'HOLD_HUMAN');
+ }
+ assert.equal(triageCanonicalConflict('__proto__').candidateSource,null);
+});

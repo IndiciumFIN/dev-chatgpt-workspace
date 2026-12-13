@@ -173,7 +173,7 @@ function branches() {
     const ref = 'refs/remotes/origin/'+r.name;
     const tree = git('ls-tree','-r','--full-tree',ref).split('\n').filter(Boolean);
     let common = null;
-    try { common = git('merge-base',main,ref) } catch {}
+    try { common = git('merge-base',main,ref) } catch { /* no merge base: leave common unset */ }
     const mainTree = git('rev-parse',main+'^{tree}');
     const sourceTree = git('rev-parse',ref+'^{tree}');
     const status = !common ? 'NO_COMMON_ANCESTOR': sourceTree===mainTree?'IDENTICAL_TREE':'DIFFERS';

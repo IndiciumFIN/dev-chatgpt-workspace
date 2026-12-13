@@ -45,7 +45,7 @@ for (const [name,sha] of before) {
     base=git('merge-base','refs/remotes/origin/main','refs/remotes/origin/'+name);
     const counts=git('rev-list','--left-right','--count','refs/remotes/origin/main...refs/remotes/origin/'+name).split(/\s+/).map(Number);
     behind=counts[0];ahead=counts[1];
-  } catch {}
+  } catch { /* ignored: crosswalk is best-effort */ }
   branches.push({name,sha,files:source.size,unchanged:same,sourceExclusive:absent,changedShared:changed,
     sourcePathsNotInMain:modified.length,missingFromBranch:[...main.keys()].filter(p=>!source.has(p)).length,
     commonAncestor:base,ahead,behind,divergence:base===null?'NO_COMMON_ANCESTOR':ahead===0?'BEHIND':behind===0?'AHEAD':'DIVERGED',

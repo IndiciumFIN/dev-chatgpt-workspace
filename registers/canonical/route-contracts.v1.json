@@ -209,7 +209,24 @@
       "role": "public",
       "surface": "page",
       "templateKind": null,
-      "reviewState": "CANDIDATE_STATIC_ONLY"
+      "reviewState": "CANDIDATE_STATIC_ONLY",
+      "dynamicTemplateBinding": {
+        "kind": "sitemap-content-dispatch",
+        "requiredImports": [
+          "@/components/article/article-page",
+          "@/components/site/home-page",
+          "@/components/site/shell",
+          "@/lib/sitemap-kind",
+          "@/lib/content-object.functions"
+        ],
+        "requiredSymbols": [
+          "kindForSitemap(row.path)",
+          "<ArticlePage",
+          "<HomePage",
+          "readPublishedContent("
+        ],
+        "reviewState": "CANDIDATE_STATIC_ONLY"
+      }
     },
     "album.tsx": {
       "path": "/album",

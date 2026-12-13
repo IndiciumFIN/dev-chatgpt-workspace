@@ -16,7 +16,12 @@ export type LocalPreviewRegister = {
 const MAX: Record<keyof PreviewContent, number> = {
   eyebrow: 40, title: 100, summary: 320, actionLabel: 48
 };
-const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
+const CONTROL = { test(value: string) {
+  return Array.from(value).some((char) => {
+    const code=char.charCodeAt(0);
+    return code<=8||code===11||code===12||(code>=14&&code<=31)||code===127;
+  });
+}};
 const ID = /^[A-Za-z0-9_-]{1,100}$/;
 const keysEqual = (value: Record<string, unknown>, keys: string[]) =>
   Object.keys(value).sort().join('|') === keys.slice().sort().join('|');

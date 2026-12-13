@@ -1,0 +1,305 @@
+{
+  "protocol": "CE.L01.BF.SCRIPT_REVIEW.v1",
+  "baseline": "af78dd5b232091b04860a517355a74e04b5425f2",
+  "total": 49,
+  "selected": 6,
+  "held": 43,
+  "rows": [
+    {
+      "name": "audit:snapshot",
+      "command": "node scripts/version-register.mjs snapshot manual",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Requires deeper dependency and side-effect review"
+    },
+    {
+      "name": "audit:verify",
+      "command": "node scripts/version-register.mjs verify",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Requires deeper dependency and side-effect review"
+    },
+    {
+      "name": "audit:run",
+      "command": "node scripts/version-register.mjs run",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Requires deeper dependency and side-effect review"
+    },
+    {
+      "name": "audit:clean:check",
+      "command": "node scripts/clean-directory.mjs",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Requires deeper dependency and side-effect review"
+    },
+    {
+      "name": "audit:context",
+      "command": "node scripts/check-context-invariants.mjs",
+      "status": "CI_CANDIDATE",
+      "reason": "Direct source reviewed; static reads only"
+    },
+    {
+      "name": "audit:navigation",
+      "command": "node scripts/audit-navigation-contracts.mjs",
+      "status": "CI_CANDIDATE",
+      "reason": "Direct source reviewed; static reads only"
+    },
+    {
+      "name": "predev",
+      "command": "node scripts/version-register.mjs snapshot dev before",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Lifecycle hook; not automatically reinstated"
+    },
+    {
+      "name": "postdev",
+      "command": "node scripts/version-register.mjs snapshot dev after",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Lifecycle hook; not automatically reinstated"
+    },
+    {
+      "name": "prebuild",
+      "command": "node scripts/version-register.mjs snapshot build before && node scripts/generate-sitemap.mjs",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Lifecycle hook; not automatically reinstated"
+    },
+    {
+      "name": "postbuild",
+      "command": "node scripts/version-register.mjs snapshot build after",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Lifecycle hook; not automatically reinstated"
+    },
+    {
+      "name": "prebuild:dev",
+      "command": "node scripts/version-register.mjs snapshot build:dev before",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Lifecycle hook; not automatically reinstated"
+    },
+    {
+      "name": "postbuild:dev",
+      "command": "node scripts/version-register.mjs snapshot build:dev after",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Lifecycle hook; not automatically reinstated"
+    },
+    {
+      "name": "predb:migrate",
+      "command": "node scripts/version-register.mjs snapshot db:migrate before",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Lifecycle hook; not automatically reinstated"
+    },
+    {
+      "name": "postdb:migrate",
+      "command": "node scripts/version-register.mjs snapshot db:migrate after",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Lifecycle hook; not automatically reinstated"
+    },
+    {
+      "name": "pretest",
+      "command": "node scripts/version-register.mjs snapshot test before",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Lifecycle hook; not automatically reinstated"
+    },
+    {
+      "name": "posttest",
+      "command": "node scripts/version-register.mjs snapshot test after",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Lifecycle hook; not automatically reinstated"
+    },
+    {
+      "name": "pretypecheck",
+      "command": "node scripts/version-register.mjs snapshot typecheck before",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Lifecycle hook; not automatically reinstated"
+    },
+    {
+      "name": "posttypecheck",
+      "command": "node scripts/version-register.mjs snapshot typecheck after",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Lifecycle hook; not automatically reinstated"
+    },
+    {
+      "name": "prelint",
+      "command": "node scripts/version-register.mjs snapshot lint before",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Lifecycle hook; not automatically reinstated"
+    },
+    {
+      "name": "postlint",
+      "command": "node scripts/version-register.mjs snapshot lint after",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Lifecycle hook; not automatically reinstated"
+    },
+    {
+      "name": "preformat",
+      "command": "node scripts/version-register.mjs snapshot format before",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Lifecycle hook; not automatically reinstated"
+    },
+    {
+      "name": "postformat",
+      "command": "node scripts/version-register.mjs snapshot format after",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Lifecycle hook; not automatically reinstated"
+    },
+    {
+      "name": "precheck:auth",
+      "command": "node scripts/version-register.mjs snapshot check:auth before",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Lifecycle hook; not automatically reinstated"
+    },
+    {
+      "name": "postcheck:auth",
+      "command": "node scripts/version-register.mjs snapshot check:auth after",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Lifecycle hook; not automatically reinstated"
+    },
+    {
+      "name": "prepreview",
+      "command": "node scripts/version-register.mjs snapshot preview before",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Lifecycle hook; not automatically reinstated"
+    },
+    {
+      "name": "postpreview",
+      "command": "node scripts/version-register.mjs snapshot preview after",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Lifecycle hook; not automatically reinstated"
+    },
+    {
+      "name": "prepreview:restart",
+      "command": "node scripts/version-register.mjs snapshot preview:restart before",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Lifecycle hook; not automatically reinstated"
+    },
+    {
+      "name": "postpreview:restart",
+      "command": "node scripts/version-register.mjs snapshot preview:restart after",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Lifecycle hook; not automatically reinstated"
+    },
+    {
+      "name": "prepreview:stop",
+      "command": "node scripts/version-register.mjs snapshot preview:stop before",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Lifecycle hook; not automatically reinstated"
+    },
+    {
+      "name": "postpreview:stop",
+      "command": "node scripts/version-register.mjs snapshot preview:stop after",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Lifecycle hook; not automatically reinstated"
+    },
+    {
+      "name": "audit:isolation",
+      "command": "node scripts/check-isolation.mjs",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Requires deeper dependency and side-effect review"
+    },
+    {
+      "name": "audit:publication",
+      "command": "node scripts/check-local-publication.mjs && node --experimental-strip-types scripts/test-local-publication.mjs",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Requires deeper dependency and side-effect review"
+    },
+    {
+      "name": "audit:canonical",
+      "command": "node scripts/audit-canonical-bindings.mjs",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Requires deeper dependency and side-effect review"
+    },
+    {
+      "name": "audit:canonical:test",
+      "command": "node scripts/test-canonical-contracts.mjs",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Requires deeper dependency and side-effect review"
+    },
+    {
+      "name": "audit:surfaces:v2",
+      "command": "node scripts/audit-surface-bindings-v2.mjs",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Requires deeper dependency and side-effect review"
+    },
+    {
+      "name": "audit:surfaces:v2:test",
+      "command": "node scripts/test-surface-bindings-v2.mjs",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Requires deeper dependency and side-effect review"
+    },
+    {
+      "name": "audit:render:readiness",
+      "command": "node scripts/check-render-readiness.mjs --write-report",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Requires deeper dependency and side-effect review"
+    },
+    {
+      "name": "audit:runtime:local",
+      "command": "node scripts/check-local-runtime.mjs --write-report",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Requires deeper dependency and side-effect review"
+    },
+    {
+      "name": "audit:visual:capture",
+      "command": "node scripts/capture-visual-evidence.mjs",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Requires deeper dependency and side-effect review"
+    },
+    {
+      "name": "audit:i18n",
+      "command": "node scripts/test-locale-registry.mjs",
+      "status": "CI_CANDIDATE",
+      "reason": "Direct source reviewed; static reads only"
+    },
+    {
+      "name": "audit:country-icons:evidence",
+      "command": "node scripts/test-country-icon-evidence.mjs",
+      "status": "CI_CANDIDATE",
+      "reason": "Direct source reviewed; static reads only"
+    },
+    {
+      "name": "audit:country-icons:accessibility",
+      "command": "node scripts/test-country-icon-a11y.mjs",
+      "status": "CI_CANDIDATE",
+      "reason": "Direct source reviewed; static reads only"
+    },
+    {
+      "name": "audit:focus-colors:i18n",
+      "command": "node scripts/test-focus-colors-i18n.mjs",
+      "status": "CI_CANDIDATE",
+      "reason": "Direct source reviewed; static reads only"
+    },
+    {
+      "name": "contracts:generate",
+      "command": "node scripts/generate-entity-contracts.mjs",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Requires deeper dependency and side-effect review"
+    },
+    {
+      "name": "audit:contracts",
+      "command": "node scripts/check-contract-coverage.mjs",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Requires deeper dependency and side-effect review"
+    },
+    {
+      "name": "audit:country-icons",
+      "command": "node --experimental-strip-types --import ./scripts/alias-hook.mjs scripts/test-country-icons.mjs",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Requires deeper dependency and side-effect review"
+    },
+    {
+      "name": "content:generate",
+      "command": "node scripts/generate-article-index.mjs && node scripts/generate-entity-contracts.mjs",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Requires deeper dependency and side-effect review"
+    },
+    {
+      "name": "audit:brazil",
+      "command": "node scripts/audit-brazil-first.mjs",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Requires deeper dependency and side-effect review"
+    },
+    {
+      "name": "audit:templates",
+      "command": "node scripts/audit-templates.mjs",
+      "status": "HOLD_EFFECT_OR_DEPENDENCY_REVIEW",
+      "reason": "Requires deeper dependency and side-effect review"
+    }
+  ],
+  "notes": "No historical commands reactivated in package.json. Execution evidence must come from CI; not the original T01–T15 pipeline.",
+  "release_eligible": false
+}

@@ -1,3 +1,6 @@
+import {readFileSync} from 'node:fs';
+const WAVE9=JSON.parse(readFileSync(new URL('../../audit/ce-l02b-20261206/wo-candidates-wave9-20261213.json',import.meta.url),'utf8'));
+if(WAVE9.protocol!=='CE.PMO.CONFLICT.CANDIDATES.v1'||WAVE9.release!=='HOLD_HUMAN'||Object.keys(WAVE9.mappings).length!==119)throw Error('INVALID_WAVE9_SCOPE');
 /** PMO pre-triage only: not an OPA decision, no promotion authority. */
 export const CANONICAL_SOURCE_CANDIDATES={
   'src/components/site/shell.tsx':{
@@ -88,6 +91,10 @@ export function triageCanonicalConflict(path,{equivalent=false}={}){
     };
     const proposal=observedCandidates[path];
     if(proposal){wo=proposal.wo;priority=proposal.priority;domain=proposal.domain;}
+  }
+  if(!wo&&Object.hasOwn(WAVE9.mappings,path)){
+    const proposed=WAVE9.mappings[path];
+    wo=proposed.wo;priority=proposed.priority;domain=proposed.domain;
   }
   const candidate=CANONICAL_SOURCE_CANDIDATES[path]??null;
   return {

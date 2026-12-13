@@ -7,14 +7,6 @@
  * Evidence must be immutable (hash of input + result).
  */
 
-import { cid10ValidatorResult, lookupCid10 } from "./connectors/cid10-connector.ts";
-import { cid11ValidatorResult, lookupCid11 } from "./connectors/cid11-connector.ts";
-import { loincValidatorResult, lookupLoinc } from "./connectors/loinc-connector.ts";
-import { meshValidatorResult, lookupMesh } from "./connectors/mesh-connector.ts";
-import { cvxValidatorResult, lookupCvx } from "./connectors/cvx-connector.ts";
-import { ncmValidatorResult, lookupNcm } from "./connectors/ncm-connector.ts";
-import { catmatValidatorResult, lookupCatmat } from "./connectors/catmat-connector.ts";
-
 export type ValidatorResult = {
   id: string;
   passed: boolean;
@@ -41,6 +33,7 @@ export function listRegisteredValidators(): string[] {
   return [...registry.keys()];
 }
 
+/** Example: schema validator that fails closed if no schema is provided. */
 registerValidator("schema_validator", async (input, { workOrderId }) => {
   const payload = input as { schema?: object; data?: unknown };
   if (!payload?.schema || payload.data === undefined) {
@@ -52,6 +45,8 @@ registerValidator("schema_validator", async (input, { workOrderId }) => {
       reason: "schema-or-data-missing",
     };
   }
+  // Real implementation would use a JSON Schema or Zod validator.
+  // Here we only check presence for the candidate; replace with actual check.
   const passed = typeof payload.data === "object" && payload.data !== null;
   return {
     id: "schema_validator",
@@ -62,48 +57,30 @@ registerValidator("schema_validator", async (input, { workOrderId }) => {
   };
 });
 
-registerValidator("cid10_validator", async (input, ctx) => {
-  const code = typeof input === "string" ? input : (input as { code?: string })?.code ?? "";
-  const lookup = await lookupCid10(code, ctx);
-  return cid10ValidatorResult(lookup);
-});
+/** Placeholder for terminology validators (CID, LOINC, etc.).
+ *  They must fail closed until a reviewed lookup source is wired.
+ */
+const terminologyIds = [
+  "cid10_validator",
+  "cid11_validator",
+  "loinc_validator",
+  "mesh_validator",
+  "cvx_validator",
+  "ncm_validator",
+  "catmat_validator",
+];
 
-registerValidator("cid11_validator", async (input, ctx) => {
-  const code = typeof input === "string" ? input : (input as { code?: string })?.code ?? "";
-  const lookup = await lookupCid11(code, ctx);
-  return cid11ValidatorResult(lookup);
-});
+for (const id of terminologyIds) {
+  registerValidator(id, (_input: unknown, { workOrderId }) => ({
+    id,
+    passed: false,
+    evidenceRef: `evidence://terminology/${id}/${workOrderId}/not-wired`,
+    runRef: `run://${workOrderId}/${id}`,
+    reason: "lookup-source-not-configured",
+  }));
+}
 
-registerValidator("loinc_validator", async (input, ctx) => {
-  const code = typeof input === "string" ? input : (input as { code?: string })?.code ?? "";
-  const lookup = await lookupLoinc(code, ctx);
-  return loincValidatorResult(lookup);
-});
-
-registerValidator("mesh_validator", async (input, ctx) => {
-  const descriptor = typeof input === "string" ? input : (input as { descriptor?: string })?.descriptor ?? "";
-  const lookup = await lookupMesh(descriptor, ctx);
-  return meshValidatorResult(lookup);
-});
-
-registerValidator("cvx_validator", async (input, ctx) => {
-  const code = typeof input === "string" ? input : (input as { code?: string })?.code ?? "";
-  const lookup = await lookupCvx(code, ctx);
-  return cvxValidatorResult(lookup);
-});
-
-registerValidator("ncm_validator", async (input, ctx) => {
-  const code = typeof input === "string" ? input : (input as { code?: string })?.code ?? "";
-  const lookup = await lookupNcm(code, ctx);
-  return ncmValidatorResult(lookup);
-});
-
-registerValidator("catmat_validator", async (input, ctx) => {
-  const code = typeof input === "string" ? input : (input as { code?: string })?.code ?? "";
-  const lookup = await lookupCatmat(code, ctx);
-  return catmatValidatorResult(lookup);
-});
-
+/** Human review validator requires an independent human receipt. */
 registerValidator("human_review_validator", (input, { workOrderId }) => {
   const receipt = input as { reviewerId?: string; evidenceRef?: string; approved?: boolean };
   const passed = Boolean(receipt?.reviewerId && receipt.evidenceRef && receipt.approved === true);

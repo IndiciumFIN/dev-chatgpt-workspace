@@ -60,6 +60,18 @@ jobs:
         run: node --test scripts/main-migration-core.test.mjs
       - name: Fetch source branches for read-only comparison
         run: git fetch --no-tags --prune origin '+refs/heads/*:refs/remotes/origin/*'
+      - name: Fetch explicitly retained absent commit pins (read only)
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, subprocess, re
+          cohort=json.load(open("registers/governance/ce-branch-live-cohort-20261121.v1.json"))
+          for row in cohort["ref_exceptions"]["absent_sha_pinned"]:
+              sha=row["source_sha"]
+              assert re.fullmatch(r"[a-f0-9]{40}",sha) and row["retirement"] is False and row["remote_ref_absent"] is True
+              subprocess.check_call(["git","fetch","--no-tags","origin",sha])
+              assert subprocess.check_output(["git","rev-parse","--verify",sha+"^{commit}"],text=True).strip()==sha
+          PY
       - name: Check PMO fork reconciliation rules
         run: node --test scripts/reconcile-pmo-forks.test.mjs
       - name: Index PMO events across five real branches
@@ -96,9 +108,10 @@ jobs:
           if(r.summary.branchesExpected!==scope.branches.length ||
              r.summary.branchesObserved!==scope.branches.length ||
              r.summary.branchesInspected!==r.summary.branchesObserved ||
-             r.summary.activeRemoteBranchesObserved+r.summary.retiredHistoricalSourcesObserved!==r.summary.branchesObserved ||
+             r.summary.activeRemoteBranchesObserved+r.summary.retiredHistoricalSourcesObserved+r.summary.absentUnretiredSourcesObserved!==r.summary.branchesObserved ||
              r.summary.sourceCoverageComplete!==true ||
              r.branchPopulation?.complete!==true) throw Error('INCOMPLETE_BRANCH_INVENTORY');
+          if(r.summary.absentUnretiredSourcesObserved!==(scope.ref_exceptions?.absent_sha_pinned??[]).length||r.summary.excludedPinnedOutsideObserved!==(scope.ref_exceptions?.live_outside_cohort??[]).length)throw Error('EXCEPTION_COVERAGE_MISMATCH');
           if(r.summary.sourceFailures) throw Error('LIVE_DRIFT_OR_MISSING_SOURCES');
           console.log('Historical snapshot drift retained as HOLD:',r.snapshotDrift.length);
           if(r.releaseGate!=='HOLD_HUMAN' || r.migrationComplete!==false) throw Error('INVALID_RELEASE_CLAIM');
@@ -173,12 +186,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p .tmp/ce-source-intake
-          git archive --format=tar 'refs/remotes/origin/feat/projection-unica-f0-suite-real' artifacts/fonte/corpus/paginas | tar -xf - -C .tmp/ce-source-intake
+          source_sha="$(node -e 'const r=require("./audit-evidence/main-migration/runtime-report.json");const b=r.branches.find(x=>x.branch==="feat/projection-unica-f0-suite-real");if(!b||! /^[a-f0-9]{40}$/.test(b.sha))process.exit(1);console.log(b.sha)')"
+          git archive --format=tar "$source_sha" artifacts/fonte/corpus/paginas | tar -xf - -C .tmp/ce-source-intake
       - name: Index the entire source corpus with 250-page progress checkpoints
         shell: bash
         run: |
           set -euo pipefail
-          source_sha="$(git rev-parse refs/remotes/origin/feat/projection-unica-f0-suite-real)"
+          source_sha="$(node -e 'const r=require("./audit-evidence/main-migration/runtime-report.json");const b=r.branches.find(x=>x.branch==="feat/projection-unica-f0-suite-real");if(!b||! /^[a-f0-9]{40}$/.test(b.sha))process.exit(1);console.log(b.sha)')"
           node scripts/index-source-corpus.mjs \
             --source-root .tmp/ce-source-intake/artifacts/fonte/corpus/paginas \
             --expected 8250 \

@@ -12,14 +12,15 @@ export type HumanReviewReceipt = {
   revokedAt: string | null;
 };
 
-const nonBlank = (value: unknown): value is string =>
-  typeof value === "string" && value.trim().length > 0;
+// Identity values are opaque and canonical: do not silently normalize aliases.
+const canonicalId = (value: unknown): value is string =>
+  typeof value === "string" && value.length > 0 && value.trim() === value;
 
 export async function validateHumanReview(
   input: { receiptId: string; workOrderId: string; workOrderVersion: number; contentHash: string; expectedAuthorId: string },
   repository: { findVerifiedReceipt(id: string): Promise<HumanReviewReceipt | null>; hasReviewPermission(reviewerId: string, workOrderId: string): Promise<boolean> },
 ) {
-  if (!nonBlank(input?.receiptId) || !nonBlank(input.workOrderId) || !nonBlank(input.expectedAuthorId) ||
+  if (!canonicalId(input?.receiptId) || !canonicalId(input.workOrderId) || !canonicalId(input.expectedAuthorId) ||
       !Number.isSafeInteger(input.workOrderVersion) || input.workOrderVersion < 1 ||
       typeof input.contentHash !== "string" || !/^[a-f0-9]{64}$/.test(input.contentHash)) {
     return { passed: false, reason: "invalid-review-request" };
@@ -27,11 +28,11 @@ export async function validateHumanReview(
   try {
     const receipt = await repository.findVerifiedReceipt(input.receiptId);
     if (!receipt) return { passed: false, reason: "receipt-not-found" };
-    const expiration = Date.parse(receipt.expiresAt);
+    const expiration = typeof receipt.expiresAt === "string" ? Date.parse(receipt.expiresAt) : NaN;
     const valid =
       receipt.id === input.receiptId &&
-      nonBlank(receipt.reviewerId) &&
-      nonBlank(receipt.authorId) &&
+      canonicalId(receipt.reviewerId) &&
+      canonicalId(receipt.authorId) &&
       receipt.workOrderId === input.workOrderId &&
       receipt.workOrderVersion === input.workOrderVersion &&
       receipt.contentHash === input.contentHash &&
@@ -43,7 +44,10 @@ export async function validateHumanReview(
       expiration > Date.now();
     if (!valid) return { passed: false, reason: "invalid-independent-review" };
     const authorized = await repository.hasReviewPermission(receipt.reviewerId, receipt.workOrderId);
-    return { passed: authorized === true, evidenceRef: authorized === true ? receipt.id : undefined, reason: authorized === true ? undefined : "reviewer-not-authorized" };
+    if (authorized !== true) return { passed: false, reason: "reviewer-not-authorized" };
+    // Permission lookup is asynchronous; the receipt may expire before it returns.
+    if (expiration <= Date.now()) return { passed: false, reason: "review-expired-during-verification" };
+    return { passed: true, evidenceRef: input.receiptId, reason: undefined };
   } catch {
     return { passed: false, reason: "review-verification-failed-closed" };
   }

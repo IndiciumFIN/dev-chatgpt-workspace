@@ -5,7 +5,7 @@ const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const seed = read("src/lib/editorial/fun-facts.seed.ts");
 const pub = read("src/lib/editorial/fun-facts.public.ts");
 const route = read("src/routes/curiosidades.tsx");
-const rows = s => s.match(/^  \{\n    schema_version: "0\.1\.0",\n    canonical_id: "FF-\d{3}",[\s\S]*?^  \},$/gm) || [];
+const rows = s => s.match(/^ {2}\{\n {4}schema_version: "0\.1\.0",\n {4}canonical_id: "FF-\d{3}",[\s\S]*?^ {2}\},$/gm) || [];
 const id = row => row.match(/canonical_id: "([^"]+)"/)[1];
 test("public projection contains only six unchanged legacy records", () => {
  const all = new Map(rows(seed).map(r => [id(r),r]));

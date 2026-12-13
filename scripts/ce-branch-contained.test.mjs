@@ -14,7 +14,8 @@ test("trinta branches contidas estão aposentadas no censo e o tip confere", () 
   assert.equal(census.retirement, true);
   assert.equal(census.contained.length, 30);
   assert.equal(retired.size, 30);
-  assert.equal(names.size, 60);
+  assert.equal(names.size, 67);
+  assert.equal(cohort.inventory_reconciliation_20261212.previous_counts.ce, 60);
   for (const row of census.contained) {
     assert.equal(row.ahead, 0);
     assert.equal(retired.get(row.name), row.tip);
@@ -22,5 +23,7 @@ test("trinta branches contidas estão aposentadas no censo e o tip confere", () 
     assert.equal(census.privacy_excluded.includes(row.name), false);
   }
   assert.deepEqual(census.privacy_excluded, ["audit/ncos-pr52-privacy-projections-20261205"]);
-  assert.equal(names.has("audit/ncos-pr52-privacy-projections-20261205"), false);
+  assert.equal(names.has("audit/ncos-pr52-privacy-projections-20261205"), true);
+  assert.equal(retired.has("audit/ncos-pr52-privacy-projections-20261205"), false);
+  assert.equal(cohort.ref_exceptions.absent_sha_pinned.find(r => r.branch === "audit/ncos-pr52-privacy-projections-20261205")?.reason, "PRIVACY_HOLD");
 });

@@ -20,12 +20,12 @@ export function pullRequestPathGlobs(yaml) {
  const lines=yaml.split(/\r?\n/);
  let pull=false,paths=false;const globs=[];
  for(const line of lines) {
-  if(/^  pull_request:\s*$/.test(line)){pull=true;paths=false;continue;}
+  if(/^ {2}pull_request:\s*$/.test(line)){pull=true;paths=false;continue;}
   if(!pull)continue;
-  if(/^  [\w-]+:\s*$/.test(line)){if(paths)break;pull=false;continue;}
-  if(/^    paths:\s*$/.test(line)){paths=true;continue;}
+  if(/^ {2}[\w-]+:\s*$/.test(line)){if(paths)break;pull=false;continue;}
+  if(/^ {4}paths:\s*$/.test(line)){paths=true;continue;}
   if(!paths)continue;
-  const m=line.match(/^      - ['"]?([^'"]+?)['"]?\s*$/);
+  const m=line.match(/^ {6}- ['"]?([^'"]+?)['"]?\s*$/);
   if(m){globs.push(m[1]);continue;}
   if(line.trim()&&!/^\s*#/.test(line))break;
  }

@@ -22,7 +22,7 @@ import { loadToolContracts } from "./load-tool-contracts.mjs";
  *   sai com 1 se qualquer violação existir
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { join, isAbsolute } from "node:path";
+import { join } from "node:path";
 import { verifySourceSnapshot } from "./verify-source-snapshot.mjs";
 
 const root = process.cwd();
@@ -311,7 +311,7 @@ check("CE-CONTRACTS:sem-orfao", orphans.length === 0,
 
   const fonteIncompleta = fontes.filter(
     (f) => !f.jurisdiction || !f.rights || !f.locator?.pinpoint
-        || (!shaReal(f) && !pendentesRegistadas.has(f.canonical_id)),
+        || (!shaReal(f) && !(f.status === "HOLD_HUMAN" && pendentesRegistadas.has(f.canonical_id))),
   );
   check("CE-TOOLS:fonte-com-jurisdicao-rights-integridade", fonteIncompleta.length === 0,
     fonteIncompleta.length

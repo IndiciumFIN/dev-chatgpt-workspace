@@ -84,8 +84,8 @@
  * tenha evidência; e nunca aprova um registo que o contrato não representa.
  */
 
-import { readFileSync, existsSync, statSync } from "node:fs";
-import { resolve, join, isAbsolute } from "node:path";
+import { readFileSync, existsSync, statSync, realpathSync } from "node:fs";
+import { resolve, join, isAbsolute, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { verifySourceSnapshot } from "./verify-source-snapshot.mjs";
@@ -367,7 +367,13 @@ function main() {
           fail("R9.ARTEFACT_MISSING", where, "integrity.sha256 real sem caminho de artefacto (artifact_ref/snapshot_ref)");
         } else {
           const p = isAbsolute(ref) ? ref : join(args.root, ref);
-          if (!existsSync(p) || !statSync(p).isFile()) {
+          let inside = false;
+          try {
+            const rel = relative(realpathSync(args.root), realpathSync(p));
+            inside = !isAbsolute(ref) && !!rel && !isAbsolute(rel) && rel !== ".." && !rel.startsWith(".." + sep);
+          } catch { /* unresolved file is not admissible */ }
+          if (!inside) fail("R9.SNAPSHOT_PATH_UNVERIFIED", where, "snapshot ausente ou fora do repositório: " + ref);
+          if (!inside || !existsSync(p) || !statSync(p).isFile()) {
             fail("R9.ARTEFACT_MISSING", where, `artefacto não existe no disco: ${ref}`);
           } else {
             const real = sha256Of(p);

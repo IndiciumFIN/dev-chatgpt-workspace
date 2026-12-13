@@ -62,3 +62,23 @@ test('input JSON must contain German canonical identity and bounded size',()=>{
  assert.throws(()=>normalizedJsonEvidence(PATH,JSON.stringify({...a,locale:'fr'})),/UNEXPECTED_RECORD_ID/);
  assert.throws(()=>normalizedJsonEvidence(PATH,' '.repeat(1024*1024+1)),/UNSAFE_JSON_SIZE/);
 });
+
+test('real deletion plus two equal retained German variants stays substantive',()=>{
+ const sources=[...collision[0].sources,{branch:'retained-history',status:'D',blob:null}];
+ const r=analyzeSemanticI18nCollisions([{path:PATH,sources}],read);
+ assert.equal(r.counts.semanticEquivalents,0);
+ assert.equal(r.counts.unverifiable,0);
+ assert.equal(r.substantive[0].reason,'DELETION_CONFLICT_HOLD');
+ assert.equal(r.substantive[0].survivingSemanticState,'EQUIVALENT_SURVIVORS');
+ assert.equal(r.substantive[0].deletionAuthorized,false);
+ const diff=analyzeSemanticI18nCollisions([{path:PATH,sources}],sha=>JSON.stringify(sha===hashA?a:{...b,value:'Einloggen'}));
+ assert.equal(diff.substantive[0].survivingSemanticState,'DIFFERENT_SURVIVORS');
+ const malformed=analyzeSemanticI18nCollisions([{path:PATH,sources:[...sources,{branch:'bad',status:'A',blob:null}]}],read);
+ assert.equal(malformed.counts.unverifiable,1);
+});
+test('JSON own __proto__ key must not disappear during semantic normalization',()=>{
+ const input=JSON.parse('{"__proto__":{"value":"a"},"x":1}');
+ const output=normalizeCanonicalJson(input);
+ assert.equal(Object.hasOwn(output,'__proto__'),true);
+ assert.equal(output.__proto__.value,'a');
+});

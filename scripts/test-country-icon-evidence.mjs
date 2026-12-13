@@ -14,6 +14,6 @@ validate(rows);
 assert.throws(()=>validate([...rows.slice(0,18),{...rows[18],verifiedArtwork:true}]), /Artwork requires/);
 assert.throws(()=>validate([...rows.slice(0,18),{...rows[18],approval:"APPROVED"}]), /No unsupported approval/);
 const shell=fs.readFileSync("src/components/site/shell.tsx","utf8");
-assert(shell.includes('className="a11y-action-label">{hw.fontDown}'));
-assert(shell.includes('className="a11y-action-label">{hw.fontUp}'));
+assert(shell.includes('className="a11y-action-label">{chrome.t("fontDown")}'));
+assert(shell.includes('className="a11y-action-label">{chrome.t("fontUp")}'));
 console.log("PASS: 19 evidence gates, negative tests and translated visible labels");

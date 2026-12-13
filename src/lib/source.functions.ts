@@ -5,6 +5,7 @@ import { decide } from "@/lib/policy-decision";
 import { assertProductionAuth } from "@/lib/publish-guard";
 import { assembleTool, hasStoredSheet, type ToolSheet } from "@/lib/tools/bridge";
 import { getTool, tools } from "@/lib/tools/catalog";
+import { isClinicalRightsHeld } from "@/lib/tools/rights-boundary";
 import { restoreCopyTx, saveSheetTx } from "@/lib/tools/write-sheet";
 
 export type SourceRole = "admin" | "subscriber";
@@ -36,12 +37,38 @@ async function sqlClient() {
 }
 
 async function seed(sql: Awaited<ReturnType<typeof sqlClient>>) {
+  // Never seed (or implicitly publish tools) in a configured remote database
+  // during GET reads. Only the embedded preview database may receive fixtures.
+  const { dbSource } = await import("@/lib/db");
+  if (dbSource !== "pglite") return;
+  // ADMIN E2E FIXTURE: create a verified-in-test member row, NOT an auth bypass.
+  // Only inside a GitHub Actions runner, explicitly opted-in and backed by
+  // in-memory PGlite. Real databases and ordinary previews cannot use this.
+  if (
+    process.env.CE_ADMIN_E2E_FIXTURE === "true" &&
+    process.env.CI === "true" &&
+    process.env.GITHUB_ACTIONS === "true" &&
+    process.env.VITE_AUTH_ENABLED === "false" &&
+    !process.env.DATABASE_URL?.trim()
+  ) {
+    // The member table has a foreign key into Better Auth's user table.
+    // Build this synthetic fixture only in disposable CI PGLite, never Neon.
+    await sql`
+      insert into "user" ("id", "name", "email", "emailVerified")
+      values ('dev-user', 'CI-only Administrator', 'ci-admin@invalid.example', false)
+      on conflict ("id") do nothing
+    `;
+    await sql`
+      insert into member (user_id, role) values ('dev-user', 'admin')
+      on conflict (user_id) do update set role = 'admin'
+    `;
+  }
   const count = await sql<{ n: number }>`select count(*)::int as n from source_tool`;
   if (Number(count[0]?.n ?? 0) > 0) return;
   for (const tool of tools) {
     await sql`
       insert into source_tool (slug, kind, title, lead, published)
-      values (${tool.slug}, ${tool.kind}, ${tool.title}, ${tool.lead}, true)
+      values (${tool.slug}, ${tool.kind}, ${tool.title}, ${tool.lead}, ${!isClinicalRightsHeld(tool.slug)})
     `;
   }
 }
@@ -110,12 +137,12 @@ export const readCatalog = createServerFn({ method: "GET" }).handler(async () =>
   const rows = await sql<{ slug: string; kind: string; title: string; lead: string; published: unknown }>`
     select slug, kind, title, lead, published from source_tool order by title
   `;
-  return rows.map((row) => ({ ...row, published: asBool(row.published) })) satisfies SourceTool[];
+  return rows.filter((row) => !isClinicalRightsHeld(row.slug)).map((row) => ({ ...row, published: asBool(row.published) })) satisfies SourceTool[];
 });
 
 export const readTool = createServerFn({ method: "GET" })
   .inputValidator((slug: string) => {
-    if (!/^[a-z0-9-]{1,80}$/.test(slug)) throw new Error("Ferramenta fora da fonte.");
+    if (!/^[a-z0-9-]{1,80}$/.test(slug) || isClinicalRightsHeld(slug)) throw new Error("Ferramenta fora da fonte.");
     return slug;
   })
   .handler(async ({ data: slug }) => {
@@ -139,9 +166,8 @@ export const ensureRole = createServerFn({ method: "POST" })
     await seed(sql);
     await sql`
       insert into member (user_id, role)
-      select ${context.userId},
-        case when exists (select 1 from member where role = 'admin') then 'subscriber' else 'admin' end
-      where not exists (select 1 from member where user_id = ${context.userId})
+      values (${context.userId}, 'subscriber')
+      on conflict (user_id) do nothing
     `;
     const rows = await sql<{ role: SourceRole }>`select role from member where user_id = ${context.userId}`;
     return { role: rows[0]?.role === "admin" ? "admin" : "subscriber" } as const;
@@ -181,9 +207,11 @@ export const saveTool = createServerFn({ method: "POST" })
     if (!known.has(input.slug) || title.length < 3 || title.length > 80 || lead.length < 10 || lead.length > 400) {
       throw new Error("Título ou texto fora do limite.");
     }
+    if (input.published === true && isClinicalRightsHeld(input.slug)) throw new Error("Instrumento em revisão de direitos.");
     return { slug: input.slug, title, lead, published: input.published === true };
   })
   .handler(async ({ context, data }) => {
+    if (data.published && isClinicalRightsHeld(data.slug)) throw new Error("Instrumento em revisão de direitos.");
     assertProductionAuth();
     const { withSqlTransaction } = await import("@/lib/db");
     await withSqlTransaction(async (sql) => {

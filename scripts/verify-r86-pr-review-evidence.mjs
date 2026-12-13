@@ -104,7 +104,7 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
     const {appendFileSync}=await import('node:fs');
     appendFileSync(process.env.GITHUB_STEP_SUMMARY,
       '\n### R86: GitHub review evidence (not release)\n\n'+
-      '- HEAD: \`'+result.headSha+'\`\n'+
+      '- HEAD: `'+result.headSha+'`\n'+
       '- PR reviews: '+result.observedReviewRecords+'; requested: '+result.reviewerRequests+
       '; independent current-head GitHub review candidates: '+result.independentCurrentHeadGithubApprovalCandidates+'\n'+
       '- Changed files: '+result.changedFiles+'; commits: '+result.commits+

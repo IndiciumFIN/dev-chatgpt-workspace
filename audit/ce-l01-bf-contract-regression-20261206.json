@@ -1,0 +1,54 @@
+{
+  "protocol": "CE.L01.BF.CONTRACT_REGRESSION.v1",
+  "baseline": "9fa0f827fb016fda8ab97da62c55012a360f74b0",
+  "selected": [
+    {
+      "name": "audit:publication",
+      "steps": [
+        [
+          "scripts/check-local-publication.mjs"
+        ],
+        [
+          "--experimental-strip-types",
+          "scripts/test-local-publication.mjs"
+        ]
+      ]
+    },
+    {
+      "name": "audit:canonical",
+      "steps": [
+        [
+          "scripts/audit-canonical-bindings.mjs"
+        ]
+      ]
+    },
+    {
+      "name": "audit:canonical:test",
+      "steps": [
+        [
+          "scripts/test-canonical-contracts.mjs"
+        ]
+      ]
+    },
+    {
+      "name": "audit:surfaces:v2",
+      "steps": [
+        [
+          "scripts/audit-surface-bindings-v2.mjs"
+        ]
+      ]
+    },
+    {
+      "name": "audit:surfaces:v2:test",
+      "steps": [
+        [
+          "scripts/test-surface-bindings-v2.mjs"
+        ]
+      ]
+    }
+  ],
+  "scope": "Disposable checkout; local publication uses synthetic in-memory storage; canonical and surface checks generate local registers and test negative cases. No persistence to repository or operational DB. No package hooks activated.",
+  "remaining_commands_after_selection": 38,
+  "status": "PENDING_CI",
+  "release_eligible": false
+}

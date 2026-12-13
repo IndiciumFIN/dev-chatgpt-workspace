@@ -1,3 +1,9 @@
+import {readFileSync as readDelta} from 'node:fs';
+const WAVE10=JSON.parse(readDelta(new URL('../../audit/ce-l02b-20261206/wo-candidates-wave10-20261213.json',import.meta.url),'utf8'));
+if(WAVE10.protocol!=='CE.PMO.CONFLICT.DELTA.v1'||WAVE10.release!=='HOLD_HUMAN'||Object.keys(WAVE10.mappings).length!==4)throw Error('INVALID_WAVE10_SCOPE');
+import {readFileSync} from 'node:fs';
+const WAVE9=JSON.parse(readFileSync(new URL('../../audit/ce-l02b-20261206/wo-candidates-wave9-20261213.json',import.meta.url),'utf8'));
+if(WAVE9.protocol!=='CE.PMO.CONFLICT.CANDIDATES.v1'||WAVE9.release!=='HOLD_HUMAN'||Object.keys(WAVE9.mappings).length!==119)throw Error('INVALID_WAVE9_SCOPE');
 /** PMO pre-triage only: not an OPA decision, no promotion authority. */
 export const CANONICAL_SOURCE_CANDIDATES={
   'src/components/site/shell.tsx':{
@@ -89,7 +95,15 @@ export function triageCanonicalConflict(path,{equivalent=false}={}){
     const proposal=observedCandidates[path];
     if(proposal){wo=proposal.wo;priority=proposal.priority;domain=proposal.domain;}
   }
-  const candidate=CANONICAL_SOURCE_CANDIDATES[path]??null;
+  if(!wo&&Object.hasOwn(WAVE9.mappings,path)){
+    const proposed=WAVE9.mappings[path];
+    wo=proposed.wo;priority=proposed.priority;domain=proposed.domain;
+  }
+  if(!wo&&Object.hasOwn(WAVE10.mappings,path)){
+    const proposed=WAVE10.mappings[path];
+    wo=proposed.wo;priority=proposed.priority;domain=proposed.domain;
+  }
+  const candidate=Object.hasOwn(CANONICAL_SOURCE_CANDIDATES,path)?CANONICAL_SOURCE_CANDIDATES[path]:null;
   return {
     path,domain,priority,
     proposedWo:wo,
@@ -135,4 +149,21 @@ export function buildCanonicalTriage(collisions,semantic){
   };
   if(counts.total!==counts.semanticEquivalent+counts.needingReview)throw Error('INCOMPLETE_DISPOSITION');
   return {schemaVersion:'1.0.0',sourceType:'READ_ONLY_PRE_TRIAGE',counts,items,releaseGate:'HOLD_HUMAN',mainUpdated:false};
+}
+
+/** Read-only audit can demonstrate full coverage while mapping is explicitly held.
+ * This queue does not assign an owner or admit any work order.
+ */
+export function buildUnmappedHoldQueue(triage, mainSha, trackingIssue) {
+  if(!/^[a-f0-9]{40}$/.test(mainSha)||trackingIssue!=='https://github.com/IndiciumFIN/dev-chatgpt-workspace/issues/149')throw Error('INVALID_HOLD_QUEUE_CONTEXT');
+  const rows=triage.items.filter(x=>x.mappingStatus==='WO_MAPPING_REQUIRED');
+  const mapped=triage.items.filter(x=>x.mappingStatus==='CANDIDATE_WO_MAPPING');
+  if(rows.length!==triage.counts.unresolvedWoMappings||mapped.length!==triage.counts.candidateWoMappings||
+     rows.length+mapped.length!==triage.items.length||triage.counts.total!==triage.items.length||
+     new Set(triage.items.map(x=>x.path)).size!==triage.items.length||
+     triage.items.some(x=>x.releaseGate!=='HOLD_HUMAN'||x.decision!=='NOT_APPROVED'||x.kernelAdmission!=='NOT_VERIFIED')||
+     rows.some(x=>x.proposedWo!==null)||mapped.some(x=>!/^WO-/.test(x.proposedWo??'')))throw Error('INCOMPLETE_HOLD_QUEUE');
+  return {protocol:'CE.PMO.UNMAPPED_CONFLICTS.v1',mainSha,trackingIssue,mappingComplete:rows.length===0,
+    releaseGate:'HOLD_HUMAN',formallyApproved:0,count:rows.length,
+    items:rows.map(x=>({path:x.path,sources:x.sources,proposedWo:null,status:'WO_MAPPING_REQUIRED',decision:'NOT_APPROVED',releaseGate:'HOLD_HUMAN'}))};
 }

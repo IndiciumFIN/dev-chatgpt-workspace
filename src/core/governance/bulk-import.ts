@@ -69,7 +69,14 @@ export type ImportReview = {
 export const LIMITS={maxBytes:5*1024*1024,maxRows:10000,maxColumns:60,maxCellChars:4096} as const;
 function stop(message:string):never{throw new Error(message);}
 function canonicalHeader(v:string){return v.normalize('NFKC').trim().toLocaleLowerCase('pt-BR').replace(/[\s_-]+/g,'');}
-const suspicious=/^[\s\u0000-\u001f\uFEFF]*[=+\-@]/;
+const suspicious={test(value:string){
+  // Preserve the original prefix semantics, including C0 controls.
+  for(const char of value){
+    if(/\s/.test(char)||char.charCodeAt(0)<=31)continue;
+    return "=+-@".includes(char);
+  }
+  return false;
+}};
 const idPattern=/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$/;
 
 function csv(text:string,delimiter:string):ParsedImport['rows']{
@@ -197,7 +204,7 @@ function convert(raw:string,field:ImportField):unknown{
       return json;
     }
     default:
-      if(/[\u0000-\u0008\u000B-\u001F]/.test(v))throw Error('Caracteres de controle são proibidos.');
+      if(Array.from(v).some(char=>{const code=char.charCodeAt(0);return code<=8||(code>=11&&code<=31);}))throw Error('Caracteres de controle são proibidos.');
       return v;
   }
 }

@@ -15,7 +15,7 @@ O objetivo deste projeto é manter uma base pública, auditável e governada par
 
 Este workspace opera com política explícita:
 - autenticação desligada por padrão (`VITE_AUTH_ENABLED=false`)
-- banco desligado por política do backup público (`DB_ENABLED = false`)
+- banco em PGLite quando `DATABASE_URL` está vazio, e Neon quando a variável está preenchida. `src/lib/db.ts` não tem mais `DB_ENABLED`
 - conteúdo clínico fora do índice até ter fonte e validação humanas
 - `md_gate` fechado para publicação/"release" formal
 
@@ -37,7 +37,7 @@ npm run build:spa
 ```
 
 Os pontos relevantes incluem:
-- `check-generated-fresh` para garantir contratos gerados em sincronia com o código
+- `node scripts/check-generated-fresh.mjs` para garantir contratos gerados em sincronia com o código. O check remoto `verify` é o job do GitHub Actions, não um script `npm run verify`.
 - `check-cko-packages` para verificar integridade de pacotes CKO
 - `check-contract-coverage` para garantir cobertura completa de contratos e entidades
 

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {validateMigrationManifest,parseTree,parseNameStatus,classifyCandidateRisk,detectMainMigrationCollisions,reconcileBranchPopulation} from './lib/main-migration-core.mjs';
+import {validateMigrationManifest,parseTree,parseNameStatus,classifyCandidateRisk,detectMainMigrationCollisions,reconcileBranchPopulation,historicalMigrationSources,currentMigrationScope,reconcileMigrationExceptions} from './lib/main-migration-core.mjs';
 
 const manifest=JSON.parse(readFileSync('registers/governance/main-migration-scope.v1.json','utf8'));
 test('scope contains a controlled, versioned branch universe with explicit HOLD',()=>{
@@ -105,4 +105,52 @@ test('read-only branch auditor never persists git checkout credentials',()=>{
   assert.match(workflow,/persist-credentials:\s*false/);
   assert.doesNotMatch(workflow,/persist-credentials:\s*true/);
   assert.match(workflow,/permissions:\s*\n\s*contents:\s*read/);
+});
+
+test('historical population counts receipt-verified retired sources separately and fails closed on reappearance or wrong SHA',()=>{
+ const sha='a'.repeat(40), main='b'.repeat(40);
+ const declared=[{name:'archivamento',observedSha:sha},{name:'active',observedSha:main}];
+ const heads=new Map([['main',main],['active',main]]);
+ const ok=historicalMigrationSources(declared,heads,new Map([['archivamento',sha]]));
+ assert.equal(ok.population.complete,true);
+ assert.equal(ok.activeCount,1);
+ assert.equal(ok.retired.size,1);
+ assert.equal(ok.historicalObserved.length,2);
+ assert.deepEqual(historicalMigrationSources(declared,heads,new Map()).population.missing,['archivamento']);
+ assert.throws(()=>historicalMigrationSources(declared,heads,new Map([['archivamento',main]])),/HISTORICAL_SHA_MISMATCH/);
+ assert.throws(()=>historicalMigrationSources(declared,new Map([...heads,['archivamento',sha]]),new Map([['archivamento',sha]])),/REAPPEARED/);
+ assert.throws(()=>historicalMigrationSources(declared,heads,new Map([['wutrib/test',sha]])),/INVALID_RETIRED_SOURCE/);
+ assert.equal(historicalMigrationSources(declared,new Map([...heads,['unexpected',main]]),new Map([['archivamento',sha]])).population.complete,false);
+});
+
+test('current CE cohort is separately versioned and cannot absorb WU-TRIB or unknown refs',()=>{
+ const sha='a'.repeat(40);
+ const cohort={protocol:'CE.BRANCH.COHORT.v1',main_sha:sha,counts:{ce:2},branches:[{name:'archivamento',sha},{name:'new-ce',sha}]};
+ const current=currentMigrationScope(cohort,manifest);
+ assert.equal(current.branches.length,2);
+ assert.equal(current.branches[1].category,'UNCLASSIFIED_HOLD');
+ assert.equal(current.branches[0].status,null);
+ const pop=historicalMigrationSources(current.branches,new Map([['main',sha],['archivamento',sha],['new-ce',sha],['unknown',sha]]),new Map());
+ assert.deepEqual(pop.population.untracked,['unknown']);
+ assert.equal(pop.population.complete,false);
+ const wrong=structuredClone(cohort);wrong.branches[1].name='wutrib/test';
+ assert.throws(()=>currentMigrationScope(wrong,manifest),/INVALID_CURRENT_SOURCE/);
+ const dup=structuredClone(cohort);dup.branches[1].name='archivamento';
+ assert.throws(()=>currentMigrationScope(dup,manifest),/INVALID_CURRENT_SOURCE/);
+});
+
+test('explicit absent pins are not retirements and outside probes cannot drift',()=>{
+ const a='a'.repeat(40),b='b'.repeat(40);
+ const declared=[{name:'missing',observedSha:a},{name:'active',observedSha:b}];
+ const cohort={ref_exceptions:{protocol:'CE.BRANCH.REF_EXCEPTION.v1',absent_sha_pinned:[{branch:'missing',source_sha:a,remote_ref_absent:true,retirement:false}],live_outside_cohort:[{branch:'probe',sha:b}]}};
+ const heads=new Map([['main',b],['active',b],['probe',b]]);
+ const ok=reconcileMigrationExceptions(cohort,declared,heads,new Map());
+ assert.equal(ok.absent.get('missing'),a);assert.equal(ok.outside.get('probe'),b);
+ assert.equal(ok.heads.has('probe'),false);assert.equal(heads.has('probe'),true);
+ assert.equal(historicalMigrationSources(declared,ok.heads,ok.absent).population.complete,true);
+ assert.throws(()=>reconcileMigrationExceptions(cohort,declared,new Map([...heads,['missing',a]]),new Map()),/REAPPEARED/);
+ assert.throws(()=>reconcileMigrationExceptions(cohort,declared,new Map([...heads,['probe',a]]),new Map()),/OUTSIDE_REF_DRIFT/);
+ assert.throws(()=>reconcileMigrationExceptions(cohort,declared,heads,new Map([['missing',a]])),/INVALID_ABSENT_PIN/);
+ const wrong=structuredClone(cohort);wrong.ref_exceptions.absent_sha_pinned[0].source_sha=b;
+ assert.throws(()=>reconcileMigrationExceptions(wrong,declared,heads,new Map()),/INVALID_ABSENT_PIN/);
 });

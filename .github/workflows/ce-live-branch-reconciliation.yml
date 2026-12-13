@@ -4,22 +4,6 @@ on:
   schedule:
     # Twice daily, UTC; scheduled workflows execute only from the default branch.
     - cron: '23 7,19 * * *'
-  pull_request:
-    paths:
-      - '.github/workflows/ce-live-branch-reconciliation.yml'
-      - 'scripts/ce-live-branch-reconcile.mjs'
-      - 'scripts/lib/ce-live-branch-reconcile-core.mjs'
-      - 'scripts/ce-live-branch-reconcile.test.mjs'
-      - 'scripts/ce-large-pr-native-diff.mjs'
-      - 'scripts/ce-large-pr-native-diff.test.mjs'
-      - 'scripts/ce-pr32-baseline-diagnostic.mjs'
-      - 'scripts/ce-pr32-baseline-diagnostic.test.mjs'
-      - 'scripts/ce-pr32-17-content-screen.mjs'
-      - 'scripts/ce-pr32-17-content-screen.test.mjs'
-      - 'scripts/ce-pr32-browser-p0.mjs'
-      - 'scripts/ce-global-scorecard.mjs'
-      - 'scripts/ce-global-scorecard.test.mjs'
-      - 'registers/governance/ce-branch-completion-20261120.v1.json'
 permissions:
   contents: read
 concurrency:

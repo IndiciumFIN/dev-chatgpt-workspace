@@ -74,8 +74,37 @@ async function replay(name,entries){
    requireOk(denied,"Approval mutation not denied");
    checks.approval_mutation_denied=denied;
   }
-  const tables=await db.query("select count(*)::int as n, count(*) filter (where relrowsecurity)::int as rls from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'");
-  return {name,state:"ISOLATED_REPLAY_OK_NOT_ADMITTED",results,checks,table_count:Number(tables.rows[0].n),rls_enabled:Number(tables.rows[0].rls),release:"HOLD_RLS_DICTIONARY_RIGHTS_REVIEW"};
+  const securityFile=name==="CAREER"?"migrations/candidate/security/0001_career_deny_default_HOLD.sql":"migrations/candidate/security/0002_i18n_deny_default_HOLD.sql";
+  const securitySql=readFileSync(securityFile,"utf8");
+  const before=await db.query("select c.relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' order by c.relname");
+  const tableNames=before.rows.map(x=>x.relname);
+  requireOk(tableNames.length===(name==="CAREER"?43:1)&&tableNames.every(x=>/^[a-z_][a-z0-9_]*$/.test(x)),"Candidate table scope mismatch");
+  const secured=[...securitySql.matchAll(/^ALTER TABLE public\.([a-z_][a-z0-9_]*) ENABLE ROW LEVEL SECURITY;$/gm)].map(x=>x[1]).sort();
+  requireOk(JSON.stringify(secured)===JSON.stringify(tableNames),"RLS exact table scope mismatch");
+  const expected=tableNames.flatMap(table=>["ALTER TABLE public."+table+" ENABLE ROW LEVEL SECURITY;","ALTER TABLE public."+table+" FORCE ROW LEVEL SECURITY;","REVOKE ALL PRIVILEGES ON TABLE public."+table+" FROM PUBLIC;"]).sort();
+  const statements=securitySql.split("\n").map(x=>x.trim()).filter(x=>x&&!x.startsWith("--")).sort();
+  requireOk(JSON.stringify(statements)===JSON.stringify(expected),"Unexpected security SQL statement");
+  for(let round=0;round<2;round++)await db.exec(securitySql);
+  const tables=await db.query("select count(*)::int as n, count(*) filter (where relrowsecurity and relforcerowsecurity)::int as rls from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'");
+  requireOk(Number(tables.rows[0].n)===tableNames.length&&Number(tables.rows[0].rls)===tableNames.length,"RLS coverage failure");
+  await db.exec("CREATE ROLE ce_candidate_probe NOLOGIN NOSUPERUSER NOBYPASSRLS");
+  const acl=await db.query("select count(*)::int as n from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and has_table_privilege('ce_candidate_probe',c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')");
+  requireOk(Number(acl.rows[0].n)===0,"Unapproved role has table grants");
+  // Temporary synthetic grants in isolated memory test RLS itself, not just ACL.
+  await db.exec("GRANT USAGE ON SCHEMA public TO ce_candidate_probe");
+  for(const table of tableNames)await db.exec("GRANT SELECT ON public."+table+" TO ce_candidate_probe");
+  await db.exec("SET ROLE ce_candidate_probe");
+  let visible=0;
+  for(const table of tableNames)visible+=await scalar("select count(*) as n from public."+table);
+  await db.exec("RESET ROLE");
+  for(const table of tableNames)await db.exec("REVOKE SELECT ON public."+table+" FROM ce_candidate_probe");
+  await db.exec("REVOKE USAGE ON SCHEMA public FROM ce_candidate_probe");
+  requireOk(visible===0,"RLS leaked rows to synthetic role");
+  checks.rls_probe_tables=tableNames.length;
+  checks.rls_probe_visible_rows=visible;
+  checks.rls_default_acl_denied=true;
+  checks.rls_replay_rounds=2;
+  return {name,state:"ISOLATED_REPLAY_OK_NOT_ADMITTED",results,checks,table_count:Number(tables.rows[0].n),rls_enabled:Number(tables.rows[0].rls),release:"HOLD_DICTIONARY_RIGHTS_INDEPENDENT_SECURITY_REVIEW"};
  }catch(error){return {name,state:"HOLD_INVARIANTS",results,error_kind:error?.code&&/^[0-9A-Z]{5}$/.test(error.code)?error.code:"INVARIANT"};}
  finally{await db.close();}
 }

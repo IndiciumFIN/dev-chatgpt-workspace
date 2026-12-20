@@ -12,7 +12,7 @@
   },
   "ref_exceptions": {
     "protocol": "CE.BRANCH.REF_EXCEPTION.v1",
-    "note": "2026-12-12: six absent unretired SHA pins retained; five additional live refs enrolled as pending evidence. Prior outside-cohort reasons preserved in absent pins. No retirement or promotion. 2026-12-13: two closeout probes identical to main pinned outside cohort; any SHA drift remains a blocking condition.",
+    "note": "2026-12-12: six absent unretired SHA pins retained; five additional live refs enrolled as pending evidence. Prior outside-cohort reasons preserved in absent pins. No retirement or promotion. 2026-12-13: two closeout probes identical to main pinned outside cohort; any SHA drift remains a blocking condition. 2026-12-20: three deleted ancestor refs pinned absent without retirement, because the frozen retirement main_sha cannot be rewritten. closeout/integration-20261212 named outside the cohort. No PR merged.",
     "absent_sha_pinned": [
       {
         "branch": "feat/projection-unica-f0-suite-real",
@@ -55,6 +55,27 @@
         "remote_ref_absent": true,
         "retirement": false,
         "reason": "CANDIDATE_VALIDATOR_NOT_PROMOTED"
+      },
+      {
+        "branch": "audit/ce-l02b-global-20261206",
+        "source_sha": "eb251fcdb170a996fba7d6a5f4c7dba4c95659f3",
+        "remote_ref_absent": true,
+        "retirement": false,
+        "reason": "REMOTE_REF_ABSENT_ANCESTOR_OF_MAIN"
+      },
+      {
+        "branch": "audit/cko-f01-recovery-20261128",
+        "source_sha": "2f8549664ee37400dac23c6644170c80f4b545e0",
+        "remote_ref_absent": true,
+        "retirement": false,
+        "reason": "REMOTE_REF_ABSENT_ANCESTOR_OF_MAIN"
+      },
+      {
+        "branch": "feat/ce-bl014-human-review-20261205",
+        "source_sha": "f619159415237ad2fdfc898b4674a24dc89b2045",
+        "remote_ref_absent": true,
+        "retirement": false,
+        "reason": "REMOTE_REF_ABSENT_ANCESTOR_OF_MAIN"
       }
     ],
     "live_outside_cohort": [
@@ -67,6 +88,11 @@
         "branch": "closeout-probe-20261212",
         "sha": "d60ab056c3b6b43952794032c5258effc0e7716b",
         "reason": "MAIN_IDENTICAL_CLOSEOUT_PROBE_HOLD_NO_PROMOTION"
+      },
+      {
+        "branch": "closeout/integration-20261212",
+        "sha": "5d0b719ce80a25dbfec6b374da0ada5fd3d3ee63",
+        "reason": "PR_273_GATES_RED_NO_PROMOTION"
       }
     ]
   },
@@ -4292,5 +4318,38 @@
     "promotion": false,
     "retirement": false,
     "prior_failure_run": 49061130364
+  },
+  "agent_execution_20261220": {
+    "protocol": "CE.AGENT.EXECUTABLE.v1",
+    "can_reach_100_percent_of_platform": false,
+    "can_reach_100_percent_of_agent_safe_work": false,
+    "merged_pull_requests": [],
+    "not_merged": {
+      "reason": "No open PR is concluded. PR #273 is mergeable and red. The others are draft, HOLD, or conflicting.",
+      "preserved_hold": [
+        32,
+        36,
+        37,
+        263,
+        259,
+        31,
+        40,
+        38
+      ]
+    },
+    "other_repositories_not_merged": [
+      "indicium360",
+      "agents-cko",
+      "calculadorasdeenfermagem",
+      "swift-honey-cactus-sail"
+    ],
+    "cannot_execute": [
+      "legal clearance",
+      "remote database homologation",
+      "auth enablement",
+      "clinical publication",
+      "promotion of untrusted validators",
+      "rewrite of historical retirement proofs"
+    ]
   }
 }

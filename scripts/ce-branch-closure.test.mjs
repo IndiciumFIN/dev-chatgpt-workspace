@@ -123,8 +123,8 @@ test("retirement extension preserves historical closure and denies higher states
   assert.equal(data.counts.ce, 67);
   assert.equal(data.technical_retirement.counts.pending, 37);
   const pins = data.ref_exceptions.absent_sha_pinned;
-  assert.equal(pins.length, 6);
-  assert.equal(new Set(pins.map(p => p.branch)).size, 6);
+  assert.equal(pins.length, 9);
+  assert.equal(new Set(pins.map(p => p.branch)).size, 9);
   for (const pin of pins) {
     assert.equal(pin.remote_ref_absent, true);
     assert.equal(pin.retirement, false);

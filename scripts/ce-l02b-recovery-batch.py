@@ -111,6 +111,17 @@ def route(path, mode):
         return "HISTORICAL_EVIDENCE_REVIEW"
     return "FUNCTIONAL_OR_RIGHTS_REVIEW"
 
+def classify_live_ref(pin, observed, ref_present, commit_present, pin_ancestor_of_observed, observed_ancestor_of_main):
+    """Keep membership on the pinned SHA. A moved ref is acceptable only when that pin and the new tip are both already in main."""
+    if not ref_present:
+        require(commit_present, "pinned source commit absent")
+        return "RETAINED_ABSENT_REF"
+    if observed == pin:
+        return "PIN_MATCH"
+    if pin_ancestor_of_observed and observed_ancestor_of_main:
+        return "CONTAINED_IN_MAIN"
+    return "UNMERGED_DRIFT"
+
 def self_test():
     a=("a"*40,"100644")
     b=("b"*40,"100644")
@@ -128,6 +139,16 @@ def self_test():
     require(route("link","120000")=="SECURITY_REVIEW","symlink")
     require(route(".github/workflows/test.yml","100644")=="CI_SUPPLY_CHAIN_REVIEW","ci")
     require(route("_archive/docs/a.md","100644")=="HISTORICAL_EVIDENCE_REVIEW","archive route")
+    require(classify_live_ref("p","p",True,True,False,False)=="PIN_MATCH","pin")
+    require(classify_live_ref("p",None,False,True,False,False)=="RETAINED_ABSENT_REF","retained")
+    require(classify_live_ref("p","n",True,True,True,True)=="CONTAINED_IN_MAIN","contained")
+    require(classify_live_ref("p","n",True,True,True,False)=="UNMERGED_DRIFT","unmerged")
+    try:
+        classify_live_ref("p",None,False,False,False,False)
+    except ValueError as exc:
+        require(str(exc)=="pinned source commit absent","lost pin")
+    else:
+        require(False,"lost pin must fail")
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
@@ -152,8 +173,11 @@ def main():
         manifest=load(snapshot/"global-manifest.json")
         baseline_sha=manifest["baseline"]
         require(baseline_sha==evidence["baseline"],"Baseline evidence mismatch")
+        live_main=None
         if args.main_ref:
-            require(git(repo,"rev-parse",args.main_ref+"^{commit}").stdout.decode().strip()==baseline_sha,"Live main drift; rebuild inventory first")
+            live_main=git(repo,"rev-parse",args.main_ref+"^{commit}").stdout.decode().strip()
+            if live_main!=baseline_sha:
+                require(git(repo,"merge-base","--is-ancestor",baseline_sha,live_main,check=False).returncode==0,"Live main drift; rebuild inventory first")
         baseline=tree(repo,baseline_sha,args.fetch_missing)
         index=collections.defaultdict(list)
         for path,key in baseline.items():
@@ -174,10 +198,30 @@ def main():
         require({x["pr"]:x["previous_head"] for x in overlay["sources"]}==sources,"Overlay previous source map mismatch")
         live={x["pr"]:x["current_head"] for x in overlay["sources"]}
         require(len(live)==len(sources) and set(live)==set(sources),"Overlay source coverage")
+        unmerged=[]
+        contained=[]
+        retained=[]
         if args.main_ref:
             for x in overlay["sources"]:
                 remote="refs/remotes/origin/"+x["branch"]
-                require(git(repo,"rev-parse",remote+"^{commit}").stdout.decode().strip()==x["current_head"],"Live source drift PR "+str(x["pr"]))
+                found=git(repo,"rev-parse",remote+"^{commit}",check=False)
+                pin=x["current_head"]
+                if found.returncode==0:
+                    observed=found.stdout.decode().strip()
+                    pin_before=observed==pin or git(repo,"merge-base","--is-ancestor",pin,observed,check=False).returncode==0
+                    in_main=git(repo,"merge-base","--is-ancestor",observed,live_main,check=False).returncode==0
+                    kind=classify_live_ref(pin,observed,True,True,pin_before,in_main)
+                else:
+                    present=git(repo,"cat-file","-e",pin+"^{commit}",check=False).returncode==0
+                    kind=classify_live_ref(pin,None,False,present,False,False)
+                if kind=="UNMERGED_DRIFT":
+                    unmerged.append(x["pr"])
+                elif kind=="CONTAINED_IN_MAIN":
+                    contained.append(x["pr"])
+                elif kind=="RETAINED_ABSENT_REF":
+                    retained.append(x["pr"])
+            print(json.dumps(dict(contained_in_main=contained,retained_absent_ref=retained,unmerged_drift=unmerged),separators=(",",":")))
+            require(not unmerged,"Live source drift PR "+",".join(str(n) for n in unmerged))
         pr=overlay["changed_pr"]
         require([n for n in sources if sources[n]!=live[n]]==[pr],"Unexpected overlay drift")
         require(sources[pr]==overlay["old_head"] and live[pr]==overlay["current_head"],"Overlay pin mismatch")
@@ -248,6 +292,7 @@ def main():
             no_common_ancestor_count=sum(r["merge_base"] is None for r in ancestry),
             recovery_queues={k:len(v) for k,v in sorted(queues.items())},
             status="HOLD_SOURCE_MISMATCH" if mismatches else "METADATA_VERIFIED_HOLD_SEMANTIC_RIGHTS_CLINICAL_REVIEW",
+            live_ref_classification=dict(contained_in_main=contained,retained_absent_ref=retained,unmerged_drift=unmerged),
             controls=dict(source_content_written=False,clinical_approval=False,semantic_approval=False,merge=False,deploy=False,production=False))
         # Reconcile baseline queues against the actual integration checkout, without admitting content.
         candidate_sha=git(repo,"rev-parse","HEAD^{commit}").stdout.decode().strip()

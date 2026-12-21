@@ -1,0 +1,18 @@
+{
+  "protocol": "CE.POLICY.APPROVAL.v1",
+  "version": "1.0.0",
+  "entries": [
+    {
+      "policy": "registers/governance/artifact-branch-candidate-policy.v1.json",
+      "policy_version": "1.0.0",
+      "pr": 309,
+      "validator": "scripts/ce-branch-policy-gate.py",
+      "tests": "scripts/ce-branch-policy-gate.test.py",
+      "workflow": ".github/workflows/ce-branch-policy-validation.yml",
+      "state": "CANDIDATE_PENDING_CI_AND_INDEPENDENT_REVIEW",
+      "approval": null,
+      "main_commit": null
+    }
+  ],
+  "limitations": "Validates contract and PR event only; does not prove regression tests, main ledger publication, independent approval, or required branch protection."
+}

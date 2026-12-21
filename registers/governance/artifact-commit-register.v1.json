@@ -1,7 +1,7 @@
 {
   "protocol": "CE.ARTIFACT.COMMIT_REGISTER.v1",
-  "version": "2.0.0",
-  "observed_head": "9026f2013d254b0604444c03fd9bcb8abc327f7e",
+  "version": "2.1.0",
+  "observed_head": "f010c01944faf9aefad083cc8ae6798c815bc176",
   "entries": [
     {
       "sha": "26eedcf39e1da6e1e0f1b9c88154ec83747f3858",
@@ -651,15 +651,60 @@
       ],
       "artifact_status": "EXACT_DIFF_VERIFIED",
       "main_status": "PENDING_MAIN"
+    },
+    {
+      "sha": "f010c01944faf9aefad083cc8ae6798c815bc176",
+      "pr": 309,
+      "branch": "auto/cko/grp-02/artifact-baseline",
+      "requested_task": "Controlar automaticamente defasagem entre inventário persistido e Git",
+      "executed_task": "Adicionar relatório CI de defasagem com separação de registros gerados e alterações substantivas",
+      "activity_ids": [
+        "P04.12",
+        "P04.13"
+      ],
+      "artifact_changes": [
+        {
+          "path": ".github/workflows/ce-continuous-artifact-register.yml",
+          "status": "modified",
+          "oid": "690dcf8a4bf33295dfadbea561bafb218d341d0b"
+        },
+        {
+          "path": "registers/governance/artifact-activity-plan.v1.json",
+          "status": "modified",
+          "oid": "1882bfecf4303e4dca165e12a9ab3aeed3bc9ec5"
+        },
+        {
+          "path": "registers/governance/artifact-commit-register.v1.json",
+          "status": "modified",
+          "oid": "8bd9d5b6b7750449dce243d1652fb6fa02c4f762"
+        },
+        {
+          "path": "registers/governance/artifact-freshness-policy.v1.json",
+          "status": "added",
+          "oid": "bc360756227bb1c20bbec3bf94af29fa8be80d22"
+        },
+        {
+          "path": "registers/governance/artifact-version-register.v1.json",
+          "status": "modified",
+          "oid": "110692d2165e2a8b6d4e2c9b14d8c18ac0c9a751"
+        },
+        {
+          "path": "scripts/ce-artifact-register-freshness.py",
+          "status": "added",
+          "oid": "d6630f837acb9f9469ae79077d014d1f56007f15"
+        }
+      ],
+      "artifact_status": "EXACT_DIFF_VERIFIED",
+      "main_status": "PENDING_MAIN"
     }
   ],
   "pending_containing_commit": {
     "activity_ids": [
-      "P04.12",
-      "P04.13"
+      "P04.20",
+      "P04.21"
     ],
-    "requested_task": "Controlar automaticamente defasagem entre inventário persistido e Git",
-    "executed_task": "Adicionar relatório CI de defasagem com separação de registros gerados e alterações substantivas",
+    "requested_task": "Registrar PRs e issues e reconciliar atividades",
+    "executed_task": "Persistir primeira página de PRs e issues com escopo explícito",
     "pr": 309,
     "sha_resolution": "containing commit; reconcile next update"
   }

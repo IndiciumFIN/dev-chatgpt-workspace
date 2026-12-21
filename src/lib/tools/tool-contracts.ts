@@ -31,6 +31,20 @@ function tool(slug: "imc" | "gotejamento", about: ToolContrato["about_tool"]): T
     result_ref: `result.${slug}`,
     component_refs: [`component.${slug}`],
     about_tool: about,
+    required_fields: formula.input_field_refs,
+    conditional_fields: [],
+    visibility: {
+      interno: ["nome", "idade", "setor", "data"],
+      sempre: formula.input_field_refs,
+      sob_demanda: [],
+      regulatorio: ["disclaimer"],
+      nunca_para_targeting: ["nome"],
+    },
+    evidence_refs: formula.test_vector_refs,
+    patient_safety: { certs: [], goals: ["consulta", "nao diagnostica"] },
+    seo_profile_ref: `seo.${slug}`,
+    i18n_profile_ref: "i18n.pt-BR",
+    analytics_profile_ref: "analytics.excluded",
   };
 }
 
@@ -40,11 +54,15 @@ export const toolContracts: Record<string, ToolContrato> = {
     escopo: "Adulto, peso em kg e altura em cm.",
     populacao: "Uso consultivo.",
     publico_alvo: "Equipe de enfermagem.",
+    contexto_assistencial: "Apoio ao calculo. A decisao permanece com a equipe.",
+    limitacoes: ["Nao diagnostica.", "Nao substitui avaliacao clinica."],
   }),
   gotejamento: tool("gotejamento", {
     objetivo: "Calcular mL/h e gotas por minuto.",
     escopo: "Volume, tempo e fator de gotejamento.",
     populacao: "Uso consultivo.",
     publico_alvo: "Equipe de enfermagem.",
+    contexto_assistencial: "Apoio ao calculo. Conferir a prescricao.",
+    limitacoes: ["Nao programa bomba.", "Nao substitui a prescricao."],
   }),
 };

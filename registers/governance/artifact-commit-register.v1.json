@@ -1,7 +1,7 @@
 {
   "protocol": "CE.ARTIFACT.COMMIT_REGISTER.v1",
-  "version": "3.1.0",
-  "observed_head": "9060325c54defad5b4751232c228f5122c52dd18",
+  "version": "3.2.0",
+  "observed_head": "aeedd90c966cdaad53d822d9f127db5e950c68e3",
   "entries": [
     {
       "sha": "26eedcf39e1da6e1e0f1b9c88154ec83747f3858",
@@ -1130,14 +1130,53 @@
       ],
       "artifact_status": "EXACT_DIFF_VERIFIED",
       "main_status": "PENDING_MAIN"
+    },
+    {
+      "sha": "aeedd90c966cdaad53d822d9f127db5e950c68e3",
+      "pr": 309,
+      "branch": "auto/cko/grp-02/artifact-baseline",
+      "requested_task": "Publicação remota e homologação",
+      "executed_task": "Workflow candidato de publicação manual protegida em PR existente",
+      "activity_ids": [
+        "P04.40.3"
+      ],
+      "artifact_changes": [
+        {
+          "path": ".github/workflows/ce-integrity-snapshot-publication.yml",
+          "status": "added",
+          "oid": "2dde12d478410a6e5e51b637210ca52ca5a1618b"
+        },
+        {
+          "path": "registers/governance/artifact-activity-plan.v1.json",
+          "status": "modified",
+          "oid": "c9843e1b475138abe324f29c3e4a9c014b496455"
+        },
+        {
+          "path": "registers/governance/artifact-commit-register.v1.json",
+          "status": "modified",
+          "oid": "fd162cde7a3a8073505de48f781ac2ba87dc44e3"
+        },
+        {
+          "path": "registers/governance/artifact-integrity-publication-register.v1.json",
+          "status": "modified",
+          "oid": "c86d4389cf9e4023884b33c1428bea3eb63e15d3"
+        },
+        {
+          "path": "registers/governance/artifact-version-register.v1.json",
+          "status": "modified",
+          "oid": "797f0e8118d4cc7a6bacaa39f4fa0a8b09ceded1"
+        }
+      ],
+      "artifact_status": "EXACT_DIFF_VERIFIED",
+      "main_status": "PENDING_MAIN"
     }
   ],
   "pending_containing_commit": {
     "activity_ids": [
       "P04.40.3"
     ],
-    "requested_task": "Publicação remota e homologação",
-    "executed_task": "Workflow candidato de publicação manual protegida em PR existente",
+    "requested_task": "Controlar defasagem persistida",
+    "executed_task": "Gate independente de frescor persistido com falha explícita e testes",
     "pr": 309,
     "sha_resolution": "containing commit; reconcile next update"
   }

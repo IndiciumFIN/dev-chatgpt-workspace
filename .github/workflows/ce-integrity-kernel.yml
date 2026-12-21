@@ -24,3 +24,14 @@ jobs:
           name: integrity-persisted-snapshot-candidate
           path: ${{ runner.temp }}/persisted-snapshot-candidate.json
           retention-days: 30
+  integrity-persisted-freshness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - run: python3 scripts/ce-integrity-persisted-gate.test.py
+      - run: python3 scripts/ce-integrity-persisted-gate.py --ref HEAD

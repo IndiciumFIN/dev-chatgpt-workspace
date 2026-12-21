@@ -1,17 +1,14 @@
 {
-  "version": "0.6.0",
+  "version": "0.7.0",
   "protocol": "CE.INTEGRITY.PUBLICATION.v1",
-  "state": "REMOTE_MANUAL_WORKFLOW_CANDIDATE",
+  "state": "PERSISTED_GATE_PENDING_CI",
   "pr": 309,
   "publication": "NOT_ACTIVATED",
+  "gate": "integrity-persisted-freshness",
   "controls": [
-    "trusted main execution",
-    "existing same-repository PR",
-    "candidate namespace",
-    "expected SHA",
-    "single snapshot diff",
-    "non-force push",
-    "environment approval configuration required"
+    "exact canonical snapshot comparison",
+    "missing or invalid snapshot fails",
+    "PR head checked rather than synthetic merge"
   ],
   "previous_checks": [
     {
@@ -30,14 +27,14 @@
       "conclusion": "success"
     },
     {
+      "name": "branch-policy",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
       "name": "verify",
       "status": "in_progress",
       "conclusion": null
-    },
-    {
-      "name": "integrity-kernel-physical",
-      "status": "completed",
-      "conclusion": "success"
     },
     {
       "name": "snapshot",
@@ -50,7 +47,7 @@
       "conclusion": "success"
     },
     {
-      "name": "branch-policy",
+      "name": "integrity-kernel-physical",
       "status": "completed",
       "conclusion": "success"
     },
@@ -60,5 +57,5 @@
       "conclusion": "success"
     }
   ],
-  "limitations": "Manual dispatch only; environment protection not verified; GITHUB_TOKEN push may not trigger CI; requires trusted main deployment and independent validation; not automatic per commit."
+  "limitations": "Gate expected to fail on stale snapshot; not required by main protection yet. Remote manual workflow remains candidate; bot CI retrigger and environment approval pending."
 }

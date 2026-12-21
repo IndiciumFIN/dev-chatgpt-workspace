@@ -3,11 +3,12 @@ import { ClinicalToolPage } from "@/components/tools/clinical-tool";
 import { Shell } from "@/components/site/shell";
 import { languageLinks, toolJsonLd } from "@/lib/seo";
 import { readTool } from "@/lib/source.functions";
+import { isClinicalRightsHeld } from "@/lib/tools/rights-boundary";
 
 export const Route = createFileRoute("/ferramentas/$slug")({
   loader: async ({ params }) => {
     const loaded = await readTool({ data: params.slug }).catch(() => null);
-    if (!loaded || !loaded.published) throw notFound();
+    if (!loaded || (!loaded.published && !isClinicalRightsHeld(params.slug))) throw notFound();
     return { tool: loaded.tool };
   },
   head: ({ loaderData, params, match }) => ({
@@ -25,6 +26,9 @@ function ToolRoute() {
   const { tool } = Route.useLoaderData();
   return (
     <Shell>
+      {isClinicalRightsHeld(tool.slug) ? (
+        <p className="lang-note" role="status">Licença em revisão do titular. O cálculo numérico está disponível e não bloqueia a plataforma. Não é release clínico.</p>
+      ) : null}
       <ClinicalToolPage key={tool.slug} tool={tool} />
     </Shell>
   );

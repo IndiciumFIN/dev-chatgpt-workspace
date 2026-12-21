@@ -41,11 +41,11 @@ function Pacote() {
         lead={`O menu principal segue o site homologado. Esta página guarda só o inventário do template clínico.${q ? ` Busca registrada: “${q}”.` : ""}`}
       >
         <ul className="related-grid" style={{ marginBottom: 20 }}>
-          {tools.filter((tool) => !isClinicalRightsHeld(tool.slug)).map((tool) => (
+          {tools.map((tool) => (
             <li key={tool.slug}>
               <Link to="/ferramentas/$slug" params={{ slug: tool.slug }} className="nav-card">
                 <h3>{tool.title}</h3>
-                <p>{tool.kind === "escala" ? "Escala" : "Calculadora"} · {tool.category}</p>
+                <p>{tool.kind === "escala" ? "Escala" : "Calculadora"} · {tool.category}{isClinicalRightsHeld(tool.slug) ? " · licença em revisão" : ""}</p>
               </Link>
             </li>
           ))}

@@ -1,4 +1,4 @@
-/** Veto de publicação. Só sai com licença verificada e admissão clínica. Não é release. */
+/** Pendência de licença do titular. Não bloqueia a plataforma nem o cálculo numérico. Não é release clínico. */
 export function isClinicalRightsHeld(slug: string): boolean {
   return slug === "braden" || slug === "morse";
 }

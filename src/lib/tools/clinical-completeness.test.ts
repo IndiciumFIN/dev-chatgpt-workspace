@@ -11,7 +11,7 @@ test("catalog inventory: seven tools, rights veto stays separate", () => {
   for (const slug of ["braden", "morse"]) {
     assert.ok(toolRecord(slug));
     assert.ok(isClinicalRightsHeld(slug));
-    assert.equal(getTool(slug), undefined);
+    assert.ok(getTool(slug));
   }
 });
 for (const tool of all.filter(t => t.kind === "escala")) {

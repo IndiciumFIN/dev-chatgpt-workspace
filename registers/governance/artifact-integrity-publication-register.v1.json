@@ -1,56 +1,10 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "protocol": "CE.INTEGRITY.PUBLICATION.v1",
   "state": "PREPARE_ONLY_PENDING_CI",
   "pr": 309,
-  "source_rule": "skip snapshot-only commits, retain substantive changes",
+  "source_rule": "skip single-parent snapshot-only commits; preserve merges",
   "publication": "PENDING",
-  "limitations": "No Git write; loop guard limited to snapshot-only commits; tests do not yet exercise synthetic history.",
-  "previous_checks": [
-    {
-      "name": "Vercel Preview Comments",
-      "status": "completed",
-      "conclusion": "success"
-    },
-    {
-      "name": "ce-integration-gate",
-      "status": "in_progress",
-      "conclusion": null
-    },
-    {
-      "name": "branch-policy",
-      "status": "completed",
-      "conclusion": "success"
-    },
-    {
-      "name": "artifact-register-validation",
-      "status": "completed",
-      "conclusion": "success"
-    },
-    {
-      "name": "snapshot",
-      "status": "completed",
-      "conclusion": "success"
-    },
-    {
-      "name": "verify",
-      "status": "in_progress",
-      "conclusion": null
-    },
-    {
-      "name": "branch-policy",
-      "status": "completed",
-      "conclusion": "success"
-    },
-    {
-      "name": "integrity-kernel-physical",
-      "status": "completed",
-      "conclusion": "success"
-    },
-    {
-      "name": "integrity-kernel-physical",
-      "status": "completed",
-      "conclusion": "success"
-    }
-  ]
+  "tests": "three additional synthetic history cases",
+  "limitations": "No Git write; source rule does not establish trusted authorship."
 }

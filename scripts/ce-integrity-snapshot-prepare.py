@@ -18,13 +18,14 @@ SNAPSHOT = "registers/governance/artifact-current-snapshot.v1.json"
 def source(ref):
     head = subprocess.check_output(["git","rev-parse",ref+"^{commit}"],text=True).strip()
     while True:
-        parent = subprocess.run(["git","rev-parse",head+"^"],capture_output=True,text=True)
-        if parent.returncode:
+        parents = subprocess.check_output(["git","rev-list","--parents","-n","1",head],text=True).split()
+        if len(parents) != 2:
             return head
-        paths = subprocess.check_output(["git","diff","--name-only","-z",parent.stdout.strip(),head]).split(b"\0")
+        parent = parents[1]
+        paths = subprocess.check_output(["git","diff","--name-only","-z",parent,head]).split(bytes([0]))
         if set(filter(None,paths)) != {SNAPSHOT.encode()}:
             return head
-        head = parent.stdout.strip()
+        head = parent
 
 def prepare(ref):
     commit = source(ref)

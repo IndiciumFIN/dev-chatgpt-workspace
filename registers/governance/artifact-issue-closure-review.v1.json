@@ -1,11 +1,12 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "protocol": "CE.GITHUB.ISSUE_CLOSURE.v1",
-  "observed_head": "47c212ca51a10652e28a4626960cee8451c23c7c",
+  "observed_head": "9eaff46e7686cd5dc18b72c712ed0e50a85a6395",
   "counts": {
     "closed": 20,
-    "merged_candidates": 18,
-    "acceptance_verified": 0
+    "merged_candidates": 19,
+    "acceptance_verified": 0,
+    "timeline_complete": 2
   },
   "rows": [
     {
@@ -132,8 +133,10 @@
     {
       "issue": 98,
       "merged_pr_candidates": [],
-      "timeline_status": "PENDING",
-      "acceptance": "NOT_VERIFIED"
+      "timeline_status": "COMPLETE",
+      "acceptance": "ADMINISTRATIVE_TRANSFER_PENDING_ACCEPTANCE",
+      "destination_issue": 33,
+      "destination_state": "open"
     },
     {
       "issue": 95,
@@ -173,11 +176,19 @@
     },
     {
       "issue": 10,
-      "merged_pr_candidates": [],
-      "timeline_status": "PENDING",
-      "acceptance": "NOT_VERIFIED"
+      "merged_pr_candidates": [
+        284
+      ],
+      "timeline_status": "COMPLETE",
+      "acceptance": "DECLARED_EVIDENCE_PENDING_TECHNICAL_VERIFICATION",
+      "pr_evidence": {
+        "number": 284,
+        "merged_at": "2026-12-21T02:09:23Z",
+        "merge_commit_sha": "8fe98dc84ba23a16ae3ee1ef9e47a9bacdcee20a"
+      },
+      "original_directional_discrepancies": 22
     }
   ],
   "decision": "HOLD_ACCEPTANCE_EVIDENCE",
-  "limitations": "Timeline batch exceeded connector call limit; no timeline evidence retained. Merged PR candidates do not establish acceptance."
+  "limitations": "18 timelines pending; technical acceptance not verified."
 }

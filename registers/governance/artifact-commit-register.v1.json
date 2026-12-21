@@ -1,7 +1,7 @@
 {
   "protocol": "CE.ARTIFACT.COMMIT_REGISTER.v1",
-  "version": "1.9.0",
-  "observed_head": "b1e9eec0b53031f50c1f4f034ccb1c4ee7fb8159",
+  "version": "2.0.0",
+  "observed_head": "9026f2013d254b0604444c03fd9bcb8abc327f7e",
   "entries": [
     {
       "sha": "26eedcf39e1da6e1e0f1b9c88154ec83747f3858",
@@ -617,14 +617,49 @@
       ],
       "artifact_status": "EXACT_DIFF_VERIFIED",
       "main_status": "PENDING_MAIN"
+    },
+    {
+      "sha": "9026f2013d254b0604444c03fd9bcb8abc327f7e",
+      "pr": 309,
+      "branch": "auto/cko/grp-02/artifact-baseline",
+      "requested_task": "Reconciliar posição atual, atividades e PR",
+      "executed_task": "Registrar posição observada do PR e backlog de automação",
+      "activity_ids": [
+        "P04.10"
+      ],
+      "artifact_changes": [
+        {
+          "path": "registers/governance/artifact-activity-plan.v1.json",
+          "status": "modified",
+          "oid": "c127a05cb25053d7155d107ef6c26494b6a46184"
+        },
+        {
+          "path": "registers/governance/artifact-commit-register.v1.json",
+          "status": "modified",
+          "oid": "cd73081d78821a490f0237eb4e61050a39718742"
+        },
+        {
+          "path": "registers/governance/artifact-pr-position.v1.json",
+          "status": "added",
+          "oid": "dd094d305d30ce73fdfcf2a3199b511bca3ff5ea"
+        },
+        {
+          "path": "registers/governance/artifact-version-register.v1.json",
+          "status": "modified",
+          "oid": "6cf2b696c95404baf88124445ee78faec9b9edb4"
+        }
+      ],
+      "artifact_status": "EXACT_DIFF_VERIFIED",
+      "main_status": "PENDING_MAIN"
     }
   ],
   "pending_containing_commit": {
     "activity_ids": [
-      "P04.10"
+      "P04.12",
+      "P04.13"
     ],
-    "requested_task": "Reconciliar posição atual, atividades e PR",
-    "executed_task": "Registrar posição observada do PR e backlog de automação",
+    "requested_task": "Controlar automaticamente defasagem entre inventário persistido e Git",
+    "executed_task": "Adicionar relatório CI de defasagem com separação de registros gerados e alterações substantivas",
     "pr": 309,
     "sha_resolution": "containing commit; reconcile next update"
   }

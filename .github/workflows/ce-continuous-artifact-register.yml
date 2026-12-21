@@ -28,9 +28,13 @@ jobs:
       - run: python3 scripts/ce-artifact-coverage-gate.test.py
       - name: Verify complete coverage
         run: python3 scripts/ce-artifact-coverage-gate.py --ref HEAD --snapshot "$RUNNER_TEMP/continuous-artifact-register.json"
+      - name: Report persisted register freshness
+        run: python3 scripts/ce-artifact-register-freshness.py --persisted registers/governance/artifact-current-snapshot.v1.json --current "$RUNNER_TEMP/continuous-artifact-register.json" --output "$RUNNER_TEMP/artifact-register-freshness.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: continuous-artifact-register
-          path: ${{ runner.temp }}/continuous-artifact-register.json
+          path: |
+            ${{ runner.temp }}/continuous-artifact-register.json
+            ${{ runner.temp }}/artifact-register-freshness.json
           retention-days: 30
           if-no-files-found: error

@@ -1,7 +1,7 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "protocol": "CE.WORK.STATUS.v1",
-  "observed_head": "e8e94424c563bede4f2b05b924a029c6cce74312",
+  "observed_head": "2db049239589f9556580e36713410a61705cbee5",
   "observed_main": "a2ebc5b5f11d9ddc0d5f9a83451a105ca72817de",
   "pr": 309,
   "activities": 91,
@@ -85,11 +85,10 @@
   "open_prs": 10,
   "decision": "HOLD_BEFORE_AUDIT_RECONCILIATION",
   "limitations": [
-    "Evidence refers to observed head, not containing commit",
-    "67 changed paths inventoried, content review pending",
-    "18 closed issue timelines pending",
-    "Automatic publication not homologated",
-    "Main integration pending"
+    "Path-based triage only; no content-level authority or redundancy conclusions",
+    "CI and snapshot require revalidation for new head",
+    "Main integration pending",
+    "18 issue timelines pending"
   ],
   "baseline_validation": {
     "source_commit": "6cfa400e57e78d70d7679b45557b161d4cb4ff66",
@@ -100,6 +99,478 @@
     "unique_paths": 6794,
     "changed_paths": 67,
     "content_review": "PENDING",
-    "checks_pass": 10
+    "checks_pass": 10,
+    "classification_head": "2db049239589f9556580e36713410a61705cbee5",
+    "triage": [
+      {
+        "path": ".github/workflows/ce-artifact-register-validation.yml",
+        "oid": "3b074355609b9b118f67b4c01073e45ebc85d40f",
+        "role": "EXECUTION",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": ".github/workflows/ce-branch-policy-validation.yml",
+        "oid": "ace1190b2dc259f6b6eba6f44062ba6dd0a26227",
+        "role": "EXECUTION",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": ".github/workflows/ce-continuous-artifact-register.yml",
+        "oid": "690dcf8a4bf33295dfadbea561bafb218d341d0b",
+        "role": "EXECUTION",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": ".github/workflows/ce-integrity-kernel.yml",
+        "oid": "3bc9e76e0c2326f52b4f0d95b52353e6d12a6252",
+        "role": "EXECUTION",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": ".github/workflows/ce-integrity-snapshot-publication.yml",
+        "oid": "2dde12d478410a6e5e51b637210ca52ca5a1618b",
+        "role": "EXECUTION",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "contracts/cko-governance/artifact-assessment.v1.schema.json",
+        "oid": "403531bf126231b9a2a660763b8378cdc6724989",
+        "role": "SCHEMA",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "it-book/docs/arquitetura-multidimensional.md",
+        "oid": "38f47c253bfdda77f4fb2f41add0f4c0308d867e",
+        "role": "DOCUMENTATION",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-activity-plan.v1.json",
+        "oid": "8227941d5c73958261ef95bf3ba4194097b17332",
+        "role": "AUTHORITY_OR_EVIDENCE_REVIEW",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-architecture-axes-register.v1.json",
+        "oid": "53603fee9c99788c654e0fd05a80a43e49adb3b7",
+        "role": "AUTHORITY_OR_EVIDENCE_REVIEW",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-architecture-layer-register.v1.json",
+        "oid": "aed2b256692bec262508cb4d48700f4e22bd7618",
+        "role": "AUTHORITY_OR_EVIDENCE_REVIEW",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-assessment-20261221.v1.json",
+        "oid": "a7e388cf4b475b346c6288ddb7360f3bba2b3266",
+        "role": "AUTHORITY_OR_EVIDENCE_REVIEW",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-audit-finding-register.v1.json",
+        "oid": "edbe8a367d268bf32b332fe59e9f5f4e47a5755a",
+        "role": "AUTHORITY_OR_EVIDENCE_REVIEW",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-baseline-verification.v1.json",
+        "oid": "21eb871e91357b645a33ce53feb918bc8164f388",
+        "role": "DERIVED_VIEW_CANDIDATE",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-branch-candidate-policy.v1.json",
+        "oid": "24cbc9998f65082ec53375b002d31a1c574e096e",
+        "role": "POLICY_CANDIDATE",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-branch-pr-reconciliation.v1.json",
+        "oid": "2cca76171ce8e4b276c0b9505202dc95b36a3e3e",
+        "role": "DERIVED_VIEW_CANDIDATE",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-classification.v1.json",
+        "oid": "679f90673fc470eea0c771b81e8d16caad07f5f5",
+        "role": "DERIVED_VIEW_CANDIDATE",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-commit-register.v1.json",
+        "oid": "f6b4da31df648a773c0cb0dac7a249824150b9a0",
+        "role": "AUTHORITY_OR_EVIDENCE_REVIEW",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-continuous-register-policy.v1.json",
+        "oid": "ecb2cfe094e6667241e90644983587e9a3e7b634",
+        "role": "POLICY_CANDIDATE",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-current-snapshot.v1.json",
+        "oid": "f1be5278429ec46a97556d33ee33d7b58ad7f16f",
+        "role": "DERIVED_VIEW_CANDIDATE",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-decision-destination.v1.json",
+        "oid": "c0febbd484392c80084e92c1897989ab6bf2467c",
+        "role": "AUTHORITY_OR_EVIDENCE_REVIEW",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-dependency-classification.v1.json",
+        "oid": "0897cacb8a828e64e884bcde97ccc721e7856c14",
+        "role": "DERIVED_VIEW_CANDIDATE",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-dependency-execution.v1.json",
+        "oid": "fbd4b1cc99ea97852d7e178ec792522e1c964f1b",
+        "role": "AUTHORITY_OR_EVIDENCE_REVIEW",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-directory-register.v1.json",
+        "oid": "235b0f1256faaf434b304030688c76e4af882330",
+        "role": "DERIVED_VIEW_CANDIDATE",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-duplicate-candidates.v1.json",
+        "oid": "cfe3f23dde1e0807800295c5e8a55fb929e377c1",
+        "role": "DERIVED_VIEW_CANDIDATE",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-freshness-policy.v1.json",
+        "oid": "bc360756227bb1c20bbec3bf94af29fa8be80d22",
+        "role": "POLICY_CANDIDATE",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-horizontal-refinement.v1.json",
+        "oid": "1683a2a9b189a94f7dbcfdaed36001539a979933",
+        "role": "AUTHORITY_OR_EVIDENCE_REVIEW",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-integrity-kernel-register.v1.json",
+        "oid": "df1b647bdcde294bbb9c347ba3cf143a597fe439",
+        "role": "AUTHORITY_OR_EVIDENCE_REVIEW",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-integrity-publication-register.v1.json",
+        "oid": "5bbb55e22746e7331f95878604e196186e185143",
+        "role": "AUTHORITY_OR_EVIDENCE_REVIEW",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-issue-activity-reconciliation.v1.json",
+        "oid": "e5d94641f363af46389565ad01ace9ee2903889e",
+        "role": "AUTHORITY_OR_EVIDENCE_REVIEW",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-issue-body-reconciliation.v1.json",
+        "oid": "e148afae3a9db3892590d1c04619da2a5efd2852",
+        "role": "AUTHORITY_OR_EVIDENCE_REVIEW",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-issue-closure-review.v1.json",
+        "oid": "5d04d000d98feb55e51acb9377f17dc8d8c2d89e",
+        "role": "AUTHORITY_OR_EVIDENCE_REVIEW",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-issue-register.v1.json",
+        "oid": "db517403f2cb58e588fcde6e169414dd2ff34a55",
+        "role": "DERIVED_VIEW_CANDIDATE",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-master-baseline-20261221.v1.json",
+        "oid": "17874bcd776681d936c8590d25ed793b6f782495",
+        "role": "DERIVED_VIEW_CANDIDATE",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-master-delta.v1.json",
+        "oid": "d6a3e04ad473ee7e3b78f87d02baecbaf06333eb",
+        "role": "DERIVED_VIEW_CANDIDATE",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-metadata-dictionary.v1.json",
+        "oid": "765eff72a3418ae8fe37a8abd11dcfa4980b2600",
+        "role": "AUTHORITY_OR_EVIDENCE_REVIEW",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-policy-approval-register.v1.json",
+        "oid": "1228e8784b57a566525e217b63708273997e688c",
+        "role": "POLICY_CANDIDATE",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-post-validation.v1.json",
+        "oid": "f66cd6a70efe86edc1a6d808068484332c0e2a1a",
+        "role": "AUTHORITY_OR_EVIDENCE_REVIEW",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-pr-position.v1.json",
+        "oid": "dd094d305d30ce73fdfcf2a3199b511bca3ff5ea",
+        "role": "DERIVED_VIEW_CANDIDATE",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-pull-request-register.v1.json",
+        "oid": "456175e134063ad36f65a580eab52444c9a2955d",
+        "role": "DERIVED_VIEW_CANDIDATE",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-register-position.v1.json",
+        "oid": "e5c80ed2310afae7467b4f87885036787e05cff8",
+        "role": "DERIVED_VIEW_CANDIDATE",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-remediation-backlog.v1.json",
+        "oid": "ae6179a6496db1a78c4c5dd90f90b43985bff81c",
+        "role": "AUTHORITY_OR_EVIDENCE_REVIEW",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-script-test-register.v1.json",
+        "oid": "78039924d84a8b95dfa76361561979ca3ca20b21",
+        "role": "DERIVED_VIEW_CANDIDATE",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-structural-reconciliation.v1.json",
+        "oid": "54d7884ab502a7466b6e098f0ad01c3816366add",
+        "role": "AUTHORITY_OR_EVIDENCE_REVIEW",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-technology-register.v1.json",
+        "oid": "1227aac50dfb0c16e780392e220a89fdcd29d9a3",
+        "role": "DERIVED_VIEW_CANDIDATE",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-validation-test-register.v1.json",
+        "oid": "47b23789da16634bcffc9d1488a687b936c8123e",
+        "role": "AUTHORITY_OR_EVIDENCE_REVIEW",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-version-register.v1.json",
+        "oid": "8d3d89ae6fab28bdfbeba9cab4d8bca3fa736c09",
+        "role": "AUTHORITY_OR_EVIDENCE_REVIEW",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-work-activity-review.v1.json",
+        "oid": "f5a7a86bd833ad2fe4afb9f8b2dd3b52fd03c929",
+        "role": "AUTHORITY_OR_EVIDENCE_REVIEW",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-work-status.v1.json",
+        "oid": "bd0f19640b477c45c56c67818e0b25c4ce78f51b",
+        "role": "AUTHORITY_OR_EVIDENCE_REVIEW",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "registers/governance/artifact-workflow-register.v1.json",
+        "oid": "130385a480f761492db80330b38e6f35dd9c0f5e",
+        "role": "AUTHORITY_OR_EVIDENCE_REVIEW",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "scripts/ce-artifact-continuous-register.py",
+        "oid": "4c3ce86fee9a98530f315d69002bb79de096ba2b",
+        "role": "VALIDATOR_OR_GENERATOR",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "scripts/ce-artifact-continuous-register.test.py",
+        "oid": "4839166066ee3df449f66998171e7d9595152845",
+        "role": "TEST",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "scripts/ce-artifact-coverage-gate.py",
+        "oid": "21fc2a7e09ce9fffbf37d7e4c152cf43d9396e4b",
+        "role": "VALIDATOR_OR_GENERATOR",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "scripts/ce-artifact-coverage-gate.test.py",
+        "oid": "da028deec8b2791dad9b67923c7be78a88a60a21",
+        "role": "TEST",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "scripts/ce-artifact-dependency-register.py",
+        "oid": "58193441b00345593750cf700304af07ce838a47",
+        "role": "VALIDATOR_OR_GENERATOR",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "scripts/ce-artifact-dependency-register.test.py",
+        "oid": "88b63a10bdeaaef6e98a8ee52e9977f15025c786",
+        "role": "TEST",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "scripts/ce-artifact-register-freshness.py",
+        "oid": "d6630f837acb9f9469ae79077d014d1f56007f15",
+        "role": "VALIDATOR_OR_GENERATOR",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "scripts/ce-artifact-register-validate.py",
+        "oid": "223c4f39af44637c0cb2ec5d93ed9eb579486ddb",
+        "role": "VALIDATOR_OR_GENERATOR",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "scripts/ce-artifact-register-validate.test.py",
+        "oid": "1236d77b8efbb7edf992a43ff3ed8eb0613a8ab5",
+        "role": "TEST",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "scripts/ce-branch-policy-gate.py",
+        "oid": "4108d83eab1225a1295f52f1231d62cf468ece08",
+        "role": "VALIDATOR_OR_GENERATOR",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "scripts/ce-branch-policy-gate.test.py",
+        "oid": "a341812f5b0a72e56ff0b2eb093913920d0f8fcc",
+        "role": "TEST",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "scripts/ce-integrity-kernel.py",
+        "oid": "a596739cb4e25ce552bdcc96dc19fc12c88727e0",
+        "role": "VALIDATOR_OR_GENERATOR",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "scripts/ce-integrity-persisted-gate.py",
+        "oid": "ca6e6a5dcb125b31f9a8e5c4a1f1a43cd87e027f",
+        "role": "VALIDATOR_OR_GENERATOR",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "scripts/ce-integrity-persisted-gate.test.py",
+        "oid": "c6f01f53335b706b745544a07b97d22595fd8dd0",
+        "role": "TEST",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "scripts/ce-integrity-snapshot-prepare.py",
+        "oid": "4b4a4a317a8e7f74226608e840068b0cb1421c9a",
+        "role": "VALIDATOR_OR_GENERATOR",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "scripts/ce-integrity-snapshot-prepare.test.py",
+        "oid": "d0a062c4d9b6219a1f0eaf0c18129d0ac747dc69",
+        "role": "TEST",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "scripts/ce-integrity-snapshot-publish.py",
+        "oid": "da11873bde88e31695f0e9597ace41a7e9fc71ef",
+        "role": "VALIDATOR_OR_GENERATOR",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      },
+      {
+        "path": "scripts/ce-integrity-snapshot-publish.test.py",
+        "oid": "2386b68d92219d0d9c2dc3d0c8e49cae317d68ee",
+        "role": "TEST",
+        "content_review": "PENDING",
+        "disposition": "PRESERVE_PENDING_REVIEW"
+      }
+    ]
   }
 }

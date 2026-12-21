@@ -130,12 +130,17 @@ Nestas tabelas a 2FN não se aplica. A 3FN vale porque o texto de uma coluna nã
 | section_link | slug + block_position + position | O item é deste bloco nesta posição |
 | study_choice | item_id + position | O texto é desta alternativa nesta questão. A posição 1 não é a mesma alternativa em outra questão |
 | media_alt | path + locale | O texto é desta imagem neste idioma. O mesmo caminho tem outro texto noutro idioma |
-| repo_branch | repo + branch | O commit é desta branch neste repositório. A mesma branch noutro repositório não é o mesmo commit |
-| repo_file | repo + branch + path | O blob e o confronto são deste caminho nesta branch. O commit ficou em repo_branch |
+| repo_branch | repo + branch | A chave identifica a branch no repositório. Não há atributo fora da chave |
+| repo_branch_commit | repo + branch + commit | A chave identifica uma ponta observada. A FK usa repo + branch. O status é constante por restrição e exige a ressalva abaixo |
+| repo_file | repo + branch + path | O blob e o confronto são deste caminho nesta branch. Os commits observados ficam em repo_branch_commit |
 
 Em `tool_faq`, a resposta não depende da pergunta sozinha. Depende da ferramenta e da posição. Isso é o que mantém a 3FN.
 
 `site_route`, `page`, `block`, `piece`, `media`, `media_layer`, `page_media` e `tool_text` foram copiadas para o objeto e depois retiradas. Não são mais tabelas. `work_order` não é `kernel_order`: a primeira executa um comando, a segunda admite. `governance_item`, `business_rule` e `policy_rule` também não se repetem: documento, enunciado e decisão.
+
+## Ressalva sobre repo_branch_commit
+
+A migration `0053_repo_branch.sql` restringe `status` ao valor `revisao` e impede valores nulos. Assim, o conjunto vazio determina esse atributo. Ele é redundante e não depende da chave completa. A presença na matriz comprova a revisão documental, mas a conformidade estrita com 2FN e 3FN fica pendente. Antes de retirar o campo ou rever o domínio, é preciso avaliar os consumidores e aprovar a mudança de esquema.
 
 ## O que ficou de fora
 

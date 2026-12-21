@@ -44,6 +44,7 @@ export function ClinicalForm({
       <div className="tool-stack">
         {showPatient ? (
         <Panel title="Dados do paciente" note={<p className="tool-help">Fica só nesta tela. Não entra em cookie nem no navegador.</p>}>
+          <p className="lang-note" role="note">Nome, idade, unidade e data ficam neste navegador. Não são autoridade clínica e não são enviados ao servidor.</p>
           <div className="patient-grid">
             <label className="field"><span>Nome</span><input autoComplete="off" value={patient.nome} onChange={(event) => onPatient({ ...patient, nome: event.target.value })} /></label>
             <label className="field"><span>Idade</span><input value={patient.idade} onChange={(event) => onPatient({ ...patient, idade: event.target.value })} /></label>

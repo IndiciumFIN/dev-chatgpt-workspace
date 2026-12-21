@@ -1,0 +1,20 @@
+{
+  "protocol": "CE.ARTIFACT.METADATA.v1",
+  "fields": {
+    "path": "Git occurrence path",
+    "oid": "Git object identity",
+    "mode": "Git mode",
+    "baseline_occurrence": "Exact path and blob present in baseline",
+    "physical": "INVENTORIED or VERIFIED",
+    "semantic": "PENDING or REVIEWED with evidence",
+    "decision": "PENDING or STAGED_PENDING_REVIEW; terminal decisions require approval",
+    "destination": "Candidate path, not proof of main integration",
+    "post_validation": "PENDING or PENDING_MAIN or VERIFIED with CI and integration evidence",
+    "evidence_commit": "Immutable evidence commit"
+  },
+  "invariants": [
+    "Physical verification is not semantic approval",
+    "No deletion on pending evidence",
+    "EFX excluded from branch assessment"
+  ]
+}

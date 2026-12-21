@@ -1,4 +1,4 @@
-> Atualizacao 21/12/2026: UTC-024 deixou de ser morto para IMC, gotejamento e exames-laboratoriais. FormulaContrato e ToolContrato estao instanciados, com vetores. A homologacao continua humana. Nao e release.
+> Atualizacao 21/12/2026, 01h14: sete ferramentas com FormulaContrato e ToolContrato: IMC, gotejamento, Braden, Morse, Apgar, Aldrete e exames. Vetores numericos. Homologacao humana pendente. Nao e release. AUD-012 reconciliado.
 
 # Pendencias — branch-bibliotecas
 
@@ -16,14 +16,14 @@
 | GATE VERMELHO | **0** | Estável |
 | DESVIO DE TEMPLATE | **5** | Confirmado |
 | TEMPLATE SEM PAGINA | **8** | Confirmado |
-| UTC EM ABERTO | **11** | UTC-024 parcialmente coberto |
+| UTC EM ABERTO | **11** | UTC-024 coberto em 7 ferramentas; homologacao pendente |
 | SCHEMA CKO IMPLEMENTADO | **0** | Nenhum schema integral |
 | SCHEMA CKO AUSENTE | **41** | Confirmado |
-| Completude geral estimada | **~37%** | Avanço no eixo formula/tool |
+| Completude geral estimada | **~40%** | 7 ferramentas contratadas; saneamento estrutural ainda aberto |
 
 ## Priorização
 
-1. ~~UTC-024~~ **parcialmente coberto** (IMC, gotejamento, exames-laboratoriais)
+1. ~~UTC-024~~ **coberto em 7 ferramentas** (IMC, gotejamento, Braden, Morse, Apgar, Aldrete, exames). Homologacao humana pendente.
 2. Estender padrão para mais ferramentas
 3. ToolContrato completo (campos restantes)
 4. clinical_result + interpretation vivos

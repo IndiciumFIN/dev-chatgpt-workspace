@@ -1,0 +1,122 @@
+{
+  "protocol": "CE.HUMAN.REVIEW.1PCT.v1",
+  "date": "2026-12-20",
+  "main": "8fe98dc8",
+  "rule": "O trabalho do agente está executado. Cada item abaixo depende de revisão humana. Essa revisão é o 1%. Não é liberação clínica, jurídica ou de produção.",
+  "human_review_share": "1%",
+  "agent_prepared_share": "99% do residual executável",
+  "fronts": [
+    {
+      "id": "rights",
+      "issues": [
+        142,
+        62,
+        116
+      ],
+      "agent_done": [
+        "Braden e Morse numéricos disponíveis e sem bloquear a plataforma",
+        "Marcação de publicado continua vetada",
+        "Registro de revisão do titular em ce-titular-review-20261220.v1.json"
+      ],
+      "human_act": "Assinar a licença da Scale II e a permissão da Morse, ou confirmar que o numérico sem texto protegido basta. Fechar a #142.",
+      "status": "EXECUTED_PENDING_HUMAN_REVIEW"
+    },
+    {
+      "id": "remote_db",
+      "issues": [
+        80,
+        100,
+        6,
+        7
+      ],
+      "agent_done": [
+        "src/lib/db.ts: DATABASE_URL presente seleciona Neon; ausente usa PGLite",
+        "Guard de deploy recusa Vercel sem DATABASE_URL",
+        "Nenhuma escrita remota foi feita"
+      ],
+      "human_act": "Confirmar qual DATABASE_URL a Vercel usa e homologar o schema em leitura.",
+      "status": "EXECUTED_PENDING_HUMAN_REVIEW"
+    },
+    {
+      "id": "auth",
+      "issues": [
+        28,
+        4
+      ],
+      "agent_done": [
+        "Auth desligada por padrão: VITE_AUTH_ENABLED precisa ser true",
+        "ensureRole insere somente subscriber",
+        "Ruleset da main exige PR e verify"
+      ],
+      "human_act": "Decidir ligar a autenticação e rotacionar o OAuth de prévia.",
+      "status": "EXECUTED_PENDING_HUMAN_REVIEW"
+    },
+    {
+      "id": "secrets",
+      "issues": [
+        91,
+        92,
+        275
+      ],
+      "agent_done": [
+        "Varredura da árvore de trabalho: 8 achados, todos fixture de teste (postgres:// ou chave privada de teste)",
+        "Nenhum literal de credencial viva publicado"
+      ],
+      "human_act": "Rotacionar o OAuth legado e confirmar a varredura histórica das nove fontes.",
+      "status": "EXECUTED_PENDING_HUMAN_REVIEW"
+    },
+    {
+      "id": "kernel",
+      "issues": [
+        25,
+        23
+      ],
+      "agent_done": [
+        "Admissão fechada: só policy_bound_validator passa",
+        "Nove validadores legados rejeitam",
+        "OPA candidato existe e não está no ar"
+      ],
+      "human_act": "Promover um validador real com evidência, ou manter o bloqueio.",
+      "status": "EXECUTED_PENDING_HUMAN_REVIEW"
+    },
+    {
+      "id": "content",
+      "issues": [
+        277,
+        65,
+        59,
+        57
+      ],
+      "agent_done": [
+        "Conteúdo canônico preservado e não admitido",
+        "0 de 13048 itens elegíveis para admissão",
+        "Fábrica não publica sem direito e revisão"
+      ],
+      "human_act": "Aceitar o pacote curricular e os artigos COFEN depois da #142.",
+      "status": "EXECUTED_PENDING_HUMAN_REVIEW"
+    },
+    {
+      "id": "homologation",
+      "issues": [
+        82,
+        96,
+        84
+      ],
+      "agent_done": [
+        "vercel.json usa framework tanstack-start",
+        "Verify é check obrigatório da main",
+        "149 exames continuam sem validação clínica"
+      ],
+      "human_act": "Validar os intervalos dos 149 exames e confirmar o preview READY na Vercel.",
+      "status": "EXECUTED_PENDING_HUMAN_REVIEW"
+    }
+  ],
+  "not_claimed": [
+    "legal_clearance",
+    "clinical_release",
+    "production_ready",
+    "remote_write",
+    "auth_enabled",
+    "secret_rotated"
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "status": "HOLD_HUMAN",
+  "runtime_use": false,
+  "baseline": "93ff94a3df8ceed454868b9e70a7f7666d365fe9",
+  "path": "src/lib/tools/formula-vectors.ts",
+  "findings": [
+    "Generic cN fields do not resolve named contract fields.",
+    "Uniform 0–2 extrema are not clinical validation.",
+    "Historical vectors also require independent review; CAM and Richmond cannot be assumed additive.",
+    "Synthetic vectors are not evidence sources."
+  ],
+  "sources": [
+    {
+      "pr": 296,
+      "ref": "5e02aa1be80e5a19297975f5f3078ee7773bb0c7",
+      "explicit_vectors": [
+        "{ id: \"vector.imc.70-170\", slug: \"imc\", input: { peso: 70, altura: 170 }, output: { imc: 24.221453 } },",
+        "{ id: \"vector.imc.60-160\", slug: \"imc\", input: { peso: 60, altura: 160 }, output: { imc: 23.4375 } },",
+        "{ id: \"vector.gotejamento.500-4h-20\", slug: \"gotejamento\", input: { volume: 500, horas: 4, minutos: 0, fator: 20 }, output: { mlh: 125, gotas: 42 } },",
+        "{ id: \"vector.braden.minimo\", slug: \"braden\", input: { sensorial: 1, umidade: 1, atividade: 1, mobilidade: 1, nutricao: 1, friccao: 1 }, output: { escore: 6 } },",
+        "{ id: \"vector.braden.maximo\", slug: \"braden\", input: { sensorial: 4, umidade: 4, atividade: 4, mobilidade: 4, nutricao: 4, friccao: 3 }, output: { escore: 23 } },",
+        "{ id: \"vector.morse.baixo\", slug: \"morse\", input: { quedas: 0, diagnostico: 0, auxilio: 0, venoso: 0, marcha: 0, mental: 0 }, output: { escore: 0 } },",
+        "{ id: \"vector.morse.alto\", slug: \"morse\", input: { quedas: 25, diagnostico: 15, auxilio: 30, venoso: 20, marcha: 20, mental: 15 }, output: { escore: 125 } },",
+        "{ id: \"vector.apgar.baixo\", slug: \"apgar\", input: { fc: 0, resp: 0, tonus: 0, reflexo: 0, cor: 0 }, output: { escore: 0 } },",
+        "{ id: \"vector.apgar.alto\", slug: \"apgar\", input: { fc: 2, resp: 2, tonus: 2, reflexo: 2, cor: 2 }, output: { escore: 10 } },",
+        "{ id: \"vector.aldrete.minimo\", slug: \"aldrete\", input: { atividade: 0, respiracao: 0, circulacao: 0, consciencia: 0, saturacao: 0 }, output: { escore: 0 } },",
+        "{ id: \"vector.aldrete.maximo\", slug: \"aldrete\", input: { atividade: 2, respiracao: 2, circulacao: 2, consciencia: 2, saturacao: 2 }, output: { escore: 10 } },"
+      ],
+      "generator_declarations": []
+    },
+    {
+      "pr": 297,
+      "ref": "8f8fc9b082e1be114387731db236019389e74139",
+      "explicit_vectors": [
+        "{ id: \"vector.imc.70-170\", slug: \"imc\", input: { peso: 70, altura: 170 }, output: { imc: 24.221453 } },",
+        "{ id: \"vector.gotejamento.500-4h-20\", slug: \"gotejamento\", input: { volume: 500, horas: 4, minutos: 0, fator: 20 }, output: { mlh: 125, gotas: 42 } },",
+        "{ id: \"vector.braden.minimo\", slug: \"braden\", input: { sensorial: 1, umidade: 1, atividade: 1, mobilidade: 1, nutricao: 1, friccao: 1 }, output: { escore: 6 } },",
+        "{ id: \"vector.braden.maximo\", slug: \"braden\", input: { sensorial: 4, umidade: 4, atividade: 4, mobilidade: 4, nutricao: 4, friccao: 3 }, output: { escore: 23 } },",
+        "{ id: \"vector.morse.baixo\", slug: \"morse\", input: { quedas: 0, diagnostico: 0, auxilio: 0, venoso: 0, marcha: 0, mental: 0 }, output: { escore: 0 } },",
+        "{ id: \"vector.morse.alto\", slug: \"morse\", input: { quedas: 25, diagnostico: 15, auxilio: 30, venoso: 20, marcha: 20, mental: 15 }, output: { escore: 125 } },",
+        "{ id: \"vector.apgar.baixo\", slug: \"apgar\", input: { fc: 0, resp: 0, tonus: 0, reflexo: 0, cor: 0 }, output: { escore: 0 } },",
+        "{ id: \"vector.apgar.alto\", slug: \"apgar\", input: { fc: 2, resp: 2, tonus: 2, reflexo: 2, cor: 2 }, output: { escore: 10 } },",
+        "{ id: \"vector.aldrete.minimo\", slug: \"aldrete\", input: { atividade: 0, respiracao: 0, circulacao: 0, consciencia: 0, saturacao: 0 }, output: { escore: 0 } },",
+        "{ id: \"vector.aldrete.maximo\", slug: \"aldrete\", input: { atividade: 2, respiracao: 2, circulacao: 2, consciencia: 2, saturacao: 2 }, output: { escore: 10 } },",
+        "{ id: \"vector.glasgow.minimo\", slug: \"glasgow\", input: { ocular: 1, verbal: 1, motora: 1 }, output: { escore: 3 } },",
+        "{ id: \"vector.glasgow.maximo\", slug: \"glasgow\", input: { ocular: 4, verbal: 5, motora: 6 }, output: { escore: 15 } },",
+        "{ id: \"vector.fugulin.minimo\", slug: \"fugulin\", input: { cuidado: 1, vigilancia: 1, mobilidade: 1 }, output: { escore: 3 } },",
+        "{ id: \"vector.fugulin.maximo\", slug: \"fugulin\", input: { cuidado: 4, vigilancia: 4, mobilidade: 4 }, output: { escore: 12 } },",
+        "{ id: \"vector.news.minimo\", slug: \"news\", input: { fr: 0, spo2: 0, pa: 0, fc: 0, consciencia: 0, temperatura: 0 }, output: { escore: 0 } },",
+        "{ id: \"vector.news.alto\", slug: \"news\", input: { fr: 3, spo2: 3, pa: 3, fc: 3, consciencia: 3, temperatura: 3 }, output: { escore: 18 } },",
+        "{ id: \"vector.sofa.minimo\", slug: \"sofa\", input: { respiratorio: 0, coagulacao: 0, hepatico: 0, cardiovascular: 0, neurologico: 0, renal: 0 }, output: { escore: 0 } },",
+        "{ id: \"vector.sofa.maximo\", slug: \"sofa\", input: { respiratorio: 4, coagulacao: 4, hepatico: 4, cardiovascular: 4, neurologico: 4, renal: 4 }, output: { escore: 24 } },",
+        "{ id: \"vector.gasometria.normal\", slug: \"gasometria\", input: { ph: 7.40, paco2: 40, hco3: 24, be: 0 }, output: { interpretacao: 0 } },",
+        "{ id: \"vector.apache.minimo\", slug: \"apache\", input: { fisiologicos: 0, idade: 0, cronicidade: 0 }, output: { escore: 0 } },",
+        "{ id: \"vector.apache.alto\", slug: \"apache\", input: { fisiologicos: 30, idade: 6, cronicidade: 5 }, output: { escore: 41 } },"
+      ],
+      "generator_declarations": []
+    },
+    {
+      "pr": 298,
+      "ref": "e881ff68ef699bc733dd94cb9efbb95eeab80646",
+      "explicit_vectors": [
+        "{ id: \"vector.imc.70-170\", slug: \"imc\", input: { peso: 70, altura: 170 }, output: { imc: 24.221453 } },",
+        "{ id: \"vector.gotejamento.500-4h-20\", slug: \"gotejamento\", input: { volume: 500, horas: 4, minutos: 0, fator: 20 }, output: { mlh: 125, gotas: 42 } },"
+      ],
+      "generator_declarations": [
+        "...minMax(\"barthel\", [\"alimentacao\", \"banho\", \"vestir\", \"intestino\", \"bexiga\", \"toalete\", \"transferencia\", \"mobilidade\", \"escadas\"], 0, 10),",
+        "...minMax(\"berg\", [\"sentar\", \"levantar\", \"transferir\", \"ficar\", \"olhos\", \"alcancar\", \"pegar\", \"virar\", \"pes\", \"um-pe\", \"passo\", \"olhar\", \"alcancar-frente\", \"sentar-chao\"], 0, 4),",
+        "...minMax(\"cam\", [\"inicio\", \"desatencao\", \"pensamento\", \"consciencia\"], 0, 1),",
+        "...minMax(\"curb-65\", [\"confusao\", \"ureia\", \"fr\", \"pa\", \"idade\"], 0, 1),",
+        "...minMax(\"downton\", [\"quedas\", \"medicacao\", \"deficits\", \"mental\", \"deambulacao\"], 0, 1),",
+        "...minMax(\"elpo\", [\"idade\", \"imc\", \"posicao\", \"tempo\", \"tipo\"], 0, 3),",
+        "...minMax(\"fast\", [\"face\", \"braco\", \"fala\", \"tempo\"], 0, 1),",
+        "...minMax(\"flacc\", [\"face\", \"pernas\", \"atividade\", \"choro\", \"consolabilidade\"], 0, 2),",
+        "...minMax(\"four\", [\"ocular\", \"motora\", \"tronco\", \"respiracao\"], 0, 4),",
+        "...minMax(\"gds\", Array.from({ length: 15 }, (_, i) => `item${i + 1}`), 0, 1),",
+        "...minMax(\"norton\", [\"fisico\", \"mental\", \"atividade\", \"mobilidade\", \"incontinencia\"], 1, 4),",
+        "...minMax(\"pews\", [\"comportamento\", \"cardiovascular\", \"respiratorio\"], 0, 3),",
+        "...minMax(\"qsofa\", [\"pa\", \"fr\", \"consciencia\"], 0, 1),",
+        "...minMax(\"richmond\", [\"agitacao\", \"sedacao\"], -5, 4),",
+        "...minMax(\"silverman\", [\"torax\", \"retracao\", \"gemido\", \"batimento\", \"cianose\"], 0, 2),"
+      ]
+    },
+    {
+      "pr": 299,
+      "ref": "84316aa145629ee041214d526db5cffe920ab053",
+      "explicit_vectors": [],
+      "generator_declarations": [
+        "[\"asa\", 1], [\"balancohidrico\", 2], [\"ballard\", 6], [\"bishop\", 5], [\"bps\", 3],",
+        "[\"capurro\", 5], [\"cincinnati\", 3], [\"cries\", 5], [\"gosnell\", 5], [\"hamilton\", 14],",
+        "[\"hendrich\", 8], [\"humpty\", 7], [\"johns\", 5], [\"jouvet\", 4], [\"katz\", 6],",
+        "[\"lachs\", 5], [\"lanss\", 5], [\"lawton\", 8], [\"manchester\", 5], [\"meem\", 11],",
+        "[\"meows\", 6], [\"moca\", 8], [\"nihss\", 11], [\"nips\", 6], [\"ofras\", 5],",
+        "[\"painad\", 5], [\"pelod\", 5], [\"perroca\", 5], [\"prism\", 5], [\"ramsay\", 1],",
+        "[\"saps\", 5], [\"tinetti\", 2], [\"zarit\", 22], [\"insulina\", 2], [\"medicamentos\", 3],",
+        "[\"dimensionamento\", 4],"
+      ]
+    }
+  ]
+}

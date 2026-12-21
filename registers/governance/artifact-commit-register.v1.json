@@ -1,7 +1,7 @@
 {
   "protocol": "CE.ARTIFACT.COMMIT_REGISTER.v1",
-  "version": "3.3.0",
-  "observed_head": "9d30398bbc365c6616518cea489fa8766322888c",
+  "version": "3.4.0",
+  "observed_head": "14deb38b848be1642d919a7c79dd0cc9a596c4ec",
   "entries": [
     {
       "sha": "26eedcf39e1da6e1e0f1b9c88154ec83747f3858",
@@ -1218,16 +1218,77 @@
       ],
       "artifact_status": "EXACT_DIFF_VERIFIED",
       "main_status": "PENDING_MAIN"
+    },
+    {
+      "sha": "680a8f8b0f82c2b9a042368c5b097f06a18a713c",
+      "pr": 309,
+      "branch": "auto/cko/grp-02/artifact-baseline",
+      "requested_task": "Atualizar posição antes da reconciliação da auditoria",
+      "executed_task": "Registrar resultados reais e bloqueios",
+      "activity_ids": [
+        "P04.40.1",
+        "P04.40.2",
+        "P04.40.3"
+      ],
+      "artifact_changes": [
+        {
+          "path": "registers/governance/artifact-activity-plan.v1.json",
+          "status": "modified",
+          "oid": "dab980d0cfce49561f50af2842f2a9ed4c29a09a"
+        },
+        {
+          "path": "registers/governance/artifact-commit-register.v1.json",
+          "status": "modified",
+          "oid": "fb53bdf2a9b9b840c9d1b6fdecc9916d600659d5"
+        },
+        {
+          "path": "registers/governance/artifact-integrity-publication-register.v1.json",
+          "status": "modified",
+          "oid": "9634dca63cb2ca4191cde76e8149aa29a840a6fe"
+        },
+        {
+          "path": "registers/governance/artifact-version-register.v1.json",
+          "status": "modified",
+          "oid": "eae75b3f0cac893cb0b3c04e6c1cfbbb00e76fbb"
+        },
+        {
+          "path": "registers/governance/artifact-work-status.v1.json",
+          "status": "added",
+          "oid": "14ed2b5ed6c4757a89b836e55f85b75e5c64dd94"
+        }
+      ],
+      "artifact_status": "EXACT_DIFF_VERIFIED",
+      "main_status": "PENDING_MAIN"
+    },
+    {
+      "sha": "14deb38b848be1642d919a7c79dd0cc9a596c4ec",
+      "pr": 309,
+      "branch": "auto/cko/grp-02/artifact-baseline",
+      "requested_task": "Reconciliar snapshot",
+      "executed_task": "Atualização exclusiva do snapshot; gate PASS",
+      "activity_ids": [
+        "P04.40.3"
+      ],
+      "artifact_changes": [
+        {
+          "path": "registers/governance/artifact-current-snapshot.v1.json",
+          "status": "modified",
+          "oid": "744ddbeeb87efdac452646b02ff83006231bfe5a"
+        }
+      ],
+      "artifact_status": "EXACT_DIFF_VERIFIED",
+      "main_status": "PENDING_MAIN"
     }
   ],
   "pending_containing_commit": {
     "activity_ids": [
-      "P04.40.1",
-      "P04.40.2",
-      "P04.40.3"
+      "P04.40.3",
+      "P04.39",
+      "P04.30",
+      "P04.09"
     ],
-    "requested_task": "Atualizar posição antes da reconciliação da auditoria",
-    "executed_task": "Registrar resultados reais e bloqueios",
+    "requested_task": "Revalidar posição do trabalho",
+    "executed_task": "Classificar 91 atividades por evidência disponível sem presumir encerramento",
     "pr": 309,
     "sha_resolution": "containing commit; reconcile next update"
   }

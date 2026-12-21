@@ -1,7 +1,7 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "protocol": "CE.WORK.STATUS.v1",
-  "observed_head": "9d30398bbc365c6616518cea489fa8766322888c",
+  "observed_head": "14deb38b848be1642d919a7c79dd0cc9a596c4ec",
   "observed_main": "a2ebc5b5f11d9ddc0d5f9a83451a105ca72817de",
   "pr": 309,
   "activities": 91,
@@ -11,82 +11,88 @@
     "CANDIDATE_IMPLEMENTATION": 18,
     "PENDING": 7,
     "CANDIDATE_EXECUTED": 1,
-    "IMPLEMENTED_PENDING_CI": 11,
+    "IMPLEMENTED_PENDING_CI": 8,
+    "MANUAL_SNAPSHOT_VERIFIED_PENDING_MAIN": 1,
     "PLANNED": 24,
     "PARTIAL_PAGINATION": 2,
-    "TESTED_PENDING_MAIN": 2,
-    "HOLD_PERSISTED_DRIFT": 1
+    "TESTED_PENDING_MAIN": 4,
+    "MANUAL_PASS_AUTOMATION_PENDING": 1
   },
   "checks": [
     {
       "name": "Vercel Preview Comments",
-      "id": 156694222131,
+      "id": 156699816660,
       "status": "completed",
       "conclusion": "success"
     },
     {
       "name": "ce-integration-gate",
-      "id": 156694102284,
+      "id": 156699716038,
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "name": "branch-policy",
+      "id": 156699666528,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "artifact-register-validation",
+      "id": 156699567116,
       "status": "completed",
       "conclusion": "success"
     },
     {
       "name": "snapshot",
-      "id": 156693939312,
-      "status": "completed",
-      "conclusion": "success"
-    },
-    {
-      "name": "integrity-persisted-freshness",
-      "id": 156693938641,
-      "status": "completed",
-      "conclusion": "failure"
-    },
-    {
-      "name": "artifact-register-validation",
-      "id": 156693938322,
+      "id": 156699566337,
       "status": "completed",
       "conclusion": "success"
     },
     {
       "name": "verify",
-      "id": 156693938223,
-      "status": "completed",
-      "conclusion": "success"
+      "id": 156699566226,
+      "status": "in_progress",
+      "conclusion": null
     },
     {
-      "name": "integrity-kernel-physical",
-      "id": 156693938106,
+      "name": "integrity-persisted-freshness",
+      "id": 156699566058,
       "status": "completed",
       "conclusion": "success"
     },
     {
       "name": "branch-policy",
-      "id": 156693938097,
+      "id": 156699565934,
       "status": "completed",
       "conclusion": "success"
     },
     {
       "name": "integrity-kernel-physical",
-      "id": 156693909704,
+      "id": 156699565653,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "integrity-kernel-physical",
+      "id": 156699529376,
       "status": "completed",
       "conclusion": "success"
     },
     {
       "name": "integrity-persisted-freshness",
-      "id": 156693909298,
+      "id": 156699528566,
       "status": "completed",
-      "conclusion": "failure"
+      "conclusion": "success"
     }
   ],
   "branches": 12,
   "open_prs": 10,
   "decision": "HOLD_BEFORE_AUDIT_RECONCILIATION",
   "limitations": [
-    "CI evidence refers to observed parent, not containing commit",
-    "snapshot stale",
-    "other activity statuses not independently revalidated",
-    "main integration pending",
-    "PR/issue historical pagination incomplete"
+    "Evidence refers to observed parent",
+    "Manual snapshot PASS; automatic publication pending",
+    "Individual semantic acceptance not established",
+    "PR/issue pagination incomplete"
   ]
 }

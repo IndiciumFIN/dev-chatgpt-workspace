@@ -1,5 +1,6 @@
 """Build a read-only dependency register using the existing inventory engine."""
 import argparse
+from collections import Counter
 import importlib.util
 import json
 from pathlib import Path
@@ -42,8 +43,10 @@ def build(baseline):
         result.append(dict(path=name, oid=row["oid"], analysis=row["analysis"],
                            refs=[dict(ref, classification=reference_class(ref["kind"], ref["value"], ref["target"])) for ref in row["refs"]], consumers=row["consumers"],
                            closure="HOLD_INCOMPLETE_STATIC_ANALYSIS"))
-    return dict(protocol="CE.ARTIFACT.DEPENDENCY.v1", version="1.0.0",
+    return dict(protocol="CE.ARTIFACT.DEPENDENCY.v1", version="1.2.0",
                 baseline_commit=baseline["baseline_commit"], rows=result,
+                classification_counts=dict(sorted(Counter(ref["classification"] for r in result for ref in r["refs"]).items())),
+                analysis_counts=dict(sorted(Counter(r["analysis"] for r in result).items())),
                 counts=dict(artifacts=len(result), resolved=sum(
                     ref["target"] is not None for r in result for ref in r["refs"]),
                     unresolved=sum(ref["target"] is None for r in result for ref in r["refs"])),

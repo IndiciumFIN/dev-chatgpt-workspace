@@ -1,7 +1,7 @@
 {
   "protocol": "CE.ARTIFACT.COMMIT_REGISTER.v1",
-  "version": "3.0.0",
-  "observed_head": "32826092d178cfc23487239490caed2ddebbc0e2",
+  "version": "3.1.0",
+  "observed_head": "9060325c54defad5b4751232c228f5122c52dd18",
   "entries": [
     {
       "sha": "26eedcf39e1da6e1e0f1b9c88154ec83747f3858",
@@ -1091,14 +1091,53 @@
       ],
       "artifact_status": "EXACT_DIFF_VERIFIED",
       "main_status": "PENDING_MAIN"
+    },
+    {
+      "sha": "9060325c54defad5b4751232c228f5122c52dd18",
+      "pr": 309,
+      "branch": "auto/cko/grp-02/artifact-baseline",
+      "requested_task": "Testar concorrência simultânea e worktrees vinculadas",
+      "executed_task": "Adicionar testes adversariais CAS e worktree",
+      "activity_ids": [
+        "P04.40.2"
+      ],
+      "artifact_changes": [
+        {
+          "path": "registers/governance/artifact-activity-plan.v1.json",
+          "status": "modified",
+          "oid": "dc6252b85478dedf922d3cffdf59ce658326fe0f"
+        },
+        {
+          "path": "registers/governance/artifact-commit-register.v1.json",
+          "status": "modified",
+          "oid": "9e8906e0dd63dac01b68002a591e42c32e44ac9b"
+        },
+        {
+          "path": "registers/governance/artifact-integrity-publication-register.v1.json",
+          "status": "modified",
+          "oid": "229f5bafac64e722ccb5f42fdd49f1e97c6caa72"
+        },
+        {
+          "path": "registers/governance/artifact-version-register.v1.json",
+          "status": "modified",
+          "oid": "62f24760530be63f2109f70152fdf7059b8ceb55"
+        },
+        {
+          "path": "scripts/ce-integrity-snapshot-publish.test.py",
+          "status": "modified",
+          "oid": "2386b68d92219d0d9c2dc3d0c8e49cae317d68ee"
+        }
+      ],
+      "artifact_status": "EXACT_DIFF_VERIFIED",
+      "main_status": "PENDING_MAIN"
     }
   ],
   "pending_containing_commit": {
     "activity_ids": [
-      "P04.40.2"
+      "P04.40.3"
     ],
-    "requested_task": "Testar concorrência simultânea e worktrees vinculadas",
-    "executed_task": "Adicionar testes adversariais CAS e worktree",
+    "requested_task": "Publicação remota e homologação",
+    "executed_task": "Workflow candidato de publicação manual protegida em PR existente",
     "pr": 309,
     "sha_resolution": "containing commit; reconcile next update"
   }

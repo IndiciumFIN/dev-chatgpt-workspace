@@ -1,19 +1,17 @@
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
   "protocol": "CE.INTEGRITY.PUBLICATION.v1",
-  "state": "LOCAL_CAS_ADVERSARIAL_TESTS_PENDING_CI",
+  "state": "REMOTE_MANUAL_WORKFLOW_CANDIDATE",
   "pr": 309,
-  "publication": "LOCAL_ONLY",
-  "tests": 8,
+  "publication": "NOT_ACTIVATED",
   "controls": [
-    "dry run",
-    "stale reference",
-    "main prohibition",
-    "checked-out branch",
-    "detached HEAD",
-    "idempotence",
-    "linked worktree",
-    "simultaneous CAS"
+    "trusted main execution",
+    "existing same-repository PR",
+    "candidate namespace",
+    "expected SHA",
+    "single snapshot diff",
+    "non-force push",
+    "environment approval configuration required"
   ],
   "previous_checks": [
     {
@@ -32,7 +30,12 @@
       "conclusion": "success"
     },
     {
-      "name": "branch-policy",
+      "name": "verify",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "name": "integrity-kernel-physical",
       "status": "completed",
       "conclusion": "success"
     },
@@ -47,12 +50,7 @@
       "conclusion": "success"
     },
     {
-      "name": "verify",
-      "status": "in_progress",
-      "conclusion": null
-    },
-    {
-      "name": "integrity-kernel-physical",
+      "name": "branch-policy",
       "status": "completed",
       "conclusion": "success"
     },
@@ -62,5 +60,5 @@
       "conclusion": "success"
     }
   ],
-  "limitations": "No remote publication; simultaneous CAS and linked worktree tests pending CI."
+  "limitations": "Manual dispatch only; environment protection not verified; GITHUB_TOKEN push may not trigger CI; requires trusted main deployment and independent validation; not automatic per commit."
 }

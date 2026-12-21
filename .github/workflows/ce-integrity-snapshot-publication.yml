@@ -1,0 +1,70 @@
+name: CE Integrity Snapshot Publication
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Existing candidate PR targeting main
+        required: true
+        type: string
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: ce-integrity-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    environment: integrity-publication
+    permissions:
+      contents: write
+      pull-requests: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Resolve existing candidate PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pr_number }}
+        run: |
+          set -euo pipefail
+          [[ "$PR" =~ ^[1-9][0-9]*$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" > "$RUNNER_TEMP/pr.json"
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          p=json.loads(Path(os.environ["RUNNER_TEMP"],"pr.json").read_text())
+          h=p["head"]
+          assert p["state"]=="open" and p["base"]["ref"]=="main"
+          assert h["repo"]["full_name"]==os.environ["GITHUB_REPOSITORY"]
+          assert re.fullmatch(r"auto/cko/[A-Za-z0-9/_-]+",h["ref"])
+          assert re.fullmatch(r"[0-9a-f]{40}",h["sha"])
+          with open(os.environ["GITHUB_ENV"],"a") as f:
+              f.write("CANDIDATE_REF="+h["ref"]+"\nEXPECTED="+h["sha"]+"\n")
+          PY
+      - name: Prepare using trusted main code
+        run: |
+          set -euo pipefail
+          git fetch origin "refs/heads/$CANDIDATE_REF"
+          test "$(git rev-parse FETCH_HEAD)" = "$EXPECTED"
+          git branch integrity-publication-local "$EXPECTED"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 scripts/ce-integrity-snapshot-publish.py --ref refs/heads/integrity-publication-local --expected "$EXPECTED" --apply
+      - name: Publish without force
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pr_number }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.head.sha' | grep -Fx "$EXPECTED"
+          NEW="$(git rev-parse refs/heads/integrity-publication-local)"
+          if [ "$NEW" = "$EXPECTED" ]; then exit 0; fi
+          test "$(git rev-parse "$NEW^")" = "$EXPECTED"
+          test "$(git diff --name-only "$EXPECTED" "$NEW")" = "registers/governance/artifact-current-snapshot.v1.json"
+          gh auth setup-git
+          git push origin "$NEW:refs/heads/$CANDIDATE_REF"

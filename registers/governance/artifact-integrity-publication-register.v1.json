@@ -1,15 +1,17 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "protocol": "CE.INTEGRITY.PUBLICATION.v1",
-  "state": "LOCAL_CAS_CANDIDATE_PENDING_TESTS",
+  "state": "LOCAL_CAS_TESTS_PENDING_CI",
   "pr": 309,
   "publication": "LOCAL_ONLY",
+  "tests": 6,
   "controls": [
-    "expected reference",
-    "temporary index",
-    "atomic update-ref",
-    "dry-run default",
-    "main prohibited"
+    "dry run",
+    "stale reference",
+    "main prohibition",
+    "checked-out branch",
+    "detached HEAD",
+    "idempotence"
   ],
-  "limitations": "No remote push, no CI publication job, no tests yet; checked-out ref rejected; detached HEAD apply currently fails closed."
+  "limitations": "No remote publication; concurrent race and linked worktree tests not yet executed."
 }

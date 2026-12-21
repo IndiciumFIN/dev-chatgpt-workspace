@@ -27,7 +27,7 @@ def publish(ref, expected, apply=False):
         return "NO_CHANGE"
     if not apply:
         return "CANDIDATE_READY"
-    if git("symbolic-ref","-q","HEAD").decode()==ref:
+    if any(line == "branch "+ref for line in git("worktree","list","--porcelain").decode().splitlines()):
         raise ValueError("ref is checked out")
     with tempfile.TemporaryDirectory() as tmp:
         env=dict(os.environ,GIT_INDEX_FILE=str(Path(tmp)/"index"))

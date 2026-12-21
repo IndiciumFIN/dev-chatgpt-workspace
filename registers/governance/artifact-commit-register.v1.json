@@ -1,7 +1,7 @@
 {
   "protocol": "CE.ARTIFACT.COMMIT_REGISTER.v1",
-  "version": "2.8.0",
-  "observed_head": "62a05899b81781551c2d0fd81b10d05d71aba167",
+  "version": "2.9.0",
+  "observed_head": "afad37a79e155d0e8abe2ccac330ce47f2c7edca",
   "entries": [
     {
       "sha": "26eedcf39e1da6e1e0f1b9c88154ec83747f3858",
@@ -1003,14 +1003,53 @@
       ],
       "artifact_status": "EXACT_DIFF_VERIFIED",
       "main_status": "PENDING_MAIN"
+    },
+    {
+      "sha": "afad37a79e155d0e8abe2ccac330ce47f2c7edca",
+      "pr": 309,
+      "branch": "auto/cko/grp-02/artifact-baseline",
+      "requested_task": "Publicação persistente concorrente",
+      "executed_task": "Implementar publicação local transacional com verificação de referência e modo dry-run",
+      "activity_ids": [
+        "P04.40.2"
+      ],
+      "artifact_changes": [
+        {
+          "path": "registers/governance/artifact-activity-plan.v1.json",
+          "status": "modified",
+          "oid": "1ba25c7c4731fe28865539a70b1304bdc58fbc4a"
+        },
+        {
+          "path": "registers/governance/artifact-commit-register.v1.json",
+          "status": "modified",
+          "oid": "6b72fe0cce4d4c4091b22701f62386e86ab99fad"
+        },
+        {
+          "path": "registers/governance/artifact-integrity-publication-register.v1.json",
+          "status": "modified",
+          "oid": "734f69da99eff0547b0fb29a6833b3821927429f"
+        },
+        {
+          "path": "registers/governance/artifact-version-register.v1.json",
+          "status": "modified",
+          "oid": "f1cc42c5e03146ed0ce48fd557d0115cca0e7844"
+        },
+        {
+          "path": "scripts/ce-integrity-snapshot-publish.py",
+          "status": "added",
+          "oid": "d88b57f1d2c15d0996c72ade2d7f8ed1622d2782"
+        }
+      ],
+      "artifact_status": "EXACT_DIFF_VERIFIED",
+      "main_status": "PENDING_MAIN"
     }
   ],
   "pending_containing_commit": {
     "activity_ids": [
       "P04.40.2"
     ],
-    "requested_task": "Publicação persistente concorrente",
-    "executed_task": "Implementar publicação local transacional com verificação de referência e modo dry-run",
+    "requested_task": "Homologar publicação local concorrente",
+    "executed_task": "Corrigir detached HEAD e adicionar testes de publicação ao CI",
     "pr": 309,
     "sha_resolution": "containing commit; reconcile next update"
   }

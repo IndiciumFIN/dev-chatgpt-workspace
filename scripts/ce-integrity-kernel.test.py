@@ -43,5 +43,16 @@ class IdentityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid snapshot_commit"):
             kernel.verify_register_identities("HEAD")
 
+    def test_multiple_errors(self):
+        self.register({"snapshot_commit": self.source, "snapshot_tree": self.source})
+        p = Path("registers/governance/second.json")
+        p.write_text(json.dumps({"snapshot_tree": self.tree}))
+        self.git("add", str(p))
+        self.git("commit", "-m", "second")
+        with self.assertRaises(ValueError) as ctx:
+            kernel.verify_register_identities("HEAD")
+        self.assertIn("test.json: snapshot_tree mismatch", str(ctx.exception))
+        self.assertIn("second.json: invalid snapshot_commit", str(ctx.exception))
+
 if __name__ == "__main__":
     unittest.main()

@@ -29,20 +29,32 @@ def verify_register_identities(ref):
     """Check top-level snapshot_commit/snapshot_tree pairs in tracked governance JSON."""
     commit = git("rev-parse", ref+"^{commit}").decode().strip()
     checked = 0
+    errors = []
     for path in git("ls-tree", "-r", "--name-only", "-z", commit, "--", "registers/governance").split(b"\0"):
         if not path.endswith(b".json"):
             continue
         name = path.decode("utf-8")
-        obj = json.loads(git("show", commit+":"+name))
+        try:
+            obj = json.loads(git("show", commit+":"+name))
+        except (ValueError, subprocess.CalledProcessError) as exc:
+            errors.append(name+": invalid JSON or unreadable object")
+            continue
         if not isinstance(obj, dict) or "snapshot_tree" not in obj:
             continue
         source = obj.get("snapshot_commit")
         if not isinstance(source, str) or len(source) != 40 or any(c not in "0123456789abcdef" for c in source):
-            raise ValueError(name+": invalid snapshot_commit")
-        actual = git("rev-parse", source+"^{tree}").decode().strip()
+            errors.append(name+": invalid snapshot_commit")
+            continue
+        try:
+            actual = git("rev-parse", source+"^{tree}").decode().strip()
+        except subprocess.CalledProcessError:
+            errors.append(name+": unresolved snapshot_commit")
+            continue
         if obj["snapshot_tree"] != actual:
-            raise ValueError(name+": snapshot_tree mismatch")
+            errors.append(name+": snapshot_tree mismatch")
         checked += 1
+    if errors:
+        raise ValueError("\n".join(errors))
     return checked
 
 if __name__ == "__main__":

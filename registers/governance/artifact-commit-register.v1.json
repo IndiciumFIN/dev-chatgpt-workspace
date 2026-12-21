@@ -1,7 +1,7 @@
 {
   "protocol": "CE.ARTIFACT.COMMIT_REGISTER.v1",
-  "version": "2.7.0",
-  "observed_head": "b1579d30dd5a57ed83631fe6e90211f94396e410",
+  "version": "2.8.0",
+  "observed_head": "62a05899b81781551c2d0fd81b10d05d71aba167",
   "entries": [
     {
       "sha": "26eedcf39e1da6e1e0f1b9c88154ec83747f3858",
@@ -959,14 +959,58 @@
       ],
       "artifact_status": "EXACT_DIFF_VERIFIED",
       "main_status": "PENDING_MAIN"
+    },
+    {
+      "sha": "62a05899b81781551c2d0fd81b10d05d71aba167",
+      "pr": 309,
+      "branch": "auto/cko/grp-02/artifact-baseline",
+      "requested_task": "Testar prevenção de loops",
+      "executed_task": "Histórico sintético e preservação de merges",
+      "activity_ids": [
+        "P04.40.1"
+      ],
+      "artifact_changes": [
+        {
+          "path": "registers/governance/artifact-activity-plan.v1.json",
+          "status": "modified",
+          "oid": "5945b990ab3290ac5d0fe8ccdc7b0d1aaec58a82"
+        },
+        {
+          "path": "registers/governance/artifact-commit-register.v1.json",
+          "status": "modified",
+          "oid": "f9c9b6c93222d879585ea4d68ab05809b5279ff1"
+        },
+        {
+          "path": "registers/governance/artifact-integrity-publication-register.v1.json",
+          "status": "modified",
+          "oid": "02b48913e62c35425416eac11849b498a04ef9b5"
+        },
+        {
+          "path": "registers/governance/artifact-version-register.v1.json",
+          "status": "modified",
+          "oid": "2aa419818b967500d372df001d2e39d5eb3c2d61"
+        },
+        {
+          "path": "scripts/ce-integrity-snapshot-prepare.py",
+          "status": "modified",
+          "oid": "4b4a4a317a8e7f74226608e840068b0cb1421c9a"
+        },
+        {
+          "path": "scripts/ce-integrity-snapshot-prepare.test.py",
+          "status": "modified",
+          "oid": "d0a062c4d9b6219a1f0eaf0c18129d0ac747dc69"
+        }
+      ],
+      "artifact_status": "EXACT_DIFF_VERIFIED",
+      "main_status": "PENDING_MAIN"
     }
   ],
   "pending_containing_commit": {
     "activity_ids": [
-      "P04.40.1"
+      "P04.40.2"
     ],
-    "requested_task": "Testar prevenção de loops",
-    "executed_task": "Histórico sintético e preservação de merges",
+    "requested_task": "Publicação persistente concorrente",
+    "executed_task": "Implementar publicação local transacional com verificação de referência e modo dry-run",
     "pr": 309,
     "sha_resolution": "containing commit; reconcile next update"
   }

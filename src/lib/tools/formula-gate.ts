@@ -6,6 +6,8 @@ export function formulaContractCoverage() {
   const slugs = Object.keys(formulaContracts);
   const covered = slugs.filter((slug) => typeof formulas[slug] === "function");
   const vectored = slugs.filter((slug) => formulaVectors.some((vector) => vector.slug === slug));
+  const missingVectors = slugs.filter((slug) => !formulaVectors.some((vector) => vector.slug === slug));
+  if (missingVectors.length) throw new Error(`UTC-024: formula sem vetor: ${missingVectors.join(", ")}`);
   return { declared: slugs.length, covered: covered.length, vectored: vectored.length };
 }
 

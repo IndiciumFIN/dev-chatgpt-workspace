@@ -16,6 +16,7 @@ jobs:
           persist-credentials: false
       - run: python3 scripts/ce-artifact-continuous-register.py --ref HEAD --output "$RUNNER_TEMP/kernel-snapshot.json"
       - run: python3 scripts/ce-integrity-kernel.py "$RUNNER_TEMP/kernel-snapshot.json" HEAD
+      - run: python3 scripts/ce-integrity-kernel.test.py
       - run: python3 scripts/ce-integrity-snapshot-prepare.test.py
       - run: python3 scripts/ce-integrity-snapshot-publish.test.py
       - run: python3 scripts/ce-integrity-snapshot-prepare.py --ref HEAD --output "$RUNNER_TEMP/persisted-snapshot-candidate.json"

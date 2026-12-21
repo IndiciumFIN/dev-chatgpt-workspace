@@ -1,7 +1,7 @@
 {
   "protocol": "CE.ARTIFACT.COMMIT_REGISTER.v1",
-  "version": "4.3.0",
-  "observed_head": "ff06354878d089bea2f114626cf1a260aaa757d5",
+  "version": "4.4.0",
+  "observed_head": "5a4b20f78392adf33cc95422de7780b26ed08ece",
   "entries": [
     {
       "sha": "26eedcf39e1da6e1e0f1b9c88154ec83747f3858",
@@ -1621,16 +1621,57 @@
       ],
       "artifact_status": "EXACT_DIFF_VERIFIED",
       "main_status": "PENDING_MAIN"
+    },
+    {
+      "sha": "5a4b20f78392adf33cc95422de7780b26ed08ece",
+      "pr": 309,
+      "branch": "auto/cko/grp-02/artifact-baseline",
+      "activity_ids": [
+        "P04.16",
+        "P04.17",
+        "P04.39"
+      ],
+      "requested_task": "Corrigir identidade Git e reconciliar decisões",
+      "executed_task": "Corrigir duas árvores e comparar projeção semântica; gate universal pendente",
+      "sha_resolution": "containing commit",
+      "artifact_changes": [
+        {
+          "path": "registers/governance/artifact-architecture-layer-register.v1.json",
+          "status": "modified",
+          "oid": "4c4d2a7a46af93dc4e84f4ce94bbee17e038942a"
+        },
+        {
+          "path": "registers/governance/artifact-commit-register.v1.json",
+          "status": "modified",
+          "oid": "e17bf20b0257f037d6550fef457a7015ddce5819"
+        },
+        {
+          "path": "registers/governance/artifact-directory-register.v1.json",
+          "status": "modified",
+          "oid": "8c1cae939dfbf815d74b9ce73d2ed4e877e165f6"
+        },
+        {
+          "path": "registers/governance/artifact-version-register.v1.json",
+          "status": "modified",
+          "oid": "81d603937fed953bee2aa3d7547355bd13040d4a"
+        },
+        {
+          "path": "registers/governance/artifact-work-status.v1.json",
+          "status": "modified",
+          "oid": "c26b4c8243ce243d6aac809489564f2e7ef6d84d"
+        }
+      ],
+      "artifact_status": "EXACT_DIFF_VERIFIED",
+      "main_status": "PENDING_MAIN"
     }
   ],
   "pending_containing_commit": {
     "activity_ids": [
-      "P04.16",
-      "P04.17",
-      "P04.39"
+      "P04.39",
+      "P04.15"
     ],
-    "requested_task": "Corrigir identidade Git e reconciliar decisões",
-    "executed_task": "Corrigir duas árvores e comparar projeção semântica; gate universal pendente",
+    "requested_task": "Prevenir reincidência de identidade Git",
+    "executed_task": "Gate de pares snapshot_commit/snapshot_tree e três testes",
     "pr": 309,
     "sha_resolution": "containing commit"
   }

@@ -27,6 +27,8 @@ jobs:
         run: python3 scripts/ce-artifact-register-validate.py
       - name: Run regression tests
         run: python3 scripts/ce-artifact-register-validate.test.py
+      - name: Test reference classification
+        run: python3 scripts/ce-artifact-dependency-register.test.py
       - name: Generate dependency register
         run: |
           python3 scripts/ce-artifact-dependency-register.py --baseline registers/governance/artifact-master-baseline-20261221.v1.json > "$RUNNER_TEMP/artifact-dependency-register.json"

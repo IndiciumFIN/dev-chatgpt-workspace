@@ -1,6 +1,6 @@
 {
   "protocol": "CE.ARTIFACT.REMEDIATION_BACKLOG.v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "baseline_commit": "a2ebc5b5f11d9ddc0d5f9a83451a105ca72817de",
   "evidence": {
     "commit": "ac8546808dfa02c42b3d9e16188e5be6d54ab1c0",
@@ -68,9 +68,11 @@
       "description": "Classify unresolved references",
       "universe": 3417,
       "unit": "references",
-      "status": "PENDING",
+      "status": "IMPLEMENTED_PENDING_EXECUTION",
       "completed": 0,
-      "decision": "HOLD_UNTIL_EVIDENCE"
+      "decision": "HOLD_UNTIL_EVIDENCE",
+      "implementation": "scripts/ce-artifact-dependency-register.py",
+      "tests": "scripts/ce-artifact-dependency-register.test.py"
     },
     {
       "id": "P14.05",

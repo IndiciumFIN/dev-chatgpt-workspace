@@ -7,6 +7,28 @@ spec = importlib.util.spec_from_file_location("inventory", Path(__file__).with_n
 engine = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(engine)
 
+def reference_class(kind, value, target):
+    if target is not None:
+        return "RESOLVED_INTERNAL"
+    if kind in ("dependencies", "devDependencies", "peerDependencies"):
+        return "DECLARED_PACKAGE_CANDIDATE"
+    if value.startswith(("https://", "http://", "mailto:")):
+        return "EXTERNAL_URI_CANDIDATE"
+    if kind == "import":
+        if value.startswith(("./", "../", "@/")):
+            return "UNRESOLVED_INTERNAL_CANDIDATE"
+        return "PACKAGE_OR_ALIAS_CANDIDATE"
+    if kind == "uses":
+        if value.startswith("./"):
+            return "UNRESOLVED_INTERNAL_CANDIDATE"
+        return "EXTERNAL_ACTION_CANDIDATE"
+    if kind == "python":
+        return "PYTHON_MODULE_REVIEW"
+    if kind in ("link", "$ref"):
+        return "REFERENCE_REVIEW"
+    return "UNKNOWN_REVIEW"
+
+
 def build(baseline):
     expected = {r[0]: r for r in baseline["rows"] if r[1] == "blob"}
     rows = list(engine.inventory(baseline["baseline_commit"], False))
@@ -18,7 +40,7 @@ def build(baseline):
         if (row["oid"], row["mode"]) != (expected[name][3], expected[name][2]):
             raise ValueError("Baseline identity mismatch: " + name)
         result.append(dict(path=name, oid=row["oid"], analysis=row["analysis"],
-                           refs=row["refs"], consumers=row["consumers"],
+                           refs=[dict(ref, classification=reference_class(ref["kind"], ref["value"], ref["target"])) for ref in row["refs"]], consumers=row["consumers"],
                            closure="HOLD_INCOMPLETE_STATIC_ANALYSIS"))
     return dict(protocol="CE.ARTIFACT.DEPENDENCY.v1", version="1.0.0",
                 baseline_commit=baseline["baseline_commit"], rows=result,

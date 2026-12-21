@@ -1,7 +1,7 @@
 {
   "protocol": "CE.ARTIFACT.COMMIT_REGISTER.v1",
-  "version": "3.2.0",
-  "observed_head": "aeedd90c966cdaad53d822d9f127db5e950c68e3",
+  "version": "3.3.0",
+  "observed_head": "9d30398bbc365c6616518cea489fa8766322888c",
   "entries": [
     {
       "sha": "26eedcf39e1da6e1e0f1b9c88154ec83747f3858",
@@ -1169,14 +1169,65 @@
       ],
       "artifact_status": "EXACT_DIFF_VERIFIED",
       "main_status": "PENDING_MAIN"
+    },
+    {
+      "sha": "9d30398bbc365c6616518cea489fa8766322888c",
+      "pr": 309,
+      "branch": "auto/cko/grp-02/artifact-baseline",
+      "requested_task": "Controlar defasagem persistida",
+      "executed_task": "Gate independente de frescor persistido com falha explícita e testes",
+      "activity_ids": [
+        "P04.40.3"
+      ],
+      "artifact_changes": [
+        {
+          "path": ".github/workflows/ce-integrity-kernel.yml",
+          "status": "modified",
+          "oid": "3bc9e76e0c2326f52b4f0d95b52353e6d12a6252"
+        },
+        {
+          "path": "registers/governance/artifact-activity-plan.v1.json",
+          "status": "modified",
+          "oid": "4872cd771192858a1c4e095ea168eaadccc4e289"
+        },
+        {
+          "path": "registers/governance/artifact-commit-register.v1.json",
+          "status": "modified",
+          "oid": "d1bbd013797ee92ff68d7654e67a34d2c1f48cde"
+        },
+        {
+          "path": "registers/governance/artifact-integrity-publication-register.v1.json",
+          "status": "modified",
+          "oid": "464f343387f3516dcadc64b6a6b33a6a41b3e614"
+        },
+        {
+          "path": "registers/governance/artifact-version-register.v1.json",
+          "status": "modified",
+          "oid": "e97d4b76df0b8f529aff42813d25cea504e0d862"
+        },
+        {
+          "path": "scripts/ce-integrity-persisted-gate.py",
+          "status": "added",
+          "oid": "ca6e6a5dcb125b31f9a8e5c4a1f1a43cd87e027f"
+        },
+        {
+          "path": "scripts/ce-integrity-persisted-gate.test.py",
+          "status": "added",
+          "oid": "c6f01f53335b706b745544a07b97d22595fd8dd0"
+        }
+      ],
+      "artifact_status": "EXACT_DIFF_VERIFIED",
+      "main_status": "PENDING_MAIN"
     }
   ],
   "pending_containing_commit": {
     "activity_ids": [
+      "P04.40.1",
+      "P04.40.2",
       "P04.40.3"
     ],
-    "requested_task": "Controlar defasagem persistida",
-    "executed_task": "Gate independente de frescor persistido com falha explícita e testes",
+    "requested_task": "Atualizar posição antes da reconciliação da auditoria",
+    "executed_task": "Registrar resultados reais e bloqueios",
     "pr": 309,
     "sha_resolution": "containing commit; reconcile next update"
   }

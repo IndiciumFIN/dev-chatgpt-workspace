@@ -1,0 +1,92 @@
+{
+  "version": "1.0.0",
+  "protocol": "CE.WORK.STATUS.v1",
+  "observed_head": "9d30398bbc365c6616518cea489fa8766322888c",
+  "observed_main": "a2ebc5b5f11d9ddc0d5f9a83451a105ca72817de",
+  "pr": 309,
+  "activities": 91,
+  "activity_status_counts": {
+    "CANDIDATE_PENDING_MAIN": 1,
+    "PENDING_RECONCILIATION": 24,
+    "CANDIDATE_IMPLEMENTATION": 18,
+    "PENDING": 7,
+    "CANDIDATE_EXECUTED": 1,
+    "IMPLEMENTED_PENDING_CI": 11,
+    "PLANNED": 24,
+    "PARTIAL_PAGINATION": 2,
+    "TESTED_PENDING_MAIN": 2,
+    "HOLD_PERSISTED_DRIFT": 1
+  },
+  "checks": [
+    {
+      "name": "Vercel Preview Comments",
+      "id": 156694222131,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "ce-integration-gate",
+      "id": 156694102284,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "snapshot",
+      "id": 156693939312,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "integrity-persisted-freshness",
+      "id": 156693938641,
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "name": "artifact-register-validation",
+      "id": 156693938322,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "verify",
+      "id": 156693938223,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "integrity-kernel-physical",
+      "id": 156693938106,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "branch-policy",
+      "id": 156693938097,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "integrity-kernel-physical",
+      "id": 156693909704,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "integrity-persisted-freshness",
+      "id": 156693909298,
+      "status": "completed",
+      "conclusion": "failure"
+    }
+  ],
+  "branches": 12,
+  "open_prs": 10,
+  "decision": "HOLD_BEFORE_AUDIT_RECONCILIATION",
+  "limitations": [
+    "CI evidence refers to observed parent, not containing commit",
+    "snapshot stale",
+    "other activity statuses not independently revalidated",
+    "main integration pending",
+    "PR/issue historical pagination incomplete"
+  ]
+}

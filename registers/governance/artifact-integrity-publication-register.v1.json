@@ -1,7 +1,7 @@
 {
-  "version": "0.7.0",
+  "version": "0.8.0",
   "protocol": "CE.INTEGRITY.PUBLICATION.v1",
-  "state": "PERSISTED_GATE_PENDING_CI",
+  "state": "HOLD_PERSISTED_DRIFT",
   "pr": 309,
   "publication": "NOT_ACTIVATED",
   "gate": "integrity-persisted-freshness",
@@ -13,49 +13,75 @@
   "previous_checks": [
     {
       "name": "Vercel Preview Comments",
+      "id": 156694222131,
       "status": "completed",
       "conclusion": "success"
     },
     {
       "name": "ce-integration-gate",
-      "status": "in_progress",
-      "conclusion": null
-    },
-    {
-      "name": "branch-policy",
+      "id": 156694102284,
       "status": "completed",
       "conclusion": "success"
     },
     {
-      "name": "branch-policy",
+      "name": "snapshot",
+      "id": 156693939312,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "integrity-persisted-freshness",
+      "id": 156693938641,
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "name": "artifact-register-validation",
+      "id": 156693938322,
       "status": "completed",
       "conclusion": "success"
     },
     {
       "name": "verify",
-      "status": "in_progress",
-      "conclusion": null
-    },
-    {
-      "name": "snapshot",
-      "status": "completed",
-      "conclusion": "success"
-    },
-    {
-      "name": "artifact-register-validation",
+      "id": 156693938223,
       "status": "completed",
       "conclusion": "success"
     },
     {
       "name": "integrity-kernel-physical",
+      "id": 156693938106,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "branch-policy",
+      "id": 156693938097,
       "status": "completed",
       "conclusion": "success"
     },
     {
       "name": "integrity-kernel-physical",
+      "id": 156693909704,
       "status": "completed",
       "conclusion": "success"
+    },
+    {
+      "name": "integrity-persisted-freshness",
+      "id": 156693909298,
+      "status": "completed",
+      "conclusion": "failure"
     }
   ],
-  "limitations": "Gate expected to fail on stale snapshot; not required by main protection yet. Remote manual workflow remains candidate; bot CI retrigger and environment approval pending."
+  "limitations": "Gate expected to fail on stale snapshot; not required by main protection yet. Remote manual workflow remains candidate; bot CI retrigger and environment approval pending.",
+  "observed_head": "9d30398bbc365c6616518cea489fa8766322888c",
+  "evidence": {
+    "unit_tests": 17,
+    "persisted_gate_tests": 3,
+    "reason": "CONTENT_MISMATCH",
+    "jobs": [
+      156693938641,
+      156693909298
+    ],
+    "audit_reconciliation": "NOT_STARTED"
+  }
 }

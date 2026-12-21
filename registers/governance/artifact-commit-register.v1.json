@@ -1,7 +1,7 @@
 {
   "protocol": "CE.ARTIFACT.COMMIT_REGISTER.v1",
-  "version": "4.4.0",
-  "observed_head": "5a4b20f78392adf33cc95422de7780b26ed08ece",
+  "version": "4.5.0",
+  "observed_head": "c8fbded6afeda6b53fa6ae51bc172fcb22efc757",
   "entries": [
     {
       "sha": "26eedcf39e1da6e1e0f1b9c88154ec83747f3858",
@@ -1663,6 +1663,47 @@
       ],
       "artifact_status": "EXACT_DIFF_VERIFIED",
       "main_status": "PENDING_MAIN"
+    },
+    {
+      "sha": "c8fbded6afeda6b53fa6ae51bc172fcb22efc757",
+      "pr": 309,
+      "branch": "auto/cko/grp-02/artifact-baseline",
+      "activity_ids": [
+        "P04.39",
+        "P04.15"
+      ],
+      "requested_task": "Prevenir reincidência de identidade Git",
+      "executed_task": "Gate de pares snapshot_commit/snapshot_tree e três testes",
+      "sha_resolution": "containing commit",
+      "artifact_changes": [
+        {
+          "path": ".github/workflows/ce-integrity-kernel.yml",
+          "status": "modified",
+          "oid": "1e61baa65667e5845455ce852c140f5bba954312"
+        },
+        {
+          "path": "registers/governance/artifact-commit-register.v1.json",
+          "status": "modified",
+          "oid": "1bea1f0a5f55dcb00d992a6a3c89d485e39e053d"
+        },
+        {
+          "path": "registers/governance/artifact-version-register.v1.json",
+          "status": "modified",
+          "oid": "ee8053277ffba7967596e03ec29f373aa51e521d"
+        },
+        {
+          "path": "scripts/ce-integrity-kernel.py",
+          "status": "modified",
+          "oid": "891d2b48bb27d5c9409f0613b91a19323ad7697a"
+        },
+        {
+          "path": "scripts/ce-integrity-kernel.test.py",
+          "status": "added",
+          "oid": "16da54d35cb03e77f3d02d6ba7aa9ade4a3da161"
+        }
+      ],
+      "artifact_status": "EXACT_DIFF_VERIFIED",
+      "main_status": "PENDING_MAIN"
     }
   ],
   "pending_containing_commit": {
@@ -1670,8 +1711,8 @@
       "P04.39",
       "P04.15"
     ],
-    "requested_task": "Prevenir reincidência de identidade Git",
-    "executed_task": "Gate de pares snapshot_commit/snapshot_tree e três testes",
+    "requested_task": "Corrigir falha detectada pelo kernel",
+    "executed_task": "Corrigir master delta e executar testes antes do gate físico",
     "pr": 309,
     "sha_resolution": "containing commit"
   }

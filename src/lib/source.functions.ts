@@ -16,6 +16,7 @@ export type SourceTool = {
   title: string;
   lead: string;
   published: boolean;
+  licenseReview?: boolean;
 };
 
 export type SourcePerson = {
@@ -137,12 +138,12 @@ export const readCatalog = createServerFn({ method: "GET" }).handler(async () =>
   const rows = await sql<{ slug: string; kind: string; title: string; lead: string; published: unknown }>`
     select slug, kind, title, lead, published from source_tool order by title
   `;
-  return rows.filter((row) => !isClinicalRightsHeld(row.slug)).map((row) => ({ ...row, published: asBool(row.published) })) satisfies SourceTool[];
+  return rows.map((row) => ({ ...row, published: asBool(row.published), licenseReview: isClinicalRightsHeld(row.slug) }));
 });
 
 export const readTool = createServerFn({ method: "GET" })
   .inputValidator((slug: string) => {
-    if (!/^[a-z0-9-]{1,80}$/.test(slug) || isClinicalRightsHeld(slug)) throw new Error("Ferramenta fora da fonte.");
+    if (!/^[a-z0-9-]{1,80}$/.test(slug)) throw new Error("Ferramenta fora da fonte.");
     return slug;
   })
   .handler(async ({ data: slug }) => {

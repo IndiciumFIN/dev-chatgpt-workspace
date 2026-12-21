@@ -97,8 +97,8 @@ const braden: ClinicalTool = {
     "Paranhos WY, Santos VLCG. Avaliação de risco para úlceras de pressão por meio da escala de Braden, na língua portuguesa. Rev Esc Enferm USP. 1999;33(esp):191-206.",
   ],
   holds: [
-    "Titular da Braden Scale informa acordo de licença para a Scale II. A versão original e a tradução não foram verificadas.",
-    "Lei 9.610/1998: o método não se confunde com a expressão protegida. A página não monta este instrumento até a licença.",
+    "Licença da Scale II pendente de revisão do titular da plataforma. O cálculo numérico fica disponível e não bloqueia o restante.",
+    "Não é release clínico. A marcação de publicado continua vetada até a revisão da licença.",
   ],
   related: ["morse", "gotejamento", "imc"],
 };
@@ -136,8 +136,8 @@ const morse: ClinicalTool = {
     "Morse JM, Morse RM, Tylko SJ. Development of a scale to identify the fall-prone patient. Can J Aging. 1989;8(4):366-377.",
   ],
   holds: [
-    "Fall TIPS informa uso gratuito condicionado à permissão do autor. A autorização aplicável não está no registro.",
-    "A página não monta este instrumento até essa permissão. Não é liberação clínica.",
+    "Permissão do autor pendente de revisão do titular da plataforma. O cálculo numérico fica disponível e não bloqueia o restante.",
+    "Não é release clínico. A marcação de publicado continua vetada até essa revisão.",
   ],
   related: ["braden", "apgar", "imc"],
 };
@@ -306,8 +306,7 @@ export function toolRecord(slug: string) {
   return tools.find((tool) => tool.slug === slug) ?? candidateTools.find((tool) => tool.slug === slug);
 }
 
-/** Consulta pública. Braden e Morse permanecem no registro e não saem por este caminho. */
+/** Consulta pública. O HOLD de licença não esconde o instrumento. */
 export function getTool(slug: string) {
-  if (isClinicalRightsHeld(slug)) return undefined;
   return tools.find((tool) => tool.slug === slug);
 }

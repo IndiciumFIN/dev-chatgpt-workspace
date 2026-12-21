@@ -1,3 +1,5 @@
+> Atualizacao 21/12/2026: UTC-024 deixou de ser morto para IMC e gotejamento. FormulaContrato e ToolContrato estao instanciados, com 3 vetores. A homologacao continua humana. Nao e release.
+
 # Pendencias — branch-bibliotecas
 
 Gerado por `scripts/generate-pendencias.mjs` a partir do estado MEDIDO em **2026-10-23 18:37Z**.

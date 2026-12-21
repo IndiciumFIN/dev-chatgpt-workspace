@@ -88,17 +88,4 @@ export const formulaContracts: Record<string, FormulaContrato> = {
     test_vector_refs: ["vector.aldrete.minimo", "vector.aldrete.maximo"],
     source_binding_refs: ["metodo.aldrete"],
   },
-  "exames-laboratoriais": {
-    ...identity,
-    canonical_id: "formula.exames-laboratoriais",
-    expression_ast_ref: "comparacao de valor contra faixa de referencia (abaixo/na-faixa/acima)",
-    input_field_refs: ["exame", "valor", "sexo"],
-    output_quantity_ref: "situacao",
-    rounding_mode: "HALF_EVEN",
-    rounding_stage: "none",
-    calculation_precision: 2,
-    display_precision: 0,
-    test_vector_refs: ["vector.exames.glicose-100"],
-    source_binding_refs: ["metodo.exames-laboratoriais"],
-  },
 };

@@ -17,5 +17,4 @@ export const formulaVectors: FormulaVector[] = [
   { id: "vector.apgar.alto", slug: "apgar", input: { fc: 2, resp: 2, tonus: 2, reflexo: 2, cor: 2 }, output: { escore: 10 } },
   { id: "vector.aldrete.minimo", slug: "aldrete", input: { atividade: 0, respiracao: 0, circulacao: 0, consciencia: 0, saturacao: 0 }, output: { escore: 0 } },
   { id: "vector.aldrete.maximo", slug: "aldrete", input: { atividade: 2, respiracao: 2, circulacao: 2, consciencia: 2, saturacao: 2 }, output: { escore: 10 } },
-  { id: "vector.exames.glicose-100", slug: "exames-laboratoriais", input: { exame: 0, valor: 100, sexo: 0 }, output: { situacao: 100 } },
 ];

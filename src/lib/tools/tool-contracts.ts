@@ -16,7 +16,7 @@ function tool(slug: Slug, about: ToolContrato["about_tool"]): ToolContrato {
   return {
     ...identity,
     canonical_id: `tool.${slug}`,
-    tool_kind: slug === "imc" || slug === "gotejamento" || slug === "exames-laboratoriais" ? "CALCULADORA" : "ESCALA",
+    tool_kind: slug === "imc" || slug === "gotejamento" ? "CALCULADORA" : "ESCALA",
     input_bindings: formula.input_field_refs,
     engine_ref: `formulas.${slug}`,
     result_schema_ref: `result.${slug}`,
@@ -98,13 +98,5 @@ export const toolContracts: Record<string, ToolContrato> = {
     publico_alvo: "Equipe de enfermagem.",
     contexto_assistencial: "Apoio a decisao de alta. A alta nao sai desta ficha.",
     limitacoes: ["Nao autoriza alta.", "Coren-SP 017/2021 nao fixa corte."],
-  }),
-  "exames-laboratoriais": tool("exames-laboratoriais", {
-    objetivo: "Comparar resultado de exame com faixa de referencia.",
-    escopo: "Valor numerico contra faixa declarada na base.",
-    populacao: "Uso consultivo.",
-    publico_alvo: "Equipe de enfermagem.",
-    contexto_assistencial: "Leitura de faixa, nao diagnostico.",
-    limitacoes: ["Nao diagnostica.", "Faixa e populacional, nao individual."],
   }),
 };

@@ -1,8 +1,8 @@
 {
   "protocol": "CE.ARTIFACT.ARCHITECTURE_LAYER.v1",
-  "version": "1.0.0",
-  "snapshot_commit": "09ecdfeb93b8430c21beecd18cdd3894e0ba58e7",
-  "snapshot_tree": "09ecdfeb93b8430c21beecd18cdd3894e0ba58e7",
+  "version": "1.1.0",
+  "snapshot_commit": "ee5e680e5aae4f3aa00d22b7a1d11a12391e1bb8",
+  "snapshot_tree": "ee5e680e5aae4f3aa00d22b7a1d11a12391e1bb8",
   "layers": [
     {
       "id": "L01",
@@ -106,6 +106,22 @@
         "_quarantine"
       ],
       "status": "CANDIDATE"
+    },
+    {
+      "id": "L12",
+      "title": "Documentação da plataforma",
+      "roots": [
+        "it-book"
+      ],
+      "status": "USER_CONFIRMED_PURPOSE"
+    },
+    {
+      "id": "L13",
+      "title": "IA de apoio à engenharia",
+      "roots": [
+        ".grok"
+      ],
+      "status": "USER_CONFIRMED_PURPOSE"
     }
   ],
   "relations": [
@@ -126,6 +142,30 @@
       "oid": "ca88beb2c6dcae28299a5b3e3c084a16a0068ede",
       "layer_id": "L07",
       "state": "CANDIDATE_PATH_RULE"
+    },
+    {
+      "directory": ".grok",
+      "oid": "9e88db02ccacff674c35d5ef818bf271ab988233",
+      "layer_id": "L13",
+      "state": "USER_CONFIRMED_PURPOSE"
+    },
+    {
+      "directory": ".grok/skills",
+      "oid": "7286bc383242fb8f28bfe0e960f91ce9f87ed45c",
+      "layer_id": "L13",
+      "state": "USER_CONFIRMED_PURPOSE"
+    },
+    {
+      "directory": ".grok/skills/og",
+      "oid": "cb21d18d251ec143cc791777d786e7837c028747",
+      "layer_id": "L13",
+      "state": "USER_CONFIRMED_PURPOSE"
+    },
+    {
+      "directory": ".grok/skills/og/references",
+      "oid": "a3f80313e39b353dae2578917ed5fe9c84604021",
+      "layer_id": "L13",
+      "state": "USER_CONFIRMED_PURPOSE"
     },
     {
       "directory": "_quarantine",
@@ -3926,6 +3966,18 @@
       "state": "CANDIDATE_PATH_RULE"
     },
     {
+      "directory": "it-book",
+      "oid": "2e06acd99c9c45a74190b0669605d7bfffb3c90f",
+      "layer_id": "L12",
+      "state": "USER_CONFIRMED_PURPOSE"
+    },
+    {
+      "directory": "it-book/docs",
+      "oid": "8ebbc7e315f34377b49835fc6527b0cfa18301c2",
+      "layer_id": "L12",
+      "state": "USER_CONFIRMED_PURPOSE"
+    },
+    {
       "directory": "migrations",
       "oid": "c14c74efcda01421a3f582f24f8b2ae5191a7059",
       "layer_id": "L06",
@@ -4119,7 +4171,7 @@
     },
     {
       "directory": "registers",
-      "oid": "bb62e461fcd107fcdf9bde4ccbfa6d6b9d0b0a4f",
+      "oid": "f8ad7e1613cf85c85f955c2719f0214eada80c8c",
       "layer_id": "L01",
       "state": "CANDIDATE_PATH_RULE"
     },
@@ -4167,7 +4219,7 @@
     },
     {
       "directory": "registers/governance",
-      "oid": "796076f0f342528079470735b92fed7928bf4fb2",
+      "oid": "83314973a8b4d516cf5dda77b9e7e43c3f232596",
       "layer_id": "L01",
       "state": "CANDIDATE_PATH_RULE"
     },
@@ -5594,43 +5646,12 @@
       "state": "CANDIDATE_PATH_RULE"
     }
   ],
-  "unmapped": [
-    {
-      "path": ".grok",
-      "oid": "9e88db02ccacff674c35d5ef818bf271ab988233",
-      "state": "HOLD_UNCLASSIFIED"
-    },
-    {
-      "path": ".grok/skills",
-      "oid": "7286bc383242fb8f28bfe0e960f91ce9f87ed45c",
-      "state": "HOLD_UNCLASSIFIED"
-    },
-    {
-      "path": ".grok/skills/og",
-      "oid": "cb21d18d251ec143cc791777d786e7837c028747",
-      "state": "HOLD_UNCLASSIFIED"
-    },
-    {
-      "path": ".grok/skills/og/references",
-      "oid": "a3f80313e39b353dae2578917ed5fe9c84604021",
-      "state": "HOLD_UNCLASSIFIED"
-    },
-    {
-      "path": "it-book",
-      "oid": "2e06acd99c9c45a74190b0669605d7bfffb3c90f",
-      "state": "HOLD_UNCLASSIFIED"
-    },
-    {
-      "path": "it-book/docs",
-      "oid": "8ebbc7e315f34377b49835fc6527b0cfa18301c2",
-      "state": "HOLD_UNCLASSIFIED"
-    }
-  ],
+  "unmapped": [],
   "counts": {
     "directories": 693,
-    "mapped": 687,
-    "unmapped": 6,
-    "relations": 914
+    "mapped": 693,
+    "unmapped": 0,
+    "relations": 920
   },
   "limitations": "Many-to-many path classification; not semantic validation; MOF levels separate; no runtime admission."
 }

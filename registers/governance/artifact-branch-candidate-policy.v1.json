@@ -1,0 +1,52 @@
+{
+  "protocol": "CE.BRANCH.CANDIDATE_LIFECYCLE.v1",
+  "version": "1.0.0",
+  "status": "CANDIDATE_PENDING_MAIN",
+  "authority": "main",
+  "scope": "CKO; EFX excluded from this operation",
+  "rules": {
+    "temporary_branch_requires_pr": true,
+    "pr_base": "main",
+    "ahead_default": "CANDIDATE",
+    "direct_unreviewed_integration": false,
+    "main_register_required_before_integration": true,
+    "regression_review_required": true,
+    "exact_diff_required": true,
+    "postmerge_verification_required": true,
+    "delete_only_after_verified_integration_or_approved_archive": true
+  },
+  "states": [
+    "DISCOVERED",
+    "REGISTERED_CANDIDATE",
+    "PR_LINKED",
+    "DIFF_REVIEWED",
+    "REGRESSION_TESTED",
+    "APPROVED",
+    "INTEGRATED",
+    "POSTMERGE_VERIFIED",
+    "RETIRED"
+  ],
+  "required_evidence": [
+    "branch",
+    "head_sha",
+    "main_sha",
+    "merge_base_sha",
+    "pr_number",
+    "ahead_commits",
+    "behind_commits",
+    "changed_paths",
+    "old_oid",
+    "new_oid",
+    "old_mode",
+    "new_mode",
+    "activity_ids",
+    "regression_results",
+    "review_decision",
+    "integration_sha",
+    "postmerge_results",
+    "retirement_evidence"
+  ],
+  "integration": "Apply reviewed diff through PR targeting main; preserve provenance; re-evaluate when head or main changes; never bypass protection.",
+  "register_publication": "Main-owned ledger via reviewed register-only PR or authorized protected workflow; candidate branch evidence is not main publication.",
+  "limitations": "Policy only; no enforcement workflow, main write or branch retirement performed."
+}

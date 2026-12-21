@@ -1,0 +1,42 @@
+name: CE Artifact Register Validation
+on:
+  pull_request:
+    paths:
+      - 'registers/governance/artifact-*.json'
+      - 'contracts/cko-governance/artifact-*.json'
+      - 'scripts/ce-artifact-register-validate*'
+      - 'scripts/ce-artifact-dependency-register.py'
+      - 'scripts/ce-artifact-inventory.py'
+      - '.github/workflows/ce-artifact-register-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artifact-register-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  artifact-register-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Validate register
+        run: python3 scripts/ce-artifact-register-validate.py
+      - name: Run regression tests
+        run: python3 scripts/ce-artifact-register-validate.test.py
+      - name: Test reference classification
+        run: python3 scripts/ce-artifact-dependency-register.test.py
+      - name: Generate dependency register
+        run: |
+          python3 scripts/ce-artifact-dependency-register.py --baseline registers/governance/artifact-master-baseline-20261221.v1.json > "$RUNNER_TEMP/artifact-dependency-register.json"
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(json.dumps(d["counts"],sort_keys=True)); print(json.dumps(d["classification_counts"],sort_keys=True)); print(json.dumps(d["analysis_counts"],sort_keys=True)); assert sum(d["classification_counts"].values()) == d["counts"]["resolved"] + d["counts"]["unresolved"]; assert d["counts"]["artifacts"] == 6034' "$RUNNER_TEMP/artifact-dependency-register.json"
+      - name: Preserve dependency evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: artifact-dependency-register
+          path: ${{ runner.temp }}/artifact-dependency-register.json
+          if-no-files-found: error
+          retention-days: 30

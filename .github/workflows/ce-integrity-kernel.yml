@@ -1,0 +1,64 @@
+name: CE Integrity Kernel
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integrity-kernel-physical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 scripts/ce-integrity-kernel.test.py
+      - run: python3 scripts/ce-artifact-continuous-register.py --ref HEAD --output "$RUNNER_TEMP/kernel-snapshot.json"
+      - run: python3 scripts/ce-integrity-kernel.py "$RUNNER_TEMP/kernel-snapshot.json" HEAD
+      - run: python3 scripts/ce-integrity-snapshot-prepare.test.py
+      - run: python3 scripts/ce-integrity-snapshot-publish.test.py
+      - name: Verify isolated publication on the candidate commit
+        env:
+          SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          candidate="$RUNNER_TEMP/persisted-snapshot-candidate.json"
+          python3 scripts/ce-integrity-snapshot-prepare.py --ref "$SOURCE" --output "$candidate"
+          ref="refs/heads/ci-snapshot-$GITHUB_RUN_ID"
+          git update-ref "$ref" "$SOURCE" ""
+          trap 'git update-ref -d "$ref"' EXIT
+          export GIT_AUTHOR_NAME=CI GIT_COMMITTER_NAME=CI
+          export GIT_AUTHOR_EMAIL=ci@example.invalid GIT_COMMITTER_EMAIL=ci@example.invalid
+          publish() {
+            python3 scripts/ce-integrity-snapshot-publish.py --ref "$ref" --expected "$1" --apply
+          }
+          result=$(publish "$SOURCE")
+          tip=$(git rev-parse "$ref")
+          if [[ "$result" != NO_CHANGE ]]; then
+            test "$tip" = "$result"
+            test "$(git rev-parse "$tip^")" = "$SOURCE"
+            test "$(git diff --name-only "$SOURCE" "$tip")" = registers/governance/artifact-current-snapshot.v1.json
+          else
+            test "$tip" = "$SOURCE"
+          fi
+          git show "$tip:registers/governance/artifact-current-snapshot.v1.json" | cmp - "$candidate"
+          python3 scripts/ce-integrity-persisted-gate.py --ref "$tip"
+          test "$(publish "$tip")" = NO_CHANGE
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: integrity-persisted-snapshot-candidate
+          path: ${{ runner.temp }}/persisted-snapshot-candidate.json
+          retention-days: 30
+  integrity-persisted-freshness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - run: python3 scripts/ce-integrity-persisted-gate.test.py
+      - run: python3 scripts/ce-integrity-persisted-gate.py --ref HEAD

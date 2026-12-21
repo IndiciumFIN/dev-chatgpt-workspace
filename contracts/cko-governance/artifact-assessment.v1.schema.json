@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ce:artifact-assessment:1.0.0",
+  "type": "object",
+  "required": [
+    "protocol",
+    "baseline_commit",
+    "baseline_path",
+    "evidence_pr",
+    "evidence_commit",
+    "defaults",
+    "counts",
+    "rows"
+  ],
+  "properties": {
+    "protocol": {
+      "const": "CE.ARTIFACT.ASSESSMENT.v1"
+    },
+    "baseline_commit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "baseline_path": {
+      "type": "string"
+    },
+    "evidence_pr": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "evidence_commit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "defaults": {
+      "type": "object"
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "baseline_entries",
+        "quarantine_verified",
+        "baseline_verified",
+        "new_candidates"
+      ],
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "oid",
+          "mode",
+          "baseline_occurrence",
+          "physical",
+          "semantic",
+          "decision",
+          "destination",
+          "post_validation",
+          "evidence_commit"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "oid": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "mode": {
+            "enum": [
+              "100644",
+              "100755"
+            ]
+          },
+          "baseline_occurrence": {
+            "type": "boolean"
+          },
+          "physical": {
+            "const": "VERIFIED"
+          },
+          "semantic": {
+            "const": "PENDING"
+          },
+          "decision": {
+            "const": "STAGED_PENDING_REVIEW"
+          },
+          "destination": {
+            "type": "string",
+            "pattern": "^_quarantine/ce/"
+          },
+          "post_validation": {
+            "const": "PENDING_MAIN"
+          },
+          "evidence_commit": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          }
+        }
+      }
+    }
+  }
+}

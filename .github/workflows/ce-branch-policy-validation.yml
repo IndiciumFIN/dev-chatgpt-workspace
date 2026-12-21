@@ -1,0 +1,16 @@
+name: CE Branch Policy Validation
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+permissions:
+  contents: read
+jobs:
+  branch-policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 scripts/ce-branch-policy-gate.test.py
+      - run: python3 scripts/ce-branch-policy-gate.py --policy registers/governance/artifact-branch-candidate-policy.v1.json --event "$GITHUB_EVENT_PATH"

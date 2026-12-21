@@ -1,0 +1,93 @@
+{
+  "version": "0.9.0",
+  "protocol": "CE.INTEGRITY.PUBLICATION.v1",
+  "state": "MANUAL_PASS_AUTOMATION_PENDING",
+  "pr": 309,
+  "publication": "NOT_ACTIVATED",
+  "gate": "integrity-persisted-freshness",
+  "controls": [
+    "exact canonical snapshot comparison",
+    "missing or invalid snapshot fails",
+    "PR head checked rather than synthetic merge"
+  ],
+  "previous_checks": [
+    {
+      "name": "Vercel Preview Comments",
+      "id": 156699816660,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "ce-integration-gate",
+      "id": 156699716038,
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "name": "branch-policy",
+      "id": 156699666528,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "artifact-register-validation",
+      "id": 156699567116,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "snapshot",
+      "id": 156699566337,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "verify",
+      "id": 156699566226,
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "name": "integrity-persisted-freshness",
+      "id": 156699566058,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "branch-policy",
+      "id": 156699565934,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "integrity-kernel-physical",
+      "id": 156699565653,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "integrity-kernel-physical",
+      "id": 156699529376,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "integrity-persisted-freshness",
+      "id": 156699528566,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "limitations": "Gate expected to fail on stale snapshot; not required by main protection yet. Remote manual workflow remains candidate; bot CI retrigger and environment approval pending.",
+  "observed_head": "14deb38b848be1642d919a7c79dd0cc9a596c4ec",
+  "evidence": {
+    "unit_tests": 17,
+    "persisted_gate_tests": 3,
+    "reason": "CONTENT_MISMATCH",
+    "jobs": [
+      156693938641,
+      156693909298
+    ],
+    "audit_reconciliation": "NOT_STARTED"
+  }
+}

@@ -1,7 +1,7 @@
 {
   "protocol": "CE.ARTIFACT.COMMIT_REGISTER.v1",
-  "version": "2.9.0",
-  "observed_head": "afad37a79e155d0e8abe2ccac330ce47f2c7edca",
+  "version": "3.0.0",
+  "observed_head": "32826092d178cfc23487239490caed2ddebbc0e2",
   "entries": [
     {
       "sha": "26eedcf39e1da6e1e0f1b9c88154ec83747f3858",
@@ -1042,14 +1042,63 @@
       ],
       "artifact_status": "EXACT_DIFF_VERIFIED",
       "main_status": "PENDING_MAIN"
+    },
+    {
+      "sha": "32826092d178cfc23487239490caed2ddebbc0e2",
+      "pr": 309,
+      "branch": "auto/cko/grp-02/artifact-baseline",
+      "requested_task": "Homologar publicação local concorrente",
+      "executed_task": "Corrigir detached HEAD e adicionar testes de publicação ao CI",
+      "activity_ids": [
+        "P04.40.2"
+      ],
+      "artifact_changes": [
+        {
+          "path": ".github/workflows/ce-integrity-kernel.yml",
+          "status": "modified",
+          "oid": "a615f4f9a763d56489904932eb686c108cd03b3c"
+        },
+        {
+          "path": "registers/governance/artifact-activity-plan.v1.json",
+          "status": "modified",
+          "oid": "5b67d30739a047b8ba6344ca4ab8469789b690a5"
+        },
+        {
+          "path": "registers/governance/artifact-commit-register.v1.json",
+          "status": "modified",
+          "oid": "b9e863dbf76f7909bace04b118f9484e56da3117"
+        },
+        {
+          "path": "registers/governance/artifact-integrity-publication-register.v1.json",
+          "status": "modified",
+          "oid": "cccbf9c683fecdaa1b319902f53b7ee0479721b0"
+        },
+        {
+          "path": "registers/governance/artifact-version-register.v1.json",
+          "status": "modified",
+          "oid": "b95477e3c556602ccb77d4678da9c3cfe14a7030"
+        },
+        {
+          "path": "scripts/ce-integrity-snapshot-publish.py",
+          "status": "modified",
+          "oid": "da11873bde88e31695f0e9597ace41a7e9fc71ef"
+        },
+        {
+          "path": "scripts/ce-integrity-snapshot-publish.test.py",
+          "status": "added",
+          "oid": "3672936a8d4e6a58de1096b822f837e8a8dd6a75"
+        }
+      ],
+      "artifact_status": "EXACT_DIFF_VERIFIED",
+      "main_status": "PENDING_MAIN"
     }
   ],
   "pending_containing_commit": {
     "activity_ids": [
       "P04.40.2"
     ],
-    "requested_task": "Homologar publicação local concorrente",
-    "executed_task": "Corrigir detached HEAD e adicionar testes de publicação ao CI",
+    "requested_task": "Testar concorrência simultânea e worktrees vinculadas",
+    "executed_task": "Adicionar testes adversariais CAS e worktree",
     "pr": 309,
     "sha_resolution": "containing commit; reconcile next update"
   }

@@ -47,4 +47,34 @@ class PublicationTests(unittest.TestCase):
         mod.publish(self.ref,self.head,True)
         with self.assertRaises(ValueError): mod.publish(self.ref,self.head,True)
 
+    def test_linked_worktree(self):
+        self.git("worktree","add","linked","candidate")
+        with self.assertRaises(ValueError):
+            mod.publish(self.ref,self.head,True)
+        self.assertEqual(self.git("rev-parse",self.ref),self.head)
+
+    def test_concurrent_cas(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier
+        from unittest.mock import patch
+        barrier=Barrier(2)
+        original=mod.git
+        def synchronized(*args,**kwargs):
+            if args[0]=="update-ref":
+                barrier.wait(timeout=15)
+            return original(*args,**kwargs)
+        def attempt():
+            try:
+                return mod.publish(self.ref,self.head,True)
+            except subprocess.CalledProcessError:
+                return "CAS_REJECTED"
+        with patch.object(mod,"git",side_effect=synchronized):
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                results=list(pool.map(lambda _:attempt(),range(2)))
+        self.assertEqual(results.count("CAS_REJECTED"),1)
+        winner=next(r for r in results if r!="CAS_REJECTED")
+        self.assertEqual(self.git("rev-parse",self.ref),winner)
+        self.assertEqual(self.git("rev-parse","main"),self.head)
+        self.assertEqual(mod.publish(self.ref,winner,True),"NO_CHANGE")
+
 if __name__=="__main__": unittest.main()

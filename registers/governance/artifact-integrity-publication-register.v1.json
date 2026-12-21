@@ -1,17 +1,66 @@
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "protocol": "CE.INTEGRITY.PUBLICATION.v1",
-  "state": "LOCAL_CAS_TESTS_PENDING_CI",
+  "state": "LOCAL_CAS_ADVERSARIAL_TESTS_PENDING_CI",
   "pr": 309,
   "publication": "LOCAL_ONLY",
-  "tests": 6,
+  "tests": 8,
   "controls": [
     "dry run",
     "stale reference",
     "main prohibition",
     "checked-out branch",
     "detached HEAD",
-    "idempotence"
+    "idempotence",
+    "linked worktree",
+    "simultaneous CAS"
   ],
-  "limitations": "No remote publication; concurrent race and linked worktree tests not yet executed."
+  "previous_checks": [
+    {
+      "name": "Vercel Preview Comments",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "ce-integration-gate",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "name": "branch-policy",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "branch-policy",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "snapshot",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "artifact-register-validation",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "verify",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "name": "integrity-kernel-physical",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "integrity-kernel-physical",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "limitations": "No remote publication; simultaneous CAS and linked worktree tests pending CI."
 }

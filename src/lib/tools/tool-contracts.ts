@@ -9,12 +9,14 @@ const identity = {
   provenance_refs: ["registers/governance/ce-formula-viva-20261221.v1.json"],
 };
 
-function tool(slug: "imc" | "gotejamento", about: ToolContrato["about_tool"]): ToolContrato {
+type Slug = keyof typeof formulaContracts;
+
+function tool(slug: Slug, about: ToolContrato["about_tool"]): ToolContrato {
   const formula = formulaContracts[slug];
   return {
     ...identity,
     canonical_id: `tool.${slug}`,
-    tool_kind: "CALCULADORA",
+    tool_kind: slug === "imc" || slug === "gotejamento" ? "CALCULADORA" : "ESCALA",
     input_bindings: formula.input_field_refs,
     engine_ref: `formulas.${slug}`,
     result_schema_ref: `result.${slug}`,
@@ -64,5 +66,37 @@ export const toolContracts: Record<string, ToolContrato> = {
     publico_alvo: "Equipe de enfermagem.",
     contexto_assistencial: "Apoio ao calculo. Conferir a prescricao.",
     limitacoes: ["Nao programa bomba.", "Nao substitui a prescricao."],
+  }),
+  braden: tool("braden", {
+    objetivo: "Estimar risco de lesao por pressao.",
+    escopo: "Seis fatores, escore 6-23.",
+    populacao: "Uso consultivo.",
+    publico_alvo: "Equipe de enfermagem.",
+    contexto_assistencial: "Apoio a prevencao. Nao substitui protocolo institucional.",
+    limitacoes: ["Nao diagnostica.", "Licenca da Scale II em revisao."],
+  }),
+  morse: tool("morse", {
+    objetivo: "Estimar risco de queda no adulto hospitalizado.",
+    escopo: "Pesos nao sequenciais, escore 0-125.",
+    populacao: "Uso consultivo.",
+    publico_alvo: "Equipe de enfermagem.",
+    contexto_assistencial: "Apoio a prevencao de quedas.",
+    limitacoes: ["Nao diagnostica.", "Permissao do autor em revisao."],
+  }),
+  apgar: tool("apgar", {
+    objetivo: "Avaliar vitalidade do recem-nascido.",
+    escopo: "Cinco sinais, escore 0-10 no 1o, 5o e 10o minuto.",
+    populacao: "Uso consultivo.",
+    publico_alvo: "Equipe de enfermagem.",
+    contexto_assistencial: "Descricao da condicao. Conduta segue protocolo neonatal.",
+    limitacoes: ["Nao decide reanimacao sozinho."],
+  }),
+  aldrete: tool("aldrete", {
+    objetivo: "Avaliar recuperacao pos-anestesica.",
+    escopo: "Cinco criterios, escore 0-10.",
+    populacao: "Uso consultivo.",
+    publico_alvo: "Equipe de enfermagem.",
+    contexto_assistencial: "Apoio a decisao de alta. A alta nao sai desta ficha.",
+    limitacoes: ["Nao autoriza alta.", "Coren-SP 017/2021 nao fixa corte."],
   }),
 };

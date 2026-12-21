@@ -57,8 +57,51 @@ def verify_register_identities(ref):
         raise ValueError("\n".join(errors))
     return checked
 
+ASSESSMENT = "registers/governance/artifact-assessment-20261221.v1.json"
+DECISIONS = "registers/governance/artifact-decision-destination.v1.json"
+
+
+def project(assessment):
+    rows = assessment["rows"]
+    if not rows or len({r["path"] for r in rows}) != len(rows):
+        raise ValueError("empty or duplicate assessment paths")
+    if assessment["counts"]["quarantine_verified"] != len(rows):
+        raise ValueError("assessment count mismatch")
+    if any(r["evidence_commit"] != assessment["evidence_commit"] or
+           r["decision"] != "STAGED_PENDING_REVIEW" for r in rows):
+        raise ValueError("inconsistent evidence or unsupported decision lifecycle")
+    return {
+        "protocol": "CE.ARTIFACT.DECISION.v1", "version": "1.0.0",
+        "assessment_ref": ASSESSMENT, "evidence_commit": assessment["evidence_commit"],
+        "rows": [[r["path"], r["oid"], r["decision"], r["destination"],
+                  r["post_validation"]] for r in rows],
+        "columns": ["path", "oid", "decision", "candidate_destination", "post_validation"],
+        "terminal_decisions": 0,
+    }
+
+
+def check_projection(assessment, decisions, tracked):
+    if project(assessment) != decisions:
+        raise ValueError("decision register differs from assessment projection")
+    absent = 0
+    for row in assessment["rows"]:
+        path = row["path"]
+        if path not in tracked and row["baseline_occurrence"] is False:
+            absent += 1
+        elif tracked.get(path) != row["oid"]:
+            raise ValueError("missing baseline or changed decision object: " + path)
+    return {"rows": len(decisions["rows"]), "absent_candidates": absent,
+            "matched": len(decisions["rows"]) - absent}
+
+
 if __name__ == "__main__":
     with open(sys.argv[1],encoding="utf-8") as f:
-        result = verify(json.load(f),sys.argv[2])
+        snapshot = json.load(f)
+        result = verify(snapshot,sys.argv[2])
+        commit = result["commit"]
+        assessment = json.loads(git("show", commit + ":" + ASSESSMENT))
+        decisions = json.loads(git("show", commit + ":" + DECISIONS))
+        result["projection"] = check_projection(
+            assessment, decisions, {r["path"]: r["oid"] for r in snapshot["rows"]})
         result["register_identity_pairs_checked"] = verify_register_identities(sys.argv[2])
         print(json.dumps(result,sort_keys=True))

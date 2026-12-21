@@ -1,7 +1,7 @@
 {
   "protocol": "CE.ARTIFACT.COMMIT_REGISTER.v1",
-  "version": "4.8.0",
-  "observed_head": "351488da0c3f099295cc0a66592fcacaef22910f",
+  "version": "4.9.0",
+  "observed_head": "3b13a1f231a4dadb7438f163814a620dd5aefb7b",
   "entries": [
     {
       "sha": "26eedcf39e1da6e1e0f1b9c88154ec83747f3858",
@@ -1827,6 +1827,63 @@
       ],
       "artifact_status": "EXACT_DIFF_VERIFIED",
       "main_status": "PENDING_MAIN"
+    },
+    {
+      "activity_ids": [
+        "P04.39",
+        "P04.15"
+      ],
+      "requested_task": "Reconciliar snapshot da branch candidata",
+      "executed_task": "Validar identidade e testar publicação local sobre o SHA da PR",
+      "pr": 309,
+      "sha_resolution": "containing commit",
+      "branch": "auto/cko/grp-02/artifact-baseline",
+      "artifact_status": "EXACT_DIFF_VERIFIED",
+      "main_status": "PENDING_MAIN",
+      "sha": "7a2c998f6a9986b8d2d0abd270738e9dc5dc0a1a",
+      "artifact_changes": [
+        {
+          "path": "registers/governance/artifact-commit-register.v1.json",
+          "status": "modified",
+          "oid": "4ee83249ce7cd585a3ba73062932bf15a70dc172"
+        },
+        {
+          "path": "registers/governance/artifact-version-register.v1.json",
+          "status": "modified",
+          "oid": "4794a9fed4c7391d8281a4c7de140708a304bc4e"
+        },
+        {
+          "path": "registers/governance/artifact-work-status.v1.json",
+          "status": "modified",
+          "oid": "36d189617c3e84a61da69da269c0fd065d3275af"
+        },
+        {
+          "path": ".github/workflows/ce-integrity-kernel.yml",
+          "status": "modified",
+          "oid": "b91277642228629b5ce1dd6db0298c35979d66f8"
+        }
+      ]
+    },
+    {
+      "activity_ids": [
+        "P04.39",
+        "P04.15"
+      ],
+      "requested_task": "Reconciliar snapshot da branch candidata",
+      "executed_task": "Persistir snapshot da PR validado no CI",
+      "pr": 309,
+      "sha_resolution": "containing commit",
+      "branch": "auto/cko/grp-02/artifact-baseline",
+      "artifact_status": "EXACT_DIFF_VERIFIED",
+      "main_status": "PENDING_MAIN",
+      "sha": "3b13a1f231a4dadb7438f163814a620dd5aefb7b",
+      "artifact_changes": [
+        {
+          "path": "registers/governance/artifact-current-snapshot.v1.json",
+          "status": "modified",
+          "oid": "b77e9f69d4e8f75516bef33e6ea79f59fb58bb92"
+        }
+      ]
     }
   ],
   "pending_containing_commit": {
@@ -1834,8 +1891,8 @@
       "P04.39",
       "P04.15"
     ],
-    "requested_task": "Reconciliar snapshot da branch candidata",
-    "executed_task": "Validar identidade e testar publicação local sobre o SHA da PR",
+    "requested_task": "Automatizar projeção das decisões",
+    "executed_task": "Comparar avaliação, decisões e objetos da árvore no kernel",
     "pr": 309,
     "sha_resolution": "containing commit"
   }

@@ -43,6 +43,25 @@ class IdentityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid snapshot_commit"):
             kernel.verify_register_identities("HEAD")
 
+    def test_tree_as_commit(self):
+        self.register({"snapshot_commit": self.tree, "snapshot_tree": self.tree})
+        with self.assertRaisesRegex(ValueError, "not a commit"):
+            kernel.verify_register_identities("HEAD")
+
+    def test_missing_tree(self):
+        self.register({"snapshot_commit": self.source})
+        with self.assertRaisesRegex(ValueError, "missing snapshot_tree"):
+            kernel.verify_register_identities("HEAD")
+
+    def test_missing_both(self):
+        p = Path(sorted(kernel.REQUIRED_PAIRS)[0])
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("{}")
+        self.git("add", str(p))
+        self.git("commit", "-m", "empty")
+        with self.assertRaisesRegex(ValueError, "invalid snapshot_commit"):
+            kernel.verify_register_identities("HEAD")
+
     def test_multiple_errors(self):
         self.register({"snapshot_commit": self.source, "snapshot_tree": self.source})
         p = Path("registers/governance/second.json")
@@ -53,6 +72,19 @@ class IdentityTests(unittest.TestCase):
             kernel.verify_register_identities("HEAD")
         self.assertIn("test.json: snapshot_tree mismatch", str(ctx.exception))
         self.assertIn("second.json: invalid snapshot_commit", str(ctx.exception))
+
+class ActivityTests(unittest.TestCase):
+    def test_review_drift(self):
+        row = dict(id="P01", pr=None, status="PLANNED")
+        plan = dict(activities=[row])
+        status = dict(activities=1, activity_status_counts={"PLANNED": 1})
+        self.assertEqual(kernel.reconcile_activities(plan, plan, status), 1)
+        for rows in ([dict(row, status="DONE")], [dict(row, pr=1)], [row, row], []):
+            with self.assertRaises(ValueError):
+                kernel.reconcile_activities(plan, dict(activities=rows), status)
+        with self.assertRaises(ValueError):
+            kernel.reconcile_activities(plan, plan, dict(status, activities=2))
+
 
 class ProjectionTests(unittest.TestCase):
     def setUp(self):

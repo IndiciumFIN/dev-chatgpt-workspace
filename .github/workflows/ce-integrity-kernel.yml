@@ -16,3 +16,10 @@ jobs:
           persist-credentials: false
       - run: python3 scripts/ce-artifact-continuous-register.py --ref HEAD --output "$RUNNER_TEMP/kernel-snapshot.json"
       - run: python3 scripts/ce-integrity-kernel.py "$RUNNER_TEMP/kernel-snapshot.json" HEAD
+      - run: python3 scripts/ce-integrity-snapshot-prepare.test.py
+      - run: python3 scripts/ce-integrity-snapshot-prepare.py --ref HEAD --output "$RUNNER_TEMP/persisted-snapshot-candidate.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: integrity-persisted-snapshot-candidate
+          path: ${{ runner.temp }}/persisted-snapshot-candidate.json
+          retention-days: 30

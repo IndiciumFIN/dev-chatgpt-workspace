@@ -1,0 +1,26 @@
+name: CE Artifact Register Validation
+on:
+  pull_request:
+    paths:
+      - 'registers/governance/artifact-*.json'
+      - 'contracts/cko-governance/artifact-*.json'
+      - 'scripts/ce-artifact-register-validate*'
+      - '.github/workflows/ce-artifact-register-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: artifact-register-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  artifact-register-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate register
+        run: python3 scripts/ce-artifact-register-validate.py
+      - name: Run regression tests
+        run: python3 scripts/ce-artifact-register-validate.test.py

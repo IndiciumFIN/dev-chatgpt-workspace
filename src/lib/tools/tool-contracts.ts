@@ -9,7 +9,7 @@ const identity = {
   provenance_refs: ["registers/governance/ce-formula-viva-20261221.v1.json"],
 };
 
-function tool(slug: "imc" | "gotejamento", about: ToolContrato["about_tool"]): ToolContrato {
+function tool(slug: "imc" | "gotejamento" | "exames-laboratoriais", about: ToolContrato["about_tool"]): ToolContrato {
   const formula = formulaContracts[slug];
   return {
     ...identity,
@@ -64,5 +64,13 @@ export const toolContracts: Record<string, ToolContrato> = {
     publico_alvo: "Equipe de enfermagem.",
     contexto_assistencial: "Apoio ao calculo. Conferir a prescricao.",
     limitacoes: ["Nao programa bomba.", "Nao substitui a prescricao."],
+  }),
+  "exames-laboratoriais": tool("exames-laboratoriais", {
+    objetivo: "Comparar resultado de exame com faixa de referencia.",
+    escopo: "Valor numerico contra faixa declarada na base.",
+    populacao: "Uso consultivo.",
+    publico_alvo: "Equipe de enfermagem.",
+    contexto_assistencial: "Leitura de faixa, nao diagnostico.",
+    limitacoes: ["Nao diagnostica.", "Faixa e populacional, nao individual."],
   }),
 };

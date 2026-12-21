@@ -1,0 +1,18 @@
+name: CE Integrity Kernel
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integrity-kernel-physical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 scripts/ce-artifact-continuous-register.py --ref HEAD --output "$RUNNER_TEMP/kernel-snapshot.json"
+      - run: python3 scripts/ce-integrity-kernel.py "$RUNNER_TEMP/kernel-snapshot.json" HEAD

@@ -1,7 +1,7 @@
 {
   "protocol": "CE.ARTIFACT.COMMIT_REGISTER.v1",
-  "version": "1.6.0",
-  "observed_head": "78f4123fdd17fa60f10f7a84c15212ce66994eb9",
+  "version": "1.7.0",
+  "observed_head": "cc3ce99b0dcb486f2caec70f3182ea5a66ea1eca",
   "entries": [
     {
       "sha": "26eedcf39e1da6e1e0f1b9c88154ec83747f3858",
@@ -476,15 +476,66 @@
       ],
       "artifact_status": "EXACT_DIFF_VERIFIED",
       "main_status": "PENDING_MAIN"
+    },
+    {
+      "sha": "cc3ce99b0dcb486f2caec70f3182ea5a66ea1eca",
+      "pr": 309,
+      "branch": "auto/cko/grp-02/artifact-baseline",
+      "requested_task": "Atualização contínua dos registros por CI e cobertura integral",
+      "executed_task": "Criar gerador determinístico e workflow contínuo read-only de snapshots",
+      "activity_ids": [
+        "P04.07",
+        "P25"
+      ],
+      "artifact_changes": [
+        {
+          "path": ".github/workflows/ce-continuous-artifact-register.yml",
+          "status": "added",
+          "oid": "207fc828489047791cf0714d4238ff24b4813d2a"
+        },
+        {
+          "path": "registers/governance/artifact-activity-plan.v1.json",
+          "status": "modified",
+          "oid": "152460a35042e4fba426c8a1a1413c6384d40376"
+        },
+        {
+          "path": "registers/governance/artifact-commit-register.v1.json",
+          "status": "modified",
+          "oid": "ca41db8010e874c4bd04c3e251f291b732e45add"
+        },
+        {
+          "path": "registers/governance/artifact-continuous-register-policy.v1.json",
+          "status": "added",
+          "oid": "bc63b42d51248bbe2635430a49f93c029005b1d8"
+        },
+        {
+          "path": "registers/governance/artifact-version-register.v1.json",
+          "status": "modified",
+          "oid": "f6c03934f4d0b181553a0c0abd65259467c293a8"
+        },
+        {
+          "path": "scripts/ce-artifact-continuous-register.py",
+          "status": "added",
+          "oid": "4c3ce86fee9a98530f315d69002bb79de096ba2b"
+        },
+        {
+          "path": "scripts/ce-artifact-continuous-register.test.py",
+          "status": "added",
+          "oid": "4839166066ee3df449f66998171e7d9595152845"
+        }
+      ],
+      "artifact_status": "EXACT_DIFF_VERIFIED",
+      "main_status": "PENDING_MAIN"
     }
   ],
   "pending_containing_commit": {
     "activity_ids": [
-      "P04.07",
+      "P04.08",
+      "P19",
       "P25"
     ],
-    "requested_task": "Atualização contínua dos registros por CI e cobertura integral",
-    "executed_task": "Criar gerador determinístico e workflow contínuo read-only de snapshots",
+    "requested_task": "Continuar registro integral automatizado",
+    "executed_task": "Adicionar gate independente de cobertura exata e registro de evidência CI",
     "pr": 309,
     "sha_resolution": "containing commit; reconcile next update"
   }

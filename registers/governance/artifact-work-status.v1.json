@@ -1,7 +1,7 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "protocol": "CE.WORK.STATUS.v1",
-  "observed_head": "b5cd47f7368fa130974f4e0b063ec34829b8069f",
+  "observed_head": "ff06354878d089bea2f114626cf1a260aaa757d5",
   "observed_main": "a2ebc5b5f11d9ddc0d5f9a83451a105ca72817de",
   "pr": 309,
   "activities": 91,
@@ -578,14 +578,12 @@
       "decision_projection": {
         "source_rows": 2099,
         "derived_rows": 2099,
-        "exact_matches": 0,
-        "columns": [
-          "path",
-          "oid",
-          "decision",
-          "candidate_destination",
-          "post_validation"
-        ],
+        "exact_matches": 2099,
+        "unique_source": 2099,
+        "unique_derived": 2099,
+        "mapping": {
+          "candidate_destination": "destination"
+        },
         "decision": "PRESERVE_PENDING_CONSUMER_REVIEW"
       },
       "architecture_tree": {
@@ -623,6 +621,16 @@
         {
           "entity": "Architecture axes",
           "source": "artifact-architecture-axes-register.v1.json"
+        }
+      ],
+      "identity_corrections": [
+        {
+          "path": "registers/governance/artifact-architecture-layer-register.v1.json",
+          "tree": "81530394033f4ba8af4a70ec3585cac14c3997c9"
+        },
+        {
+          "path": "registers/governance/artifact-directory-register.v1.json",
+          "tree": "77d18d2d73ac96ec516cf7bfe062fec2587da7f1"
         }
       ]
     }

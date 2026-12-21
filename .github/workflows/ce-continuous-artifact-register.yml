@@ -1,0 +1,33 @@
+name: CE Continuous Artifact Register
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: continuous-register-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 scripts/ce-artifact-continuous-register.test.py
+      - name: Generate register
+        run: |
+          python3 scripts/ce-artifact-continuous-register.py --ref HEAD --before HEAD^ --output "$RUNNER_TEMP/continuous-artifact-register.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: continuous-artifact-register
+          path: ${{ runner.temp }}/continuous-artifact-register.json
+          retention-days: 30
+          if-no-files-found: error

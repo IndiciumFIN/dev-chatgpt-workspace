@@ -1,7 +1,7 @@
 {
   "protocol": "CE.ARTIFACT.COMMIT_REGISTER.v1",
-  "version": "1.5.0",
-  "observed_head": "578c2114682e0903e53ba12d56002191f6059dcc",
+  "version": "1.6.0",
+  "observed_head": "78f4123fdd17fa60f10f7a84c15212ce66994eb9",
   "entries": [
     {
       "sha": "26eedcf39e1da6e1e0f1b9c88154ec83747f3858",
@@ -440,16 +440,51 @@
       ],
       "artifact_status": "EXACT_DIFF_VERIFIED",
       "main_status": "PENDING_MAIN"
+    },
+    {
+      "sha": "78f4123fdd17fa60f10f7a84c15212ce66994eb9",
+      "pr": 309,
+      "branch": "auto/cko/grp-02/artifact-baseline",
+      "requested_task": "Registrar individualmente todos os artefatos dos diretórios",
+      "executed_task": "Reconciliar baseline imutável com árvore candidata e registrar delta completo",
+      "activity_ids": [
+        "P06",
+        "P11",
+        "P04.06"
+      ],
+      "artifact_changes": [
+        {
+          "path": "registers/governance/artifact-activity-plan.v1.json",
+          "status": "modified",
+          "oid": "dc50a3a0cc08d673932ff60749abb92a02f5cfbc"
+        },
+        {
+          "path": "registers/governance/artifact-commit-register.v1.json",
+          "status": "modified",
+          "oid": "e629fb0bd3fcdb1ca811f9fd32b6a063aa021f19"
+        },
+        {
+          "path": "registers/governance/artifact-master-delta.v1.json",
+          "status": "added",
+          "oid": "d6a3e04ad473ee7e3b78f87d02baecbaf06333eb"
+        },
+        {
+          "path": "registers/governance/artifact-version-register.v1.json",
+          "status": "modified",
+          "oid": "4182506a7049be745aeb46bd663cf6dda7930310"
+        }
+      ],
+      "artifact_status": "EXACT_DIFF_VERIFIED",
+      "main_status": "PENDING_MAIN"
     }
   ],
   "pending_containing_commit": {
     "activity_ids": [
-      "P06",
-      "P11",
-      "P04.06"
+      "P04.07",
+      "P25"
     ],
-    "requested_task": "Registrar individualmente todos os artefatos dos diretórios",
-    "executed_task": "Reconciliar baseline imutável com árvore candidata e registrar delta completo",
+    "requested_task": "Atualização contínua dos registros por CI e cobertura integral",
+    "executed_task": "Criar gerador determinístico e workflow contínuo read-only de snapshots",
     "pr": 309,
     "sha_resolution": "containing commit; reconcile next update"
   }

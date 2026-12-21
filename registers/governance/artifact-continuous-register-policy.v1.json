@@ -1,0 +1,21 @@
+{
+  "protocol": "CE.ARTIFACT.CONTINUOUS_POLICY.v1",
+  "version": "1.0.0",
+  "status": "CANDIDATE_PENDING_CI",
+  "triggers": [
+    "push main",
+    "pull_request main",
+    "daily recovery",
+    "manual"
+  ],
+  "scope": "all tracked Git tree entries including quarantine",
+  "outputs": [
+    "continuous-artifact-register.json"
+  ],
+  "retention_days": 30,
+  "permissions": "contents read",
+  "persistent_git_publication": "PENDING_SAFE_WRITE_DESIGN",
+  "semantic_register_updates": "PENDING",
+  "efx": "no writes to EFX; PR snapshots read-only",
+  "limitations": "CI artifact is not a permanent Git register; scheduled runs require main integration; rename inference not implemented."
+}

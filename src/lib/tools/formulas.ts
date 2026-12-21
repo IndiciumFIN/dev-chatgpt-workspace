@@ -23,6 +23,10 @@ export const formulas: Record<string, (values: Record<string, number>) => Comput
     const metros = values.altura / 100;
     return { outputs: { imc: values.peso / (metros * metros) } };
   },
+  braden: (values) => ({ outputs: { escore: Object.values(values).reduce((sum, value) => sum + value, 0) } }),
+  morse: (values) => ({ outputs: { escore: Object.values(values).reduce((sum, value) => sum + value, 0) } }),
+  apgar: (values) => ({ outputs: { escore: Object.values(values).reduce((sum, value) => sum + value, 0) } }),
+  aldrete: (values) => ({ outputs: { escore: Object.values(values).reduce((sum, value) => sum + value, 0) } }),
   "exames-laboratoriais": (values) => {
     const exame = examePorIndice(values.exame);
     if (!exame) return { error: "Escolha um exame da lista." };
